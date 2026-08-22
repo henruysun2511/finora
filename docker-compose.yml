@@ -1,0 +1,9 @@
+service:
+  ai-android-service:
+    build: .
+    container_name: ai-android-service
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
