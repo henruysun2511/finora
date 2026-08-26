@@ -1,7 +1,7 @@
 # pyrefly: ignore [missing-import]
 from fastapi import APIRouter
 
-from app.clients.gemini_client import GeminiClient
+from app.services.llm.gemini_svc import GeminiClient
 
 
 router = APIRouter(
