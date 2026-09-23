@@ -1,20 +1,25 @@
+import os
+os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
+
 import numpy as np
 # pyrefly: ignore [missing-import]
 import cv2
-# pyrefly: ignore [missing-import]
-from paddleocr import PaddleOCR
 from app.services.ocr.parser import OCRParser
 
 class PaddleOCRService:
     _instance = None
 
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super(PaddleOCRService, cls).__new__(cls)
-            # Initialize PaddleOCR on first usage
-            # use_angle_cls=True helps with rotated images from Android
-            cls._instance.ocr = PaddleOCR(lang='vi', use_angle_cls=True, device="gpu:0")
-        return cls._instance
+    def __init__(self):
+        self._ocr = None
+
+    @property
+    def ocr(self):
+        if self._ocr is None:
+            # Lazy import to avoid protobuf conflict on app startup
+            from paddleocr import PaddleOCR
+            self._ocr = PaddleOCR(lang='vi', use_angle_cls=True, device="gpu:0")
+        return self._ocr
+
 
     def process_image(self, image_bytes: bytes) -> str:
         """

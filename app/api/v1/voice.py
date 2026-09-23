@@ -9,7 +9,7 @@ router = APIRouter(
 )
 
 @router.post("/receipt", response_model=ReceiptParseResponse)
-async def parse_voice_receipt(file: UploadFile = File(...)):
+async def parse_voice_receipt(file: UploadFile):
     """
     Accepts an audio file of a user speaking their expenses,
     and parses it into a structured JSON receipt using Gemini Audio capability.
