@@ -2,9 +2,6 @@
 from pydantic import BaseModel
 from typing import List
 
-class ReceiptParseRequest(BaseModel):
-    text: str
-
 class ReceiptItem(BaseModel):
     name: str | None
     quantity: float | None
