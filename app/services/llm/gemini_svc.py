@@ -32,11 +32,10 @@ class GeminiClient:
         logger = logging.getLogger("gemini_failover")
         models_to_try = [
             preferred_model or settings.gemini_model,
-            "gemini-3.8-flash",
-            "gemini-3.7-flash",
-            "gemini-3.5-flash",
+            "gemini-2.5-flash",
             "gemini-3.5-flash-lite",
-            "gemini-3.1-flash-lite",
+            "gemini-2.5-flash-image",
+            "gemini-3.8-flash",
         ]
         unique_models = []
         for m in models_to_try:
