@@ -3,12 +3,13 @@ Dưới đây là văn bản OCR được trích xuất từ một hình ảnh h
 1. Khôi phục và sửa các lỗi chính tả tiếng Việt do quá trình OCR gây ra.
 2. Nhận diện Tên cửa hàng (merchant_name), Địa chỉ cửa hàng (merchant_address) và Tên khách hàng (customer_name) nếu có.
 3. Phân tích chi tiết từng mặt hàng (items), đảm bảo khớp số lượng (quantity) × đơn giá (unit_price) = thành tiền (total).
-4. Nhận diện tổng tiền trước thuế (subtotal), tiền thuế (tax), và tổng tiền thanh toán (total_amount).
-5. Nhận diện thông tin chuyển khoản ngân hàng nếu có, bao gồm: Tên ngân hàng (bank_name), Tên tài khoản (bank_account_name), Số tài khoản (bank_account_number).
-6. Chuẩn hóa định dạng tiền tệ thành số thực (ví dụ: '200.000đ' -> 200000).
-7. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
-8. Nếu trường nào không xác định được, hãy trả về giá trị null.
-9. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
+4. Nhận diện tổng tiền trước thuế (subtotal), tiền thuế (tax), tiền tip nếu có, và tổng tiền thanh toán (total_amount).
+5. Nhận diện ngày ghi nhận trên hóa đơn (date) theo định dạng YYYY-MM-DD (ví dụ: '2026-10-26'). Nếu không có ngày, trả về null.
+6. Nhận diện thông tin chuyển khoản ngân hàng nếu có, bao gồm: Tên ngân hàng (bank_name), Tên tài khoản (bank_account_name), Số tài khoản (bank_account_number).
+7. Chuẩn hóa định dạng tiền tệ thành số thực (ví dụ: '200.000đ' -> 200000).
+8. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
+9. Nếu trường nào không xác định được, hãy trả về giá trị null.
+10. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
 
 Văn bản OCR:
 {text}"""

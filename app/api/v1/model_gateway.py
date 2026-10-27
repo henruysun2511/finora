@@ -9,6 +9,8 @@ from app.services.nlp.nlp_service import nlp_service
 from app.services.llm.persona_service import persona_service
 from app.services.llm.gemini_svc import GeminiClient
 from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.schemas.response.receipt import ReceiptParseResponse
+from app.schemas.response.query_plan import QueryPlanResponse
 
 router = APIRouter(tags=["Model Gateway"])
 
@@ -120,4 +122,47 @@ async def extract_transaction_endpoint(payload: ExtractTransactionPayload):
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Transaction extraction error: {str(e)}")
+
+class ExtractReceiptPayload(BaseModel):
+    text: str
+    today: Optional[str] = None
+
+# 7. EXTRACT RECEIPT (Bóc tách chi tiết hóa đơn từ văn bản OCR qua Gemini)
+@router.post("/extract-receipt", response_model=ReceiptParseResponse)
+async def extract_receipt_endpoint(payload: ExtractReceiptPayload):
+    """
+    Endpoint chuẩn hóa: Bóc tách hóa đơn từ văn bản OCR (Gemini AI),
+    trả về merchant_name, total_amount, tax, tip, date, items chi tiết.
+    """
+    try:
+        gemini = GeminiClient()
+        result = await gemini.parse_receipt(payload.text)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Receipt extraction error: {str(e)}")
+
+class PlanQueryPayload(BaseModel):
+    text: str
+    categories: Optional[list] = None
+    today: Optional[str] = None
+
+# 8. PLAN QUERY (Agentic Tool Calling / Function Calling cho truy vấn tài chính)
+@router.post("/plan-query", response_model=QueryPlanResponse)
+async def plan_query_endpoint(payload: PlanQueryPayload):
+    """
+    Endpoint Agentic Function Calling:
+    Gemini đọc hiểu ngữ nghĩa câu hỏi tài chính tiếng Việt,
+    chọn chính xác 1 trong 10 hàm nghiệp vụ được phê duyệt cùng tham số.
+    """
+    try:
+        gemini = GeminiClient()
+        result = await gemini.plan_financial_query(
+            text=payload.text,
+            categories=payload.categories,
+            today=payload.today
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Query planning error: {str(e)}")
+
 

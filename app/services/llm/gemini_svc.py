@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.schemas.response.receipt import ReceiptParseResponse
 from app.schemas.response.chat import SMSParseResponse
 from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.schemas.response.query_plan import QueryPlanResponse
 from app.services.llm.prompts import (
     RECEIPT_PARSING_PROMPT,
     VOICE_RECEIPT_PROMPT,
@@ -31,10 +32,11 @@ class GeminiClient:
         logger = logging.getLogger("gemini_failover")
         models_to_try = [
             preferred_model or settings.gemini_model,
+            "gemini-3.8-flash",
+            "gemini-3.7-flash",
+            "gemini-3.5-flash",
             "gemini-3.5-flash-lite",
             "gemini-3.1-flash-lite",
-            "gemini-2.5-flash-lite",
-            "gemini-2.5-flash",
         ]
         unique_models = []
         for m in models_to_try:
@@ -72,8 +74,8 @@ class GeminiClient:
         return ReceiptParseResponse.model_validate_json(response.text)
 
     async def parse_voice_receipt(self, audio_bytes: bytes, mime_type: str) -> ReceiptParseResponse:
-        response = await self.client.aio.models.generate_content(
-            model=settings.gemini_voice_model,
+        response = await self._generate_with_failover(
+            preferred_model=settings.gemini_voice_model,
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
                 VOICE_RECEIPT_PROMPT
@@ -83,7 +85,6 @@ class GeminiClient:
                 response_schema=ReceiptParseResponse,
             )
         )
-        
         return ReceiptParseResponse.model_validate_json(response.text)
 
     async def chat_persona(
@@ -213,8 +214,8 @@ class GeminiClient:
 
     async def extract_text_from_image(self, image_bytes: bytes, mime_type: str = "image/jpeg") -> str:
         prompt = "Hãy đọc và trích xuất toàn bộ chữ trên hình ảnh này thành văn bản tiếng Việt chính xác theo thứ tự từ trên xuống dưới. Chỉ trả về nội dung chữ được đọc từ ảnh, không thêm lời chào hay giải thích."
-        response = await self.client.aio.models.generate_content(
-            model=settings.gemini_model,
+        response = await self._generate_with_failover(
+            preferred_model=settings.gemini_model,
             contents=[
                 types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
                 prompt,
@@ -224,8 +225,8 @@ class GeminiClient:
 
     async def transcribe_audio(self, audio_bytes: bytes, mime_type: str = "audio/mp3") -> str:
         prompt = "Hãy nghe và chuyển đoạn âm thanh tiếng Việt này thành văn bản chính xác nhất. Chỉ trả về nội dung câu nói bằng tiếng Việt, không kèm định dạng markdown hay giải thích."
-        response = await self.client.aio.models.generate_content(
-            model=settings.gemini_voice_model,
+        response = await self._generate_with_failover(
+            preferred_model=settings.gemini_voice_model,
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
                 prompt,
@@ -256,5 +257,45 @@ class GeminiClient:
         )
 
         return ExtractedTransactionResponse.model_validate_json(response.text)
+
+    async def plan_financial_query(
+        self,
+        text: str,
+        categories: list | None = None,
+        today: str | None = None,
+    ) -> QueryPlanResponse:
+        cats_str = ", ".join([c if isinstance(c, str) else c.get("name", "") for c in (categories or []) if c]) or "Ăn uống, Di chuyển, Mua sắm, Hóa đơn & Tiện ích, Giải trí, Sức khỏe, Giáo dục"
+        prompt = f"""Bạn là bộ điều phối truy vấn tài chính (Query Planner / Function Calling Agent) cho trợ lý tài chính cá nhân FINORA.
+Nhiệm vụ: Phân tích ngữ nghĩa câu hỏi tự nhiên của người dùng và chọn chính xác 1 trong 10 hàm nghiệp vụ đã được phê duyệt cùng các tham số cần thiết.
+
+Danh sách 10 hàm nghiệp vụ (Function Definitions):
+1. 'get_debt_summary': Người dùng hỏi về nợ, số nợ, tiền nợ, các khoản nợ, đi vay, cho vay, ai nợ mình, mình nợ ai, nợ quá hạn, trả nợ (Ví dụ: "số nợ tháng này bao nhiêu", "ai đang nợ tôi", "tôi nợ bao nhiêu", "nợ nần thế nào").
+2. 'get_wallet_balances': Người dùng hỏi về số dư ví, tài khoản ngân hàng còn bao nhiêu tiền, tiền trong ví còn lại, kiểm tra số dư hiện tại (Ví dụ: "ví còn bao nhiêu tiền", "số dư hiện tại", "tài khoản còn tiền không").
+3. 'get_budget_health': Người dùng hỏi về ngân sách, hạn mức chi tiêu, tình hình ngân sách, có bị bội chi không, tốc độ tiêu tiền mỗi ngày (burn rate), dự báo bao giờ hết tiền.
+4. 'get_rule_50_30_20': Người dùng hỏi về quy tắc 50/30/20, cơ cấu chi tiêu thiết yếu (50%) - hưởng thụ (30%) - tích lũy (20%), cân đối tài chính.
+5. 'get_spending_habits': Người dùng hỏi về thói quen chi tiêu, hay tiêu tiền vào thứ mấy trong tuần, khung giờ nào tiêu nhiều nhất (sáng/trưa/tối/đêm), heatmap chi tiêu.
+6. 'get_cashflow_savings': Người dùng hỏi về dòng tiền ròng (thu trừ chi), tháng này để dành / tiết kiệm được bao nhiêu, tỷ lệ tiết kiệm (savings rate).
+7. 'compare_periods': Người dùng so sánh chi tiêu giữa 2 kỳ (tháng này so với tháng trước, tuần này so với tuần trước, chi tiêu tăng hay giảm bao nhiêu).
+8. 'get_recent_transactions': Người dùng muốn xem/liệt kê danh sách các giao dịch gần đây, vừa chi những gì, lịch sử giao dịch mới nhất.
+9. 'get_top_categories': Người dùng hỏi về TOP chi tiêu, danh mục nào tốn tiền nhất, khoản nào chi nhiều nhất, top 3/top 5 tiêu tốn nhất.
+10. 'get_spending_summary': Người dùng hỏi tổng chi tiêu, tổng thu nhập, cơ cấu chi tiêu chung trong kỳ (hôm nay, tuần này, tháng này), hoặc hỏi chi riêng cho 1 danh mục cụ thể (vd: "tháng này chi bao nhiêu tiền ăn", "tiền cà phê tuần này").
+
+Quy tắc bóc tách tham số:
+- time_range: TODAY (hôm nay), YESTERDAY (hôm qua), THIS_WEEK (tuần này), LAST_WEEK (tuần trước), THIS_MONTH (tháng này), LAST_MONTH (tháng trước). Mặc định 'THIS_MONTH' nếu người dùng không nói rõ thời gian.
+- category_name: Tên danh mục người dùng hỏi riêng (nếu có, đối chiếu với: {cats_str}).
+- limit: Số lượng số nguyên (nếu có nói top 3, top 5, 10 giao dịch gần đây).
+- direct_question: Tóm tắt thật ngắn gọn câu hỏi cụ thể của người dùng để trả lời đúng trọng tâm.
+
+Câu hỏi của người dùng: "{text}"
+Mốc thời gian hôm nay: {today or "hôm nay"}
+"""
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=QueryPlanResponse,
+            ),
+        )
+        return QueryPlanResponse.model_validate_json(response.text)
 
 

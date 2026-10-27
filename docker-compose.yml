@@ -1,9 +1,11 @@
-service:
-  ai-android-service:
+services:
+  ai-service:
     build: .
-    container_name: ai-android-service
+    container_name: finora-ai-service
     ports:
       - "8000:8000"
+    volumes:
+      - ./app:/app/app
     env_file:
       - .env
     restart: unless-stopped
