@@ -1,4 +1,3 @@
-# pyrefly: ignore [missing-import]
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from app.api.v1.router import api_router
+from app.api.v1.model_gateway import router as model_gateway_router
 
 app = FastAPI(
     title="AI Expense Service",
@@ -27,6 +27,8 @@ app.include_router(
     api_router,
     prefix="/api/v1",
 )
+# Đồng thời mount trực tiếp ở root để tương thích với finora_be ModelGatewayService (/ocr, /stt, /intent, /category, /generate)
+app.include_router(model_gateway_router)
 
 # Mount thư mục static nếu tồn tại
 static_dir = os.path.join(os.path.dirname(__file__), "static")

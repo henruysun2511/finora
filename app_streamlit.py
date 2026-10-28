@@ -353,12 +353,15 @@ elif menu == "🤖 3. Chatbot Đa Cá Tính (Persona)":
     st.markdown('<div class="main-header">🤖 Chatbot Tư Vấn Tài Chính Đa Cá Tính</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Tương tác trực tiếp với các tính cách AI khác nhau. AI sẽ dựa vào số dư ví thực tế để đưa ra phản ứng và lời khuyên chuẩn xác.</div>', unsafe_allow_html=True)
 
-    # Chọn Persona
+    # Chọn Mascot (7 Linh vật tài chính của Finora)
     persona_options = {
-        "strict_mom": ("👵 Mẹ Nghiêm Khắc", "Tiết kiệm là quốc sách! Cằn nhằn khi bạn tiêu hoang nhưng luôn quan tâm, xót tiền."),
-        "sarcastic_friend": ("💅 Bạn Thân GenZ", "Xéo xắc, đanh đá, cà khịa cực mạnh thói quen order trà sữa và mua đồ săn sale."),
-        "financial_expert": ("📈 Chuyên Gia Tài Chính", "CFA logic, khắt khe, phân tích quy tắc 50/30/20, quỹ dự phòng và chi phí cơ hội."),
-        "gentle_coach": ("🌱 Coach Dịu Dàng", "Lắng nghe, chữa lành tâm lý tài chính, không phán xét, hướng dẫn từng bước nhỏ."),
+        "nora": ("⚡ Nora - HLV Đời Sống (5M-20M)", "Mascot chính. Cân bằng giữa tận hưởng cuộc sống và kỷ luật 50/30/20."),
+        "ash": ("🕸️ Ash - Kẻ Sinh Tồn (< 0 VND)", "Đang nợ nần! Hoảng loạn, cẩn trọng thái quá, thắt lưng buộc bụng tuyệt đối để trả nợ."),
+        "penny": ("🐷 Penny - Kế Toán Săn Sale (0-1M)", "Khởi đầu chật vật. Tỉ mỉ, chi li, nữ hoàng săn voucher freeship, đếm từng đồng lẻ."),
+        "sage": ("🌱 Sage - Người Làm Vườn (1M-5M)", "Đủ sống đang vươn lên. Ấm áp, kiên nhẫn, chăm sóc mầm cây tài chính mỗi ngày."),
+        "jade": ("📈 Jade - Chiến Lược Gia (20M-100M)", "Khá giả, tích lũy tốt. Dùng tiền đẻ ra tiền, ghét tiền nằm im, dùng tiền mua lại thời gian."),
+        "ruby": ("👑 Ruby - Quý Cô Hưởng Thụ (100M-500M)", "Thượng lưu giàu có. Sang chảnh, tinh tế, thích đồ Auth và trải nghiệm cao cấp 💳."),
+        "bellingham": ("🎩 Bellingham - Chủ Tịch (500M+)", "Tài phiệt siêu giàu. Tư duy vĩ mô, đa dạng hóa danh mục đầu tư mạo hiểm và bất động sản."),
         "custom": ("🎭 Tự Tùy Biến (Custom)", "Nhập System Prompt riêng của bạn để định hình bất kỳ nhân vật nào.")
     }
 

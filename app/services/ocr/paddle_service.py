@@ -11,26 +11,39 @@ class PaddleOCRService:
 
     def __init__(self):
         self._ocr = None
+        self._available = None
+
+    @property
+    def is_available(self) -> bool:
+        if self._available is None:
+            try:
+                import paddleocr
+                self._available = True
+            except ImportError:
+                self._available = False
+        return self._available
 
     @property
     def ocr(self):
         if self._ocr is None:
             # Lazy import to avoid protobuf conflict on app startup
             from paddleocr import PaddleOCR
-            self._ocr = PaddleOCR(lang='vi', use_angle_cls=True, device="gpu:0")
+            try:
+                import torch
+                use_gpu = torch.cuda.is_available()
+            except Exception:
+                use_gpu = False
+            device = "gpu:0" if use_gpu else "cpu"
+            self._ocr = PaddleOCR(lang='vi', use_angle_cls=True, device=device)
         return self._ocr
-
 
     def process_image(self, image_bytes: bytes) -> str:
         """
         Processes an image from bytes, runs OCR, and returns the extracted text.
-        
-        Args:
-            image_bytes: The raw bytes of the image sent from the client.
-            
-        Returns:
-            str: The parsed OCR text.
         """
+        if not self.is_available:
+            raise RuntimeError("PaddleOCR is not installed or available.")
+
         # Decode the image bytes into a numpy array for paddleocr
         nparr = np.frombuffer(image_bytes, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)

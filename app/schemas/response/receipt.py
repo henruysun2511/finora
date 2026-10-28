@@ -2,9 +2,6 @@
 from pydantic import BaseModel
 from typing import List
 
-class ReceiptParseRequest(BaseModel):
-    text: str
-
 class ReceiptItem(BaseModel):
     name: str | None
     quantity: float | None
@@ -19,7 +16,9 @@ class ReceiptParseResponse(BaseModel):
     subtotal: float | None
     tax: float | None
     total_amount: float | None
-    currency: str | None
-    bank_name: str | None
-    bank_account_name: str | None
-    bank_account_number: str | None
+    currency: str | None = None
+    date: str | None = None
+    tip: float | None = None
+    bank_name: str | None = None
+    bank_account_name: str | None = None
+    bank_account_number: str | None = None
