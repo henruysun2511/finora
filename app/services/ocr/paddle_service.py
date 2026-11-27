@@ -1,5 +1,7 @@
 import os
 os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
+os.environ.setdefault("FLAGS_use_mkldnn", "0")
+os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
 
 import numpy as np
 # pyrefly: ignore [missing-import]
@@ -34,7 +36,14 @@ class PaddleOCRService:
             except Exception:
                 use_gpu = False
             device = "gpu:0" if use_gpu else "cpu"
-            self._ocr = PaddleOCR(lang='vi', use_angle_cls=True, device=device)
+            self._ocr = PaddleOCR(
+                lang="vi",
+                use_doc_orientation_classify=False,
+                use_doc_unwarping=False,
+                use_textline_orientation=False,
+                enable_mkldnn=False,
+                device=device,
+            )
         return self._ocr
 
     def process_image(self, image_bytes: bytes) -> str:
@@ -62,8 +71,8 @@ class PaddleOCRService:
                 interpolation=cv2.INTER_AREA,
             )
 
-        # Run OCR
-        result = self.ocr.ocr(img, cls=True)
+        # Run OCR (PaddleOCR 3.x không nhận tham số cls=True ở ocr())
+        result = self.ocr.ocr(img)
         
         # Parse the result
         return OCRParser.parse(result)

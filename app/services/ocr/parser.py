@@ -12,8 +12,29 @@ class OCRParser:
         for page in ocr_result:
             if page is None:
                 continue
+
+            # Hỗ trợ định dạng PaddleOCR 3.x / PaddleX (dict hoặc OCRResult có rec_texts & rec_polys/dt_polys)
+            if hasattr(page, "get") or isinstance(page, dict):
+                texts = page.get("rec_texts") or []
+                polys = page.get("rec_polys") or page.get("dt_polys") or []
+                for idx, text in enumerate(texts):
+                    clean_text = str(text or "").strip()
+                    if not clean_text or idx >= len(polys):
+                        continue
+                    try:
+                        box = polys[idx]
+                        xs = [float(pt[0]) for pt in box]
+                        ys = [float(pt[1]) for pt in box]
+                        x_min = min(xs)
+                        y_center = (min(ys) + max(ys)) / 2.0
+                        height = max(1.0, max(ys) - min(ys))
+                        items.append((y_center, x_min, height, clean_text))
+                    except Exception:
+                        continue
+                continue
+
             for line in page:
-                # line structure: [ [[x1,y1], [x2,y2], [x3,y3], [x4,y4]], ("text", confidence) ]
+                # line structure (PaddleOCR v2): [ [[x1,y1], [x2,y2], [x3,y3], [x4,y4]], ("text", confidence) ]
                 try:
                     box, (text, _score) = line
                     clean_text = (text or "").strip()
