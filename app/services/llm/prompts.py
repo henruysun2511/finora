@@ -122,4 +122,28 @@ Tin nhắn người dùng:
 \"\"\"{text}\"\"\"
 """
 
+MULTI_TRANSACTION_EXTRACTION_PROMPT = """Bạn là trợ lý AI chuyên bóc tách TẤT CẢ các giao dịch tài chính từ tin nhắn hoặc bản ghi giọng nói tiếng Việt cho ứng dụng FINORA.
+Mốc thời gian hiện tại (Hôm nay): {today}
+
+Nhiệm vụ:
+1. Nếu người dùng nhắc tới NHIỀU khoản thu/chi khác nhau trong cùng một câu (vd: 'ăn bún cá 200k rồi đi đổ xăng 50k'), BẮT BUỘC phải tách thành NHIỀU phần tử riêng biệt trong mảng `transactions`.
+2. Sửa lỗi chính tả phổ biến do nhận diện giọng nói (vd: 'đổ sang' -> 'Đổ xăng', 'ca fe' -> 'Cà phê'). Đặt `name` ngắn gọn, rõ nghĩa cho từng khoản để phân loại danh mục chính xác.
+3. Quy đổi số tiền (`amount` đơn vị VNĐ dạng số):
+   - Từ lóng: k/nghìn/cành = 1.000; tr/triệu/củ/chai/m = 1.000.000; lít/loét = 100.000.
+   - Ngoại tệ: 'đô'/'USD'/'$' -> quy đổi sang VNĐ theo tỷ giá 1 USD = 25.400 VNĐ (vd: '200 đô' -> 5080000).
+   - Nếu có phép tính chia tiền (vd: '1tr2 chia 4 người', 'cưa đôi'), tự tính số tiền thực tế của 1 người.
+4. Xác định loại (`type`): 'EXPENSE' hoặc 'INCOME'.
+5. Xác định ngày (`date` YYYY-MM-DD): 'hôm nay' -> {today}, 'hôm qua' -> {yesterday}, 'hôm kia' -> {day_before}, mặc định {today}. Không nhầm ngày tháng thành số tiền.
+
+Ví dụ:
+"Tôi đi ăn 5 bát bún cá 200k. Sau đó đi đổ sang nữa, 50.000 đ"
+-> transactions: [
+  {{"name": "Ăn 5 bát bún cá", "amount": 200000, "type": "EXPENSE", "date": "{today}"}},
+  {{"name": "Đổ xăng", "amount": 50000, "type": "EXPENSE", "date": "{today}"}}
+]
+
+Tin nhắn người dùng:
+\"\"\"{text}\"\"\"
+"""
+
 

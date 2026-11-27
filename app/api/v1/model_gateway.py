@@ -8,7 +8,10 @@ from app.services.speech.stt_service import stt_service
 from app.services.nlp.nlp_service import nlp_service
 from app.services.llm.persona_service import persona_service
 from app.services.llm.gemini_svc import gemini_client
-from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.schemas.response.transaction import (
+    ExtractedTransactionResponse,
+    ExtractedTransactionsResponse,
+)
 from app.schemas.response.receipt import ReceiptParseResponse
 from app.schemas.response.query_plan import QueryPlanResponse
 
@@ -124,6 +127,23 @@ async def extract_transaction_endpoint(payload: ExtractTransactionPayload):
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Transaction extraction error: {str(e)}")
+
+
+# 6b. EXTRACT MULTIPLE TRANSACTIONS (Bóc tách nhiều giao dịch từ 1 câu nói/tin nhắn)
+@router.post("/extract-transactions", response_model=ExtractedTransactionsResponse)
+async def extract_transactions_endpoint(payload: ExtractTransactionPayload):
+    """
+    Endpoint bóc tách danh sách nhiều giao dịch từ một câu nói/tin nhắn dài.
+    """
+    try:
+        local_tx = nlp_service.extract_transaction_local(payload.text, payload.today)
+        if local_tx:
+            return ExtractedTransactionsResponse(
+                transactions=[ExtractedTransactionResponse(**local_tx)]
+            )
+        return await gemini_client.extract_transactions(payload.text, payload.today)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Multi-transaction extraction error: {str(e)}")
 
 class ExtractReceiptPayload(BaseModel):
     text: str

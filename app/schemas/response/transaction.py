@@ -1,6 +1,6 @@
 # pyrefly: ignore [missing-import]
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import List, Optional
 
 class ExtractedTransactionResponse(BaseModel):
     name: str = Field(description="Tên món hàng hoặc dịch vụ ngắn gọn, ví dụ: 'Ăn lẩu', 'Đổ xăng', 'Cà phê', 'Tiền phòng trọ'")
@@ -9,3 +9,10 @@ class ExtractedTransactionResponse(BaseModel):
     date: Optional[str] = Field(None, description="Ngày giao dịch định dạng YYYY-MM-DD dựa theo mốc thời gian hiện tại")
     location: Optional[str] = Field(None, description="Địa điểm hoặc tên quán nếu có, ví dụ: 'Phê La', 'Circle K', 'Quán Cô Ba'")
     note: Optional[str] = Field(None, description="Ghi chú chi tiết nếu có, ví dụ: 'Chia tiền cùng 3 bạn'")
+
+
+class ExtractedTransactionsResponse(BaseModel):
+    transactions: List[ExtractedTransactionResponse] = Field(
+        default_factory=list,
+        description="Danh sách tất cả các giao dịch tách biệt được nhắc tới trong tin nhắn",
+    )

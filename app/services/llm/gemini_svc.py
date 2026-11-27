@@ -8,7 +8,10 @@ from google.genai import types
 from app.core.config import settings
 from app.schemas.response.receipt import ReceiptParseResponse
 from app.schemas.response.chat import SMSParseResponse
-from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.schemas.response.transaction import (
+    ExtractedTransactionResponse,
+    ExtractedTransactionsResponse,
+)
 from app.schemas.response.query_plan import QueryPlanResponse
 from app.services.nlp.pii_masker import mask_pii
 from app.services.llm.prompts import (
@@ -17,6 +20,7 @@ from app.services.llm.prompts import (
     PERSONA_PROMPTS,
     SMS_PARSING_PROMPT,
     TRANSACTION_EXTRACTION_PROMPT,
+    MULTI_TRANSACTION_EXTRACTION_PROMPT,
 )
 
 
@@ -298,6 +302,33 @@ class GeminiClient:
         )
 
         return ExtractedTransactionResponse.model_validate_json(response.text)
+
+    async def extract_transactions(self, text: str, today: str | None = None) -> ExtractedTransactionsResponse:
+        from datetime import datetime, timedelta
+        now = datetime.now()
+        today_str = today or now.strftime("%Y-%m-%d")
+        yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        day_before_str = (now - timedelta(days=2)).strftime("%Y-%m-%d")
+
+        safe_text = mask_pii(text)
+        prompt = MULTI_TRANSACTION_EXTRACTION_PROMPT.format(
+            text=safe_text,
+            today=today_str,
+            yesterday=yesterday_str,
+            day_before=day_before_str,
+        )
+
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=ExtractedTransactionsResponse,
+                temperature=0.0,
+            ),
+            timeout_s=10.0,
+        )
+
+        return ExtractedTransactionsResponse.model_validate_json(response.text)
 
     async def classify_intent_json(self, text: str) -> IntentClassificationSchema:
         safe_text = mask_pii(text)
