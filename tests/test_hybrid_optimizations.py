@@ -87,7 +87,7 @@ def test_local_stt_sync_pipeline():
     svc = STTService()
     svc._local_available = True
     svc._local_model = SimpleNamespace(
-        transcribe=lambda path, language="vi", beam_size=1, vad_filter=True: (
+        transcribe=lambda path, language="vi", beam_size=5, vad_filter=True, initial_prompt=None: (
             [SimpleNamespace(text="Vừa đổ xăng "), SimpleNamespace(text="hết 50 nghìn")],
             None,
         )

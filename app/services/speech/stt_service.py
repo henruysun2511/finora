@@ -74,8 +74,12 @@ class STTService:
             segments, _info = model.transcribe(
                 tmp_path,
                 language="vi",
-                beam_size=1,
+                beam_size=5,
                 vad_filter=True,
+                initial_prompt=(
+                    "Ghi chép chi tiêu tiếng Việt: ăn sáng, bún cá, phở bò, cà phê, "
+                    "đổ xăng, mua sắm, chuyển khoản, 50 nghìn, 200 nghìn, 50k, 200k, triệu."
+                ),
             )
             text = " ".join(seg.text.strip() for seg in segments if seg.text and seg.text.strip()).strip()
             return text
