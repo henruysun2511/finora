@@ -1,8 +1,38 @@
 # pyrefly: ignore [missing-import]
+from collections import OrderedDict
+from datetime import datetime, timedelta
 import re
+import time
 import unicodedata
 from typing import Dict, Any, Optional
-from app.services.llm.gemini_svc import GeminiClient
+from app.services.llm.gemini_svc import gemini_client
+
+
+class _TTLCache:
+    """Cache LRU + TTL gọn nhẹ trong bộ nhớ cho kết quả intent/category lặp lại."""
+
+    def __init__(self, maxsize: int = 512, ttl_seconds: int = 600):
+        self._maxsize = maxsize
+        self._ttl = ttl_seconds
+        self._data: OrderedDict[str, tuple[float, Dict[str, Any]]] = OrderedDict()
+
+    def get(self, key: str) -> Optional[Dict[str, Any]]:
+        item = self._data.get(key)
+        if not item:
+            return None
+        expires_at, val = item
+        if time.monotonic() > expires_at:
+            self._data.pop(key, None)
+            return None
+        self._data.move_to_end(key)
+        return dict(val)
+
+    def set(self, key: str, value: Dict[str, Any]) -> None:
+        self._data[key] = (time.monotonic() + self._ttl, dict(value))
+        self._data.move_to_end(key)
+        if len(self._data) > self._maxsize:
+            self._data.popitem(last=False)
+
 
 def strip_diacritics(text: str) -> str:
     """Loại bỏ dấu tiếng Việt để so khớp regex linh hoạt."""
@@ -12,13 +42,12 @@ def strip_diacritics(text: str) -> str:
 
 class NLPService:
     def __init__(self):
-        self._gemini = None
+        self._intent_cache = _TTLCache(maxsize=512, ttl_seconds=600)
+        self._category_cache = _TTLCache(maxsize=512, ttl_seconds=600)
 
     @property
-    def gemini(self) -> GeminiClient:
-        if self._gemini is None:
-            self._gemini = GeminiClient()
-        return self._gemini
+    def gemini(self):
+        return gemini_client
 
     # ─────────────────────────────────────────────────────────────────────────────
     # INTENT CLASSIFICATION (5 NHÁNH CHUẨN CỦA FINORA)
@@ -96,36 +125,29 @@ class NLPService:
         return None
 
     async def classify_intent(self, text: str) -> Dict[str, Any]:
-        """Phân loại ý định chuẩn 5 nhánh FINORA (Rule-based ưu tiên + Gemini Fallback)."""
+        """Phân loại ý định chuẩn 5 nhánh FINORA (Rule-based + Cache + Gemini Structured JSON Fallback)."""
         rule_res = self.classify_intent_rule(text)
         if rule_res:
             return rule_res
 
-        # Fallback Gemini nếu rule không khớp câu phức tạp
-        try:
-            prompt = f"""Bạn là bộ phân loại ý định tài chính cho ứng dụng FINORA.
-Hãy phân loại câu người dùng vào đúng 1 trong 5 Intent sau:
-1. add_transaction (Người dùng muốn thêm/ghi chép khoản chi tiêu, thu nhập, chuyển khoản)
-2. query_spending (Người dùng muốn truy vấn, xem báo cáo, kiểm tra số dư, hỏi tháng này tiêu bao nhiêu)
-3. chitchat (Người dùng chào hỏi, tán gẫu, cảm ơn hoặc xin lời khuyên tài chính)
-4. out_of_scope (Nằm ngoài phạm vi quản lý tài chính: hỏi thời tiết, nhờ viết code, chính trị, thể thao, nấu ăn, giải toán)
-5. intent_unclear (Không rõ ý định, câu cụt ngủn hoặc vô nghĩa)
+        cache_key = strip_diacritics((text or "").strip())
+        cached = self._intent_cache.get(cache_key)
+        if cached:
+            return cached
 
-Câu người dùng: "{text}"
-Chỉ trả về JSON: {{"intent": "...", "confidence": 0.9}}"""
-            res_text = await self.gemini.generate(prompt)
-            match = re.search(r'\{.*\}', res_text, re.DOTALL)
-            if match:
-                import json
-                data = json.loads(match.group(0))
-                intent_val = data.get("intent", "intent_unclear").strip().lower()
-                valid_intents = ["add_transaction", "query_spending", "chitchat", "out_of_scope", "intent_unclear"]
-                if intent_val not in valid_intents:
-                    intent_val = "intent_unclear"
-                return {
-                    "intent": intent_val,
-                    "confidence": float(data.get("confidence", 0.85))
-                }
+        # Fallback Gemini dùng response_schema (không parse regex)
+        try:
+            res = await self.gemini.classify_intent_json(text)
+            intent_val = (res.intent or "intent_unclear").strip().lower()
+            valid_intents = ["add_transaction", "query_spending", "chitchat", "out_of_scope", "intent_unclear"]
+            if intent_val not in valid_intents:
+                intent_val = "intent_unclear"
+            result = {
+                "intent": intent_val,
+                "confidence": float(res.confidence or 0.85),
+            }
+            self._intent_cache.set(cache_key, result)
+            return result
         except Exception:
             pass
 
@@ -164,6 +186,9 @@ Chỉ trả về JSON: {{"intent": "...", "confidence": 0.9}}"""
             "Đầu tư": [
                 r'\b(tiet kiem|gui tiet kiem|vang|chung khoan|co phieu|crypto|bitcoin|quy dau tu)\b',
             ],
+            "Lương & Thu nhập": [
+                r'\b(luong|nhan luong|thuong|bonus|thu nhap|hoan tien|cashback|mung tuoi|li xi)\b',
+            ],
         }
 
         for cat, patterns in categories.items():
@@ -174,11 +199,10 @@ Chỉ trả về JSON: {{"intent": "...", "confidence": 0.9}}"""
         return None
 
     async def classify_category(self, text: str, candidates: Optional[list] = None) -> Dict[str, Any]:
-        """Phân loại danh mục kết hợp Rule-based (ưu tiên) + Candidates + Gemini Fallback."""
+        """Phân loại danh mục kết hợp Rule-based (ưu tiên) + Cache + Gemini Structured JSON Fallback."""
         rule_res = self.classify_category_rule(text)
         if rule_res:
             cat = rule_res["category"]
-            # Nếu có danh sách candidates của user, ưu tiên khớp chính xác hoặc gần đúng
             if candidates:
                 norm_cat = strip_diacritics(cat)
                 for cand in candidates:
@@ -186,35 +210,162 @@ Chỉ trả về JSON: {{"intent": "...", "confidence": 0.9}}"""
                         return {"category": cand, "confidence": 0.95}
             return rule_res
 
-        # Fallback Gemini nếu từ khóa lạ
-        try:
-            cand_str = "\n".join(f"- {c}" for c in candidates) if candidates else """- Ăn uống
-- Di chuyển
-- Mua sắm
-- Hóa đơn & Tiện ích
-- Giải trí
-- Sức khỏe
-- Giáo dục
-- Đầu tư
-- Khác"""
-            prompt = f"""Hãy phân loại món/khoản chi tiêu sau vào đúng 1 trong các Danh mục sau:
-{cand_str}
+        cand_key = ",".join(str(c) for c in (candidates or []))
+        cache_key = f"{strip_diacritics((text or '').strip())}|{cand_key}"
+        cached = self._category_cache.get(cache_key)
+        if cached:
+            return cached
 
-Nội dung: "{text}"
-Chỉ trả về JSON: {{"category": "...", "confidence": 0.88}}"""
-            res_text = await self.gemini.generate(prompt)
-            match = re.search(r'\{.*\}', res_text, re.DOTALL)
-            if match:
-                import json
-                data = json.loads(match.group(0))
-                return {
-                    "category": data.get("category", "Khác"),
-                    "confidence": float(data.get("confidence", 0.85))
-                }
+        try:
+            res = await self.gemini.classify_category_json(text, candidates)
+            result = {
+                "category": res.category or "Khác",
+                "confidence": float(res.confidence or 0.85),
+            }
+            self._category_cache.set(cache_key, result)
+            return result
         except Exception:
             pass
 
         fallback_cat = candidates[0] if (candidates and len(candidates) > 0) else "Khác"
         return {"category": fallback_cat, "confidence": 0.60}
+
+    def extract_transaction_local(self, text: str, today: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        """
+        Trích xuất giao dịch nhanh tại local cho các câu phổ biến tiếng Việt (0ms, không gọi LLM).
+        Trả về None nếu câu phức tạp (nhiều khoản, chia tiền lẻ phức tạp, ngoại tệ) để fallback sang Gemini.
+        """
+        raw = (text or "").strip()
+        if not raw:
+            return None
+        norm = strip_diacritics(raw)
+
+        # Bỏ qua local nếu có dấu hiệu nhiều món hoặc ngoại tệ hoặc ngày dạng dd/mm
+        if any(sep in norm for sep in [" va ", " roi ", " voi ", ",", ";", "usd", "$", "do la"]):
+            return None
+        if re.search(r'\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b', norm):
+            return None
+
+        # Parse số tiền tiếng Việt: 45k, 1tr2, 1.5tr, 50 nghin, 2 lit, 3 cu, 50000
+        # Đặt từ khóa dài trước (trieu trước tr) để regex khớp trọn đơn vị
+        amount_match = re.search(
+            r'(\d+(?:[.,]\d+)?)\s*(trieu|chai|tr|cu|m)\s*(\d+)?\b|'
+            r'(\d+(?:[.,]\d+)?)\s*(nghin|ngan|canh|loet|lit|dong|vnd|k|d)\b|'
+            r'\b(\d{4,12})\b',
+            norm,
+        )
+        if not amount_match:
+            return None
+
+        amount: float = 0.0
+        if amount_match.group(1):
+            base = float(amount_match.group(1).replace(",", "."))
+            amount = base * 1_000_000
+            if amount_match.group(3):
+                sub = amount_match.group(3)
+                amount += float(sub) * (10 ** (6 - len(sub)))
+        elif amount_match.group(4):
+            base = float(amount_match.group(4).replace(",", "."))
+            unit = amount_match.group(5)
+            if unit in ("lit", "loet"):
+                amount = base * 100_000
+            elif unit in ("k", "nghin", "ngan", "canh"):
+                amount = base * 1_000
+            else:
+                amount = base
+        elif amount_match.group(6):
+            amount = float(amount_match.group(6))
+
+        if amount <= 0:
+            return None
+
+        # Hỗ trợ chia tiền đơn giản: "cưa đôi", "chia 2/3/4"
+        note = None
+        split_match = re.search(r'\bchia\s+(\d+)\b', norm)
+        if "cua doi" in norm:
+            note = f"Chia đôi từ tổng {int(amount):,}đ".replace(",", ".")
+            amount = round(amount / 2.0)
+        elif split_match:
+            n_people = int(split_match.group(1))
+            if n_people > 1:
+                note = f"Chia {n_people} người từ tổng {int(amount):,}đ".replace(",", ".")
+                amount = round(amount / n_people)
+
+        # Xác định loại INCOME vs EXPENSE
+        tx_type = "EXPENSE"
+        if re.search(r'\b(luong|nhan luong|thuong|bonus|thu nhap|hoan tien|cashback|ban duoc|nhan duoc|mung tuoi|li xi)\b', norm):
+            tx_type = "INCOME"
+
+        # Xác định ngày
+        now = datetime.now()
+        base_date = datetime.strptime(today, "%Y-%m-%d") if today else now
+        if "hom qua" in norm:
+            tx_date = (base_date - timedelta(days=1)).strftime("%Y-%m-%d")
+        elif "hom kia" in norm:
+            tx_date = (base_date - timedelta(days=2)).strftime("%Y-%m-%d")
+        else:
+            tx_date = base_date.strftime("%Y-%m-%d")
+
+        # Làm sạch tên giao dịch ngắn gọn
+        cleaned = raw[:amount_match.start()] + " " + raw[amount_match.end():]
+        cleaned = re.sub(
+            r'(?i)\b(vừa|mới|hôm nay|hôm qua|hôm kia|sáng nay|trưa nay|chiều nay|tối nay|hết|mất|giúp mình|nha|nhé|ạ|chia \d+ người|cưa đôi)\b',
+            ' ',
+            cleaned,
+        )
+        cleaned = re.sub(r'\s+', ' ', cleaned).strip(" ,.-")
+        name = (cleaned[:1].upper() + cleaned[1:]) if cleaned else ("Thu nhập" if tx_type == "INCOME" else "Chi tiêu")
+
+        return {
+            "name": name,
+            "amount": float(amount),
+            "type": tx_type,
+            "date": tx_date,
+            "location": None,
+            "note": note,
+        }
+
+    async def analyze_unified(
+        self,
+        text: str,
+        categories: Optional[list] = None,
+        today: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Unified NLU (Local-first Hybrid):
+        1. Chạy Rule-based Intent + Local Extractor + Rule Category trước (0ms, không gửi cloud).
+        2. Nếu câu phức tạp không xử lý hết ở local -> gọi 1 lần Gemini duy nhất (đã che PII).
+        """
+        rule_intent = self.classify_intent_rule(text)
+        if rule_intent:
+            intent = rule_intent["intent"]
+            if intent != "add_transaction":
+                return {
+                    "intent": intent,
+                    "confidence": rule_intent["confidence"],
+                    "category": None,
+                    "transaction": None,
+                    "source": "local",
+                }
+            local_tx = self.extract_transaction_local(text, today)
+            if local_tx:
+                cat_res = await self.classify_category(text, categories)
+                return {
+                    "intent": "add_transaction",
+                    "confidence": rule_intent["confidence"],
+                    "category": cat_res.get("category"),
+                    "transaction": local_tx,
+                    "source": "local",
+                }
+
+        # Fallback 1-hop Gemini (text đã được mask_pii bên trong gemini_client)
+        res = await self.gemini.analyze_nlu(text, categories=categories, today=today)
+        return {
+            "intent": res.intent,
+            "confidence": float(res.confidence),
+            "category": res.category,
+            "transaction": res.transaction.model_dump() if res.transaction else None,
+            "source": "gemini",
+        }
 
 nlp_service = NLPService()

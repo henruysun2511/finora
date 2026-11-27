@@ -2,19 +2,14 @@
 import logging
 from typing import Dict, Any, List
 from app.services.ocr.paddle_service import ocr_service as paddle_svc
-from app.services.llm.gemini_svc import GeminiClient
+from app.services.llm.gemini_svc import gemini_client
 
 logger = logging.getLogger("OCRUnifiedService")
 
 class OCRUnifiedService:
-    def __init__(self):
-        self._gemini = None
-
     @property
-    def gemini(self) -> GeminiClient:
-        if self._gemini is None:
-            self._gemini = GeminiClient()
-        return self._gemini
+    def gemini(self):
+        return gemini_client
 
     async def extract_text(self, image_bytes: bytes, mime_type: str = "image/jpeg") -> Dict[str, Any]:
         """

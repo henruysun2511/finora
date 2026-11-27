@@ -1,41 +1,69 @@
+import asyncio
+import logging
+from typing import Optional
+from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 
 from app.core.config import settings
 from app.schemas.response.receipt import ReceiptParseResponse
 from app.schemas.response.chat import SMSParseResponse
-from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.schemas.response.transaction import (
+    ExtractedTransactionResponse,
+    ExtractedTransactionsResponse,
+)
 from app.schemas.response.query_plan import QueryPlanResponse
+from app.services.nlp.pii_masker import mask_pii
 from app.services.llm.prompts import (
     RECEIPT_PARSING_PROMPT,
     VOICE_RECEIPT_PROMPT,
     PERSONA_PROMPTS,
     SMS_PARSING_PROMPT,
     TRANSACTION_EXTRACTION_PROMPT,
+    MULTI_TRANSACTION_EXTRACTION_PROMPT,
 )
+
+
+class IntentClassificationSchema(BaseModel):
+    intent: str = Field(description="Một trong 5 intent: add_transaction, query_spending, chitchat, out_of_scope, intent_unclear")
+    confidence: float = Field(default=0.9, description="Độ tin cậy từ 0.0 đến 1.0")
+
+
+class CategoryClassificationSchema(BaseModel):
+    category: str = Field(description="Tên danh mục phù hợp nhất từ danh sách ứng viên")
+    confidence: float = Field(default=0.88, description="Độ tin cậy từ 0.0 đến 1.0")
+
+
+class UnifiedNLUResponse(BaseModel):
+    intent: str = Field(description="Một trong 5 intent: add_transaction, query_spending, chitchat, out_of_scope, intent_unclear")
+    confidence: float = Field(default=0.9)
+    category: Optional[str] = Field(None, description="Danh mục chi tiêu/thu nhập nếu là add_transaction")
+    transaction: Optional[ExtractedTransactionResponse] = Field(None, description="Thông tin giao dịch nếu intent là add_transaction")
 
 
 class GeminiClient:
 
     def __init__(self):
-        self.client = genai.Client(
-            api_key=settings.gemini_api_key
-        )
+        self._client = None
+
+    @property
+    def client(self):
+        if self._client is None:
+            self._client = genai.Client(api_key=settings.gemini_api_key)
+        return self._client
 
     async def _generate_with_failover(
         self,
         contents,
         config=None,
         preferred_model: str | None = None,
+        timeout_s: float = 8.0,
     ):
-        import logging
         logger = logging.getLogger("gemini_failover")
         models_to_try = [
             preferred_model or settings.gemini_model,
-            "gemini-2.5-flash",
+            "gemini-3.5-flash",
             "gemini-3.5-flash-lite",
-            "gemini-2.5-flash-image",
-            "gemini-3.8-flash",
         ]
         unique_models = []
         for m in models_to_try:
@@ -45,13 +73,20 @@ class GeminiClient:
         last_err = None
         for model_name in unique_models:
             try:
-                response = await self.client.aio.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=config,
+                response = await asyncio.wait_for(
+                    self.client.aio.models.generate_content(
+                        model=model_name,
+                        contents=contents,
+                        config=config,
+                    ),
+                    timeout=timeout_s,
                 )
                 return response
             except Exception as e:
+                err_str = str(e)
+                # Không failover nếu lỗi do dữ liệu đầu vào không hợp lệ (400)
+                if "400" in err_str or "INVALID_ARGUMENT" in err_str:
+                    raise e
                 logger.warning(f"Model {model_name} failed: {e}. Trying fallback...")
                 last_err = e
                 continue
@@ -62,13 +97,16 @@ class GeminiClient:
         return response.text
 
     async def parse_receipt(self, text: str) -> ReceiptParseResponse:
-        prompt = RECEIPT_PARSING_PROMPT.format(text=text)
+        safe_text = mask_pii(text)
+        prompt = RECEIPT_PARSING_PROMPT.format(text=safe_text)
         response = await self._generate_with_failover(
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ReceiptParseResponse,
-            )
+                temperature=0.1,
+            ),
+            timeout_s=12.0,
         )
         return ReceiptParseResponse.model_validate_json(response.text)
 
@@ -82,7 +120,9 @@ class GeminiClient:
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ReceiptParseResponse,
-            )
+                temperature=0.1,
+            ),
+            timeout_s=15.0,
         )
         return ReceiptParseResponse.model_validate_json(response.text)
 
@@ -199,12 +239,14 @@ class GeminiClient:
         return response.text or ""
 
     async def parse_sms(self, text: str) -> SMSParseResponse:
-        prompt = SMS_PARSING_PROMPT.format(text=text)
+        safe_text = mask_pii(text)
+        prompt = SMS_PARSING_PROMPT.format(text=safe_text)
         response = await self._generate_with_failover(
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=SMSParseResponse,
+                temperature=0.0,
             ),
         )
         parsed = SMSParseResponse.model_validate_json(response.text)
@@ -219,6 +261,7 @@ class GeminiClient:
                 types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
                 prompt,
             ],
+            timeout_s=12.0,
         )
         return (response.text or "").strip()
 
@@ -230,6 +273,7 @@ class GeminiClient:
                 types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
                 prompt,
             ],
+            timeout_s=15.0,
         )
         return (response.text or "").strip()
 
@@ -240,8 +284,9 @@ class GeminiClient:
         yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
         day_before_str = (now - timedelta(days=2)).strftime("%Y-%m-%d")
 
+        safe_text = mask_pii(text)
         prompt = TRANSACTION_EXTRACTION_PROMPT.format(
-            text=text,
+            text=safe_text,
             today=today_str,
             yesterday=yesterday_str,
             day_before=day_before_str,
@@ -252,10 +297,121 @@ class GeminiClient:
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ExtractedTransactionResponse,
+                temperature=0.0,
             ),
         )
 
         return ExtractedTransactionResponse.model_validate_json(response.text)
+
+    async def extract_transactions(self, text: str, today: str | None = None) -> ExtractedTransactionsResponse:
+        from datetime import datetime, timedelta
+        now = datetime.now()
+        today_str = today or now.strftime("%Y-%m-%d")
+        yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        day_before_str = (now - timedelta(days=2)).strftime("%Y-%m-%d")
+
+        safe_text = mask_pii(text)
+        prompt = MULTI_TRANSACTION_EXTRACTION_PROMPT.format(
+            text=safe_text,
+            today=today_str,
+            yesterday=yesterday_str,
+            day_before=day_before_str,
+        )
+
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=ExtractedTransactionsResponse,
+                temperature=0.0,
+            ),
+            timeout_s=10.0,
+        )
+
+        return ExtractedTransactionsResponse.model_validate_json(response.text)
+
+    async def classify_intent_json(self, text: str) -> IntentClassificationSchema:
+        safe_text = mask_pii(text)
+        prompt = f"""Bạn là bộ phân loại ý định tài chính cho ứng dụng FINORA.
+Hãy phân loại câu người dùng vào đúng 1 trong 5 intent sau:
+1. add_transaction (thêm/ghi chép chi tiêu, thu nhập, chuyển khoản)
+2. query_spending (truy vấn, xem báo cáo, kiểm tra số dư, hỏi đã tiêu bao nhiêu)
+3. chitchat (chào hỏi, tán gẫu, cảm ơn hoặc xin lời khuyên tài chính)
+4. out_of_scope (ngoài phạm vi tài chính: thời tiết, code, chính trị, thể thao, nấu ăn, giải toán)
+5. intent_unclear (không rõ ý định, câu cụt ngủn hoặc vô nghĩa)
+
+Câu người dùng: "{safe_text}" """
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=IntentClassificationSchema,
+                temperature=0.0,
+            ),
+            timeout_s=6.0,
+        )
+        return IntentClassificationSchema.model_validate_json(response.text)
+
+    async def classify_category_json(
+        self,
+        text: str,
+        candidates: list | None = None,
+    ) -> CategoryClassificationSchema:
+        safe_text = mask_pii(text)
+        cand_str = "\n".join(f"- {c}" for c in candidates) if candidates else (
+            "- Ăn uống\n- Di chuyển\n- Mua sắm\n- Hóa đơn & Tiện ích\n"
+            "- Giải trí\n- Sức khỏe\n- Giáo dục\n- Đầu tư\n- Khác"
+        )
+        prompt = f"""Phân loại khoản thu/chi sau vào đúng 1 danh mục trong danh sách:
+{cand_str}
+
+Nội dung: "{safe_text}" """
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=CategoryClassificationSchema,
+                temperature=0.0,
+            ),
+            timeout_s=6.0,
+        )
+        return CategoryClassificationSchema.model_validate_json(response.text)
+
+    async def analyze_nlu(
+        self,
+        text: str,
+        categories: list | None = None,
+        today: str | None = None,
+    ) -> UnifiedNLUResponse:
+        from datetime import datetime, timedelta
+        now = datetime.now()
+        today_str = today or now.strftime("%Y-%m-%d")
+        yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        safe_text = mask_pii(text)
+        cats_str = ", ".join(str(c) for c in (categories or []) if c) or (
+            "Ăn uống, Di chuyển, Mua sắm, Hóa đơn & Tiện ích, Giải trí, Sức khỏe, Giáo dục, Đầu tư, Khác"
+        )
+        prompt = f"""Bạn là bộ phân tích ngôn ngữ tự nhiên hợp nhất (Unified NLU) của ứng dụng tài chính FINORA.
+Mốc thời gian hôm nay: {today_str} (hôm qua: {yesterday_str}).
+
+Nhiệm vụ trong 1 lần phân tích:
+1. Phân loại intent vào đúng 1 trong 5 giá trị: add_transaction, query_spending, chitchat, out_of_scope, intent_unclear.
+2. Nếu intent là add_transaction:
+   - Chọn category phù hợp nhất trong: {cats_str}
+   - Trích xuất transaction (name, amount theo VNĐ quy đổi k=1000/tr=1000000/cưa đôi nếu chia tiền, type EXPENSE/INCOME, date YYYY-MM-DD, location, note). Không nhầm ngày tháng thành amount.
+3. Nếu intent khác add_transaction: để transaction = null, category = null.
+
+Câu người dùng: "{safe_text}" """
+        response = await self._generate_with_failover(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=UnifiedNLUResponse,
+                temperature=0.0,
+            ),
+            timeout_s=8.0,
+        )
+        return UnifiedNLUResponse.model_validate_json(response.text)
 
     async def plan_financial_query(
         self,
@@ -264,6 +420,7 @@ class GeminiClient:
         today: str | None = None,
     ) -> QueryPlanResponse:
         cats_str = ", ".join([c if isinstance(c, str) else c.get("name", "") for c in (categories or []) if c]) or "Ăn uống, Di chuyển, Mua sắm, Hóa đơn & Tiện ích, Giải trí, Sức khỏe, Giáo dục"
+        safe_text = mask_pii(text)
         prompt = f"""Bạn là bộ điều phối truy vấn tài chính (Query Planner / Function Calling Agent) cho trợ lý tài chính cá nhân FINORA.
 Nhiệm vụ: Phân tích ngữ nghĩa câu hỏi tự nhiên của người dùng và chọn chính xác 1 trong 10 hàm nghiệp vụ đã được phê duyệt cùng các tham số cần thiết.
 
@@ -285,7 +442,7 @@ Quy tắc bóc tách tham số:
 - limit: Số lượng số nguyên (nếu có nói top 3, top 5, 10 giao dịch gần đây).
 - direct_question: Tóm tắt thật ngắn gọn câu hỏi cụ thể của người dùng để trả lời đúng trọng tâm.
 
-Câu hỏi của người dùng: "{text}"
+Câu hỏi của người dùng: "{safe_text}"
 Mốc thời gian hôm nay: {today or "hôm nay"}
 """
         response = await self._generate_with_failover(
@@ -293,8 +450,13 @@ Mốc thời gian hôm nay: {today or "hôm nay"}
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=QueryPlanResponse,
+                temperature=0.0,
             ),
         )
         return QueryPlanResponse.model_validate_json(response.text)
 
-
+
+# Singleton tái sử dụng HTTP connection pool trên toàn service
+gemini_client = GeminiClient()
+
+

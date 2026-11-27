@@ -7,8 +7,11 @@ from app.services.ocr.ocr_unified_service import ocr_unified_service
 from app.services.speech.stt_service import stt_service
 from app.services.nlp.nlp_service import nlp_service
 from app.services.llm.persona_service import persona_service
-from app.services.llm.gemini_svc import GeminiClient
-from app.schemas.response.transaction import ExtractedTransactionResponse
+from app.services.llm.gemini_svc import gemini_client
+from app.schemas.response.transaction import (
+    ExtractedTransactionResponse,
+    ExtractedTransactionsResponse,
+)
 from app.schemas.response.receipt import ReceiptParseResponse
 from app.schemas.response.query_plan import QueryPlanResponse
 
@@ -117,11 +120,30 @@ async def extract_transaction_endpoint(payload: ExtractTransactionPayload):
     Endpoint chuẩn hóa: Bóc tách thông tin giao dịch từ câu nói tự nhiên (chia tiền, ngày, loại, tên, địa điểm, ghi chú).
     """
     try:
-        gemini = GeminiClient()
-        result = await gemini.extract_transaction(payload.text, payload.today)
+        local_tx = nlp_service.extract_transaction_local(payload.text, payload.today)
+        if local_tx:
+            return ExtractedTransactionResponse(**local_tx)
+        result = await gemini_client.extract_transaction(payload.text, payload.today)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Transaction extraction error: {str(e)}")
+
+
+# 6b. EXTRACT MULTIPLE TRANSACTIONS (Bóc tách nhiều giao dịch từ 1 câu nói/tin nhắn)
+@router.post("/extract-transactions", response_model=ExtractedTransactionsResponse)
+async def extract_transactions_endpoint(payload: ExtractTransactionPayload):
+    """
+    Endpoint bóc tách danh sách nhiều giao dịch từ một câu nói/tin nhắn dài.
+    """
+    try:
+        local_tx = nlp_service.extract_transaction_local(payload.text, payload.today)
+        if local_tx:
+            return ExtractedTransactionsResponse(
+                transactions=[ExtractedTransactionResponse(**local_tx)]
+            )
+        return await gemini_client.extract_transactions(payload.text, payload.today)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Multi-transaction extraction error: {str(e)}")
 
 class ExtractReceiptPayload(BaseModel):
     text: str
@@ -135,8 +157,7 @@ async def extract_receipt_endpoint(payload: ExtractReceiptPayload):
     trả về merchant_name, total_amount, tax, tip, date, items chi tiết.
     """
     try:
-        gemini = GeminiClient()
-        result = await gemini.parse_receipt(payload.text)
+        result = await gemini_client.parse_receipt(payload.text)
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Receipt extraction error: {str(e)}")
@@ -155,8 +176,7 @@ async def plan_query_endpoint(payload: PlanQueryPayload):
     chọn chính xác 1 trong 10 hàm nghiệp vụ được phê duyệt cùng tham số.
     """
     try:
-        gemini = GeminiClient()
-        result = await gemini.plan_financial_query(
+        result = await gemini_client.plan_financial_query(
             text=payload.text,
             categories=payload.categories,
             today=payload.today
@@ -164,5 +184,28 @@ async def plan_query_endpoint(payload: PlanQueryPayload):
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Query planning error: {str(e)}")
+
+
+class UnifiedNLURequest(BaseModel):
+    text: str
+    categories: Optional[list] = None
+    today: Optional[str] = None
+
+
+# 9. UNIFIED NLU (Gộp Intent + Extract Transaction + Category theo kiến trúc Hybrid Local-first)
+@router.post("/nlu/analyze")
+async def unified_nlu_endpoint(payload: UnifiedNLURequest):
+    """
+    Endpoint hợp nhất: Ưu tiên xử lý local (0ms, không gửi cloud),
+    chỉ fallback 1 lần gọi Gemini (đã che PII) khi câu phức tạp.
+    """
+    try:
+        return await nlp_service.analyze_unified(
+            text=payload.text,
+            categories=payload.categories,
+            today=payload.today,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unified NLU error: {str(e)}")
 
 

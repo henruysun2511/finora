@@ -7,9 +7,10 @@ Dưới đây là văn bản OCR được trích xuất từ một hình ảnh h
 5. Nhận diện ngày ghi nhận trên hóa đơn (date) theo định dạng YYYY-MM-DD (ví dụ: '2026-10-26'). Nếu không có ngày, trả về null.
 6. Nhận diện thông tin chuyển khoản ngân hàng nếu có, bao gồm: Tên ngân hàng (bank_name), Tên tài khoản (bank_account_name), Số tài khoản (bank_account_number).
 7. Chuẩn hóa định dạng tiền tệ thành số thực (ví dụ: '200.000đ' -> 200000).
-8. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
-9. Nếu trường nào không xác định được, hãy trả về giá trị null.
-10. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
+8. PHÂN BIỆT RÕ: `total_amount` là số tiền phải thanh toán cuối cùng (thường cạnh chữ 'Tổng cộng', 'Thanh toán', 'Thành tiền', 'Total'). KHÔNG nhầm với 'Tiền khách đưa', 'Tiền mặt nhận' hay 'Tiền thối lại'.
+9. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
+10. Nếu trường nào không xác định được, hãy trả về giá trị null.
+11. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
 
 Văn bản OCR:
 {text}"""
@@ -110,7 +111,36 @@ Nhiệm vụ:
    - 'hôm qua' -> {yesterday}
    - 'hôm kia' -> {day_before}
    - Nếu không nói ngày -> mặc định là {today}.
+   - KHÔNG nhầm ngày tháng (vd: '26/11', 'ngày 5') thành số tiền (`amount`).
 5. Tách địa điểm/quán (`location`) và ghi chú (`note`) nếu người dùng có đề cập.
+
+Ví dụ mẫu:
+- "hôm qua 26/11 ăn sáng phở bò 45k ở quán Cô Ba" -> name: "Ăn sáng phở bò", amount: 45000, type: "EXPENSE", date: "{yesterday}", location: "Quán Cô Ba"
+- "1tr2 ăn lẩu chia 4 người" -> name: "Ăn lẩu", amount: 300000, type: "EXPENSE", date: "{today}", note: "Chia 4 người từ tổng 1.200.000"
+
+Tin nhắn người dùng:
+\"\"\"{text}\"\"\"
+"""
+
+MULTI_TRANSACTION_EXTRACTION_PROMPT = """Bạn là trợ lý AI chuyên bóc tách TẤT CẢ các giao dịch tài chính từ tin nhắn hoặc bản ghi giọng nói tiếng Việt cho ứng dụng FINORA.
+Mốc thời gian hiện tại (Hôm nay): {today}
+
+Nhiệm vụ:
+1. Nếu người dùng nhắc tới NHIỀU khoản thu/chi khác nhau trong cùng một câu (vd: 'ăn bún cá 200k rồi đi đổ xăng 50k'), BẮT BUỘC phải tách thành NHIỀU phần tử riêng biệt trong mảng `transactions`.
+2. Sửa lỗi chính tả phổ biến do nhận diện giọng nói (vd: 'đổ sang' -> 'Đổ xăng', 'ca fe' -> 'Cà phê'). Đặt `name` ngắn gọn, rõ nghĩa cho từng khoản để phân loại danh mục chính xác.
+3. Quy đổi số tiền (`amount` đơn vị VNĐ dạng số):
+   - Từ lóng: k/nghìn/cành = 1.000; tr/triệu/củ/chai/m = 1.000.000; lít/loét = 100.000.
+   - Ngoại tệ: 'đô'/'USD'/'$' -> quy đổi sang VNĐ theo tỷ giá 1 USD = 25.400 VNĐ (vd: '200 đô' -> 5080000).
+   - Nếu có phép tính chia tiền (vd: '1tr2 chia 4 người', 'cưa đôi'), tự tính số tiền thực tế của 1 người.
+4. Xác định loại (`type`): 'EXPENSE' hoặc 'INCOME'.
+5. Xác định ngày (`date` YYYY-MM-DD): 'hôm nay' -> {today}, 'hôm qua' -> {yesterday}, 'hôm kia' -> {day_before}, mặc định {today}. Không nhầm ngày tháng thành số tiền.
+
+Ví dụ:
+"Tôi đi ăn 5 bát bún cá 200k. Sau đó đi đổ sang nữa, 50.000 đ"
+-> transactions: [
+  {{"name": "Ăn 5 bát bún cá", "amount": 200000, "type": "EXPENSE", "date": "{today}"}},
+  {{"name": "Đổ xăng", "amount": 50000, "type": "EXPENSE", "date": "{today}"}}
+]
 
 Tin nhắn người dùng:
 \"\"\"{text}\"\"\"

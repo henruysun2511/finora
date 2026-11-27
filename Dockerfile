@@ -5,11 +5,12 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Cài đặt các thư viện hệ thống cần thiết cho OpenCV, PaddleOCR và C++ runtime
+# Cài đặt các thư viện hệ thống cần thiết cho OpenCV, PaddleOCR, FFmpeg (STT) và C++ runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     libgomp1 \
+    ffmpeg \
     gcc \
     g++ \
     && rm -rf /var/lib/apt/lists/*
