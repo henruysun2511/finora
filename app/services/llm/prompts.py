@@ -7,9 +7,10 @@ Dưới đây là văn bản OCR được trích xuất từ một hình ảnh h
 5. Nhận diện ngày ghi nhận trên hóa đơn (date) theo định dạng YYYY-MM-DD (ví dụ: '2026-10-26'). Nếu không có ngày, trả về null.
 6. Nhận diện thông tin chuyển khoản ngân hàng nếu có, bao gồm: Tên ngân hàng (bank_name), Tên tài khoản (bank_account_name), Số tài khoản (bank_account_number).
 7. Chuẩn hóa định dạng tiền tệ thành số thực (ví dụ: '200.000đ' -> 200000).
-8. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
-9. Nếu trường nào không xác định được, hãy trả về giá trị null.
-10. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
+8. PHÂN BIỆT RÕ: `total_amount` là số tiền phải thanh toán cuối cùng (thường cạnh chữ 'Tổng cộng', 'Thanh toán', 'Thành tiền', 'Total'). KHÔNG nhầm với 'Tiền khách đưa', 'Tiền mặt nhận' hay 'Tiền thối lại'.
+9. KHÔNG tự bịa đặt hay đoán dữ liệu nếu trong OCR không có thông tin.
+10. Nếu trường nào không xác định được, hãy trả về giá trị null.
+11. Định dạng kết quả đầu ra theo đúng Pydantic schema được cung cấp.
 
 Văn bản OCR:
 {text}"""
@@ -110,7 +111,12 @@ Nhiệm vụ:
    - 'hôm qua' -> {yesterday}
    - 'hôm kia' -> {day_before}
    - Nếu không nói ngày -> mặc định là {today}.
+   - KHÔNG nhầm ngày tháng (vd: '26/11', 'ngày 5') thành số tiền (`amount`).
 5. Tách địa điểm/quán (`location`) và ghi chú (`note`) nếu người dùng có đề cập.
+
+Ví dụ mẫu:
+- "hôm qua 26/11 ăn sáng phở bò 45k ở quán Cô Ba" -> name: "Ăn sáng phở bò", amount: 45000, type: "EXPENSE", date: "{yesterday}", location: "Quán Cô Ba"
+- "1tr2 ăn lẩu chia 4 người" -> name: "Ăn lẩu", amount: 300000, type: "EXPENSE", date: "{today}", note: "Chia 4 người từ tổng 1.200.000"
 
 Tin nhắn người dùng:
 \"\"\"{text}\"\"\"

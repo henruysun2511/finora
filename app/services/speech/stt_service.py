@@ -1,20 +1,17 @@
 # pyrefly: ignore [missing-import]
 import logging
 from typing import Dict, Any
-from app.services.llm.gemini_svc import GeminiClient
+from app.services.llm.gemini_svc import gemini_client
 
 logger = logging.getLogger("STTService")
 
 class STTService:
     def __init__(self):
-        self._gemini = None
         self._local_model = None
 
     @property
-    def gemini(self) -> GeminiClient:
-        if self._gemini is None:
-            self._gemini = GeminiClient()
-        return self._gemini
+    def gemini(self):
+        return gemini_client
 
     async def transcribe(self, audio_bytes: bytes, mime_type: str = "audio/mp3") -> Dict[str, Any]:
         """

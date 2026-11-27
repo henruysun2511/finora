@@ -51,6 +51,17 @@ class PaddleOCRService:
         if img is None:
             raise ValueError("Could not decode image from bytes")
 
+        # Giảm kích thước ảnh quá lớn để tăng tốc độ OCR trên CPU mà vẫn giữ độ nét chữ
+        max_dim = 1280
+        h, w = img.shape[:2]
+        if max(h, w) > max_dim:
+            scale = max_dim / float(max(h, w))
+            img = cv2.resize(
+                img,
+                (int(w * scale), int(h * scale)),
+                interpolation=cv2.INTER_AREA,
+            )
+
         # Run OCR
         result = self.ocr.ocr(img, cls=True)
         
