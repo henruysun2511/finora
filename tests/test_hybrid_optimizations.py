@@ -80,9 +80,27 @@ def test_local_unified_nlu():
     print("[PASS] Unified NLU xử lý local thành công cho các ca phổ biến (0ms, 0 LLM call)")
 
 
+def test_local_stt_sync_pipeline():
+    from types import SimpleNamespace
+    from app.services.speech.stt_service import STTService
+
+    svc = STTService()
+    svc._local_available = True
+    svc._local_model = SimpleNamespace(
+        transcribe=lambda path, language="vi", beam_size=1, vad_filter=True: (
+            [SimpleNamespace(text="Vừa đổ xăng "), SimpleNamespace(text="hết 50 nghìn")],
+            None,
+        )
+    )
+    text = svc._transcribe_local_sync(b"fake-audio-bytes", "audio/webm;codecs=opus")
+    assert text == "Vừa đổ xăng hết 50 nghìn"
+    print("[PASS] Local STT xử lý file tạm và ghép transcript tiếng Việt chính xác")
+
+
 if __name__ == "__main__":
     test_pii_masker()
     test_ocr_parser_row_grouping()
     test_local_unified_nlu()
+    test_local_stt_sync_pipeline()
     print("ALL HYBRID OPTIMIZATION TESTS PASSED!")
 
