@@ -192,7 +192,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   itemCount: messages.length,
                   itemBuilder: (ctx, i) {
                     final msg = messages[i];
-                    return ChatBubble(
+                    final msgDate = msg.createdAt.toLocal();
+                    final showDateHeader = i == messages.length - 1 ||
+                        !_isSameDay(msgDate, messages[i + 1].createdAt.toLocal());
+
+                    final bubble = ChatBubble(
                       message: msg,
                       isGroup: conv.isGroup,
                       onToggleReaction: (emoji) async {
@@ -217,6 +221,19 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                         }
                       },
                     );
+
+                    if (!showDateHeader) return bubble;
+
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _DateDivider(
+                          label: _formatDateHeader(msgDate),
+                          isDark: isDark,
+                        ),
+                        bubble,
+                      ],
+                    );
                   },
                 );
               },
@@ -238,6 +255,54 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  String _formatDateHeader(DateTime dt) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final target = DateTime(dt.year, dt.month, dt.day);
+
+    if (target == today) return 'Hôm nay';
+    if (target == yesterday) return 'Hôm qua';
+    final dd = dt.day.toString().padLeft(2, '0');
+    final mm = dt.month.toString().padLeft(2, '0');
+    return '$dd/$mm/${dt.year}';
+  }
+}
+
+class _DateDivider extends StatelessWidget {
+  const _DateDivider({required this.label, required this.isDark});
+
+  final String label;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkSurface : const Color(0xFFE2E8F0),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
+            ),
+          ),
+        ),
       ),
     );
   }
