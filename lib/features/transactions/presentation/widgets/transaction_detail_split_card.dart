@@ -19,9 +19,17 @@ class TransactionDetailSplitCard extends StatelessWidget {
   final double amount;
   final TransactionItem? transaction;
 
-  void _handleOpenSplit(BuildContext context) {
+  Future<void> _handleOpenSplit(BuildContext context) async {
     if (transaction != null) {
-      SplitBillBottomSheet.show(context, transaction: transaction!);
+      final splitId = await SplitBillBottomSheet.show(
+        context,
+        transaction: transaction!,
+      );
+      if (splitId != null && splitId.isNotEmpty && context.mounted) {
+        context.push(
+          RoutePaths.splitExpenseDetail.replaceFirst(':id', splitId),
+        );
+      }
     } else {
       context.push(RoutePaths.splitExpenses);
     }

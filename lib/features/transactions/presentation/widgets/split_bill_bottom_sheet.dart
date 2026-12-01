@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
-import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../friends/domain/models/friend.dart';
@@ -26,12 +24,12 @@ class SplitBillBottomSheet extends ConsumerStatefulWidget {
   final TransactionItem transaction;
   final VoidCallback? onSplitCreated;
 
-  static Future<bool?> show(
+  static Future<String?> show(
     BuildContext context, {
     required TransactionItem transaction,
     VoidCallback? onSplitCreated,
   }) {
-    return showModalBottomSheet<bool>(
+    return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -53,6 +51,7 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
   final Map<String, TextEditingController> _customAmountControllers = {};
   bool _isSubmitting = false;
   String _searchQuery = '';
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -90,17 +89,13 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
 
   Future<void> _submitSplit() async {
     if (_selectedFriendIds.isEmpty) {
-      AppToast.show(
-        context,
-        message: 'Vui lòng chọn ít nhất 1 người bạn để chia tiền',
-        type: ToastType.warning,
-      );
+      setState(() {
+        _errorMessage = 'Vui lòng chọn ít nhất 1 người bạn để chia tiền';
+      });
       return;
     }
 
     final totalAmount = widget.transaction.amount;
-    final dio = ref.read(dioProvider);
-
     List<Map<String, dynamic>> participants = [];
 
     if (_mode == SplitMode.equal) {
@@ -114,11 +109,10 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
             ) ??
             0;
         if (val <= 0) {
-          AppToast.show(
-            context,
-            message: 'Vui lòng nhập số tiền hợp lệ (> 0) cho bạn bè được chọn',
-            type: ToastType.warning,
-          );
+          setState(() {
+            _errorMessage =
+                'Vui lòng nhập số tiền hợp lệ (> 0) cho bạn bè được chọn';
+          });
           return;
         }
         totalAssigned += val;
@@ -129,26 +123,25 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
       }
 
       if (totalAssigned >= totalAmount) {
-        AppToast.show(
-          context,
-          message:
-              'Tổng số tiền bạn bè trả phải nhỏ hơn tổng hóa đơn (${CurrencyFormatter.format(totalAmount)})',
-          type: ToastType.warning,
-        );
+        setState(() {
+          _errorMessage =
+              'Tổng số tiền bạn bè trả phải nhỏ hơn tổng hóa đơn (${CurrencyFormatter.format(totalAmount)})';
+        });
         return;
       }
     }
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
 
     try {
-      await dio.post(
-        '/transactions/${widget.transaction.id}/splits',
-        data: {
-          'splitType': _mode == SplitMode.equal ? 'equal' : 'custom',
-          'participants': participants,
-        },
-      );
+      final createdSplit = await ref.read(splitRepositoryProvider).createSplit(
+            transactionId: widget.transaction.id,
+            splitType: _mode == SplitMode.equal ? 'equal' : 'custom',
+            participants: participants,
+          );
 
       ref.invalidate(mySplitsProvider);
       ref.invalidate(splitSummaryProvider);
@@ -160,19 +153,16 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
         type: ToastType.success,
       );
       widget.onSplitCreated?.call();
-      Navigator.of(context).pop(true);
-    } on DioException catch (e) {
-      if (!mounted) return;
-      final msg = e.response?.data?['message'] ??
-          'Không thể tạo phiên chia tiền. Vui lòng thử lại!';
-      AppToast.show(context, message: msg.toString(), type: ToastType.error);
+      Navigator.of(context).pop(createdSplit.id);
     } catch (e) {
       if (!mounted) return;
-      AppToast.show(
-        context,
-        message: 'Đã xảy ra lỗi: ${e.toString()}',
-        type: ToastType.error,
+      final msg = AppToast.extractErrorMessage(
+        e,
+        'Không thể tạo phiên chia tiền. Vui lòng thử lại!',
       );
+      setState(() {
+        _errorMessage = msg;
+      });
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -279,7 +269,10 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
                     label: 'Chia đều (Equal)',
                     icon: Icons.pie_chart_outline_rounded,
                     selected: _mode == SplitMode.equal,
-                    onTap: () => setState(() => _mode = SplitMode.equal),
+                    onTap: () => setState(() {
+                      _mode = SplitMode.equal;
+                      _errorMessage = null;
+                    }),
                     isDark: isDark,
                   ),
                 ),
@@ -289,7 +282,10 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
                     label: 'Tùy chỉnh (Custom)',
                     icon: Icons.tune_rounded,
                     selected: _mode == SplitMode.custom,
-                    onTap: () => setState(() => _mode = SplitMode.custom),
+                    onTap: () => setState(() {
+                      _mode = SplitMode.custom;
+                      _errorMessage = null;
+                    }),
                     isDark: isDark,
                   ),
                 ),
@@ -506,6 +502,51 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
             ),
           ),
 
+          // Inline Error Banner (hiển thị rõ ngay trong Modal khi tạo thất bại)
+          if (_errorMessage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.danger.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.danger,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: GoogleFonts.inter(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => setState(() => _errorMessage = null),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.danger,
+                        size: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
           // Action Button
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
@@ -649,6 +690,7 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
             ),
             onChanged: (val) {
               setState(() {
+                _errorMessage = null;
                 if (val == true) {
                   _selectedFriendIds.add(friend.userId);
                 } else {
@@ -754,7 +796,7 @@ class _SplitBillBottomSheetState extends ConsumerState<SplitBillBottomSheet> {
                       borderSide: const BorderSide(color: AppColors.primary),
                     ),
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _errorMessage = null),
                 ),
               ),
         ],

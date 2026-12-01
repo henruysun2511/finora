@@ -381,137 +381,206 @@ class SplitExpenseDetailScreen extends ConsumerWidget {
 
                   // ── 3. KHỐI PHẢN HỒI NỔI BẬT DÀNH CHO BẠN BÈ ĐƯỢC CHIA ─────────
                   if (canRespond) ...[
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isDark
-                              ? [
-                                  const Color(0xFF8B5CF6)
-                                      .withValues(alpha: 0.18),
-                                  AppColors.darkSurface,
-                                ]
-                              : [
-                                  const Color(0xFFF5F3FF),
-                                  Colors.white,
-                                ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color:
-                              const Color(0xFF8B5CF6).withValues(alpha: 0.35),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.pending_actions_rounded,
-                                color: Color(0xFF8B5CF6),
-                                size: 22,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Yêu cầu phản hồi từ bạn',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark
-                                        ? AppColors.darkForeground
-                                        : AppColors.lightForeground,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Số tiền phân bổ cho bạn: ${CurrencyFormatter.format(currentParticipant.assignedAmount)}. Bạn có đồng ý với khoản chi này không?',
-                            style: GoogleFonts.inter(
-                              fontSize: 12.5,
-                              color: isDark
-                                  ? AppColors.darkMuted
-                                  : AppColors.lightMuted,
+                    Builder(
+                      builder: (context) {
+                        final status = currentParticipant.status;
+                        final String responseTitle;
+                        final String responseSubtitle;
+                        final IconData responseIcon;
+                        final Color responseColor;
+
+                        switch (status) {
+                          case ParticipantStatus.proposed:
+                            responseTitle = 'Bạn đã gửi đề xuất lại';
+                            responseSubtitle =
+                                'Số tiền bạn đề xuất: ${CurrencyFormatter.format(currentParticipant.proposedAmount ?? currentParticipant.assignedAmount)} (phân bổ hiện tại: ${CurrencyFormatter.format(currentParticipant.assignedAmount)}). Đang chờ chủ phiên phản hồi/điều chỉnh.';
+                            responseIcon = Icons.edit_note_rounded;
+                            responseColor = const Color(0xFF8B5CF6);
+                          case ParticipantStatus.accepted:
+                            responseTitle = 'Bạn đã đồng ý khoản chia này';
+                            responseSubtitle =
+                                'Phần bạn trả: ${CurrencyFormatter.format(currentParticipant.assignedAmount)}. Đang chờ các thành viên khác đồng ý.';
+                            responseIcon = Icons.check_circle_outline_rounded;
+                            responseColor = AppColors.success;
+                          case ParticipantStatus.rejected:
+                            responseTitle = 'Bạn đã từ chối khoản chia này';
+                            responseSubtitle =
+                                'Chờ chủ phiên điều chỉnh lại hoặc hủy phiên.';
+                            responseIcon = Icons.cancel_outlined;
+                            responseColor = AppColors.danger;
+                          case ParticipantStatus.pending:
+                            responseTitle = 'Yêu cầu phản hồi từ bạn';
+                            responseSubtitle =
+                                'Số tiền phân bổ cho bạn: ${CurrencyFormatter.format(currentParticipant.assignedAmount)}. Bạn có đồng ý với khoản chi này không?';
+                            responseIcon = Icons.pending_actions_rounded;
+                            responseColor = const Color(0xFF8B5CF6);
+                        }
+
+                        Future<void> submitQuickResponse({
+                          required String action,
+                          required String successMessage,
+                          required ToastType successType,
+                          required String fallbackError,
+                        }) async {
+                          final res = await ref
+                              .read(splitActionsProvider.notifier)
+                              .respondSplit(
+                                splitId: split.id,
+                                action: action,
+                              );
+                          if (!context.mounted) return;
+                          if (res != null) {
+                            AppToast.show(
+                              context,
+                              message: successMessage,
+                              type: successType,
+                            );
+                          } else {
+                            final err = ref
+                                    .read(splitActionsProvider)
+                                    .error
+                                    ?.toString() ??
+                                fallbackError;
+                            AppToast.show(
+                              context,
+                              message: err,
+                              type: ToastType.error,
+                            );
+                          }
+                        }
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                responseColor.withValues(
+                                    alpha: isDark ? 0.18 : 0.08),
+                                isDark ? AppColors.darkSurface : Colors.white,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: responseColor.withValues(alpha: 0.35),
+                              width: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Nút Đồng ý
-                              Expanded(
-                                flex: 3,
-                                child: ElevatedButton.icon(
-                                  onPressed: isLoadingAction
-                                      ? null
-                                      : () async {
-                                          await ref
-                                              .read(
-                                                  splitActionsProvider.notifier)
-                                              .respondSplit(
-                                                splitId: split.id,
-                                                action: 'accept',
-                                              );
-                                          if (context.mounted) {
-                                            AppToast.show(
-                                              context,
-                                              message:
-                                                  'Đã xác nhận đồng ý khoản chia tiền',
-                                              type: ToastType.success,
-                                            );
-                                          }
-                                        },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
+                              Row(
+                                children: [
+                                  Icon(
+                                    responseIcon,
+                                    color: responseColor,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      responseTitle,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark
+                                            ? AppColors.darkForeground
+                                            : AppColors.lightForeground,
+                                      ),
                                     ),
                                   ),
-                                  icon:
-                                      const Icon(Icons.check_rounded, size: 18),
-                                  label: Text(
-                                    'Đồng ý',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                responseSubtitle,
+                                style: GoogleFonts.inter(
+                                  fontSize: 12.5,
+                                  color: isDark
+                                      ? AppColors.darkMuted
+                                      : AppColors.lightMuted,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  // Nút Đồng ý
+                                  Expanded(
+                                    flex: 3,
+                                    child: ElevatedButton.icon(
+                                      onPressed: isLoadingAction
+                                          ? null
+                                          : () => submitQuickResponse(
+                                                action: 'accept',
+                                                successMessage:
+                                                    'Đã xác nhận đồng ý khoản chia tiền',
+                                                successType: ToastType.success,
+                                                fallbackError:
+                                                    'Không thể xác nhận đồng ý',
+                                              ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 13),
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.check_rounded,
+                                          size: 18),
+                                      label: Text(
+                                        'Đồng ý',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
 
-                              // Nút Đề xuất lại
-                              Expanded(
-                                flex: 3,
-                                child: OutlinedButton(
-                                  onPressed: isLoadingAction
-                                      ? null
-                                      : () {
-                                          ProposeAmountDialog.show(
-                                            context,
-                                            currentAmount: currentParticipant
-                                                .assignedAmount,
-                                            totalAmount: split.totalAmount,
-                                            onSubmit: (amt, note) async {
-                                              await ref
-                                                  .read(splitActionsProvider
-                                                      .notifier)
-                                                  .respondSplit(
-                                                    splitId: split.id,
-                                                    action: 'propose',
-                                                    proposedAmount: amt,
-                                                    note: note,
-                                                  );
-                                              if (context.mounted) {
+                                  // Nút Đề xuất lại
+                                  Expanded(
+                                    flex: 3,
+                                    child: OutlinedButton(
+                                      onPressed: isLoadingAction
+                                          ? null
+                                          : () async {
+                                              final submitted =
+                                                  await ProposeAmountDialog
+                                                      .show(
+                                                context,
+                                                currentAmount:
+                                                    currentParticipant
+                                                        .assignedAmount,
+                                                totalAmount: split.totalAmount,
+                                                onSubmit: (amt, note) async {
+                                                  final res = await ref
+                                                      .read(splitActionsProvider
+                                                          .notifier)
+                                                      .respondSplit(
+                                                        splitId: split.id,
+                                                        action: 'propose',
+                                                        proposedAmount: amt,
+                                                        note: note,
+                                                      );
+                                                  if (res != null) {
+                                                    return null;
+                                                  }
+                                                  return ref
+                                                          .read(
+                                                              splitActionsProvider)
+                                                          .error
+                                                          ?.toString() ??
+                                                      'Không thể gửi đề xuất số tiền mới';
+                                                },
+                                              );
+                                              if (submitted == true &&
+                                                  context.mounted) {
                                                 AppToast.show(
                                                   context,
                                                   message:
@@ -520,60 +589,54 @@ class SplitExpenseDetailScreen extends ConsumerWidget {
                                                 );
                                               }
                                             },
-                                          );
-                                        },
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF8B5CF6),
-                                    side: const BorderSide(
-                                      color: Color(0xFF8B5CF6),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor:
+                                            const Color(0xFF8B5CF6),
+                                        side: const BorderSide(
+                                          color: Color(0xFF8B5CF6),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 13),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Đề xuất lại',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  child: Text(
-                                    'Đề xuất lại',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
+                                  const SizedBox(width: 8),
 
-                              // Nút Từ chối
-                              IconButton(
-                                onPressed: isLoadingAction
-                                    ? null
-                                    : () async {
-                                        await ref
-                                            .read(splitActionsProvider.notifier)
-                                            .respondSplit(
-                                              splitId: split.id,
+                                  // Nút Từ chối
+                                  IconButton(
+                                    onPressed: isLoadingAction
+                                        ? null
+                                        : () => submitQuickResponse(
                                               action: 'reject',
-                                            );
-                                        if (context.mounted) {
-                                          AppToast.show(
-                                            context,
-                                            message:
-                                                'Đã từ chối khoản chia tiền này',
-                                            type: ToastType.warning,
-                                          );
-                                        }
-                                      },
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  color: AppColors.danger,
-                                ),
-                                tooltip: 'Từ chối',
+                                              successMessage:
+                                                  'Đã từ chối khoản chia tiền này',
+                                              successType: ToastType.warning,
+                                              fallbackError:
+                                                  'Không thể từ chối khoản chia tiền',
+                                            ),
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      color: AppColors.danger,
+                                    ),
+                                    tooltip: 'Từ chối',
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 14),
                   ],

@@ -36,7 +36,17 @@ class SplitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isOwner = split.isOwner(currentUserId);
-    final statusColor = _getStatusColor(split.status);
+    final hasProposal = split.friendParticipants
+        .any((p) => p.status == ParticipantStatus.proposed);
+    final String statusLabel;
+    final Color statusColor;
+    if (split.status == SplitStatus.pending && split.hasIssues) {
+      statusLabel = hasProposal ? 'Có đề xuất lại' : 'Có từ chối';
+      statusColor = hasProposal ? const Color(0xFF8B5CF6) : AppColors.danger;
+    } else {
+      statusLabel = split.status.label;
+      statusColor = _getStatusColor(split.status);
+    }
     final dateStr = DateFormat('dd/MM/yyyy HH:mm').format(split.createdAt);
 
     final totalFriends = split.friendParticipants.length;
@@ -132,7 +142,7 @@ class SplitCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        split.status.label,
+                        statusLabel,
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

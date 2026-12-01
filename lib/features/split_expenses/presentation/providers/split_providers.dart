@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/repositories/split_repository_impl.dart';
 import '../../data/services/split_api_service.dart';
@@ -111,14 +112,17 @@ class SplitActionsController extends StateNotifier<AsyncValue<void>> {
         proposedAmount: proposedAmount,
         note: note,
       );
-      // Invalidate chi tiết & danh sách
-      _ref.invalidate(splitDetailProvider(splitId));
+      // Tải lại ngay chi tiết phiên chia để UI cập nhật tức thì
       _ref.invalidate(mySplitsProvider);
       _ref.invalidate(splitSummaryProvider);
+      await _ref.refresh(splitDetailProvider(splitId).future);
       state = const AsyncValue.data(null);
       return res;
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(
+        AppToast.extractErrorMessage(e, 'Không thể gửi phản hồi chia tiền'),
+        st,
+      );
       return null;
     }
   }
@@ -128,13 +132,16 @@ class SplitActionsController extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     try {
       final res = await _repo.confirmSplit(splitId);
-      _ref.invalidate(splitDetailProvider(splitId));
       _ref.invalidate(mySplitsProvider);
       _ref.invalidate(splitSummaryProvider);
+      await _ref.refresh(splitDetailProvider(splitId).future);
       state = const AsyncValue.data(null);
       return res;
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(
+        AppToast.extractErrorMessage(e, 'Không thể chốt phiên chia tiền'),
+        st,
+      );
       return null;
     }
   }
@@ -150,7 +157,10 @@ class SplitActionsController extends StateNotifier<AsyncValue<void>> {
       state = const AsyncValue.data(null);
       return res;
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(
+        AppToast.extractErrorMessage(e, 'Không thể hủy phiên chia tiền'),
+        st,
+      );
       return null;
     }
   }
@@ -166,12 +176,15 @@ class SplitActionsController extends StateNotifier<AsyncValue<void>> {
         splitId: splitId,
         participants: participants,
       );
-      _ref.invalidate(splitDetailProvider(splitId));
       _ref.invalidate(mySplitsProvider);
+      await _ref.refresh(splitDetailProvider(splitId).future);
       state = const AsyncValue.data(null);
       return res;
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(
+        AppToast.extractErrorMessage(e, 'Không thể điều chỉnh phân bổ'),
+        st,
+      );
       return null;
     }
   }

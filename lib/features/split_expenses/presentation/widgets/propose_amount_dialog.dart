@@ -15,13 +15,13 @@ class ProposeAmountDialog extends StatefulWidget {
 
   final double currentAmount;
   final double totalAmount;
-  final Future<void> Function(double amount, String note) onSubmit;
+  final Future<String?> Function(double amount, String note) onSubmit;
 
   static Future<bool?> show(
     BuildContext context, {
     required double currentAmount,
     required double totalAmount,
-    required Future<void> Function(double amount, String note) onSubmit,
+    required Future<String?> Function(double amount, String note) onSubmit,
   }) {
     return showDialog<bool>(
       context: context,
@@ -41,6 +41,7 @@ class _ProposeAmountDialogState extends State<ProposeAmountDialog> {
   late final TextEditingController _amountController;
   final TextEditingController _noteController = TextEditingController();
   bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -62,27 +63,41 @@ class _ProposeAmountDialogState extends State<ProposeAmountDialog> {
       _amountController.text.replaceAll('.', '').replaceAll(',', ''),
     );
     if (parsed == null || parsed <= 0) {
-      AppToast.show(
-        context,
-        message: 'Vui lòng nhập số tiền đề xuất lớn hơn 0',
-        type: ToastType.warning,
-      );
+      setState(() {
+        _errorMessage = 'Vui lòng nhập số tiền đề xuất lớn hơn 0';
+      });
       return;
     }
 
     if (parsed >= widget.totalAmount) {
-      AppToast.show(
-        context,
-        message: 'Số tiền đề xuất phải nhỏ hơn tổng hóa đơn (${CurrencyFormatter.format(widget.totalAmount)})',
-        type: ToastType.warning,
-      );
+      setState(() {
+        _errorMessage =
+            'Số tiền đề xuất phải nhỏ hơn tổng hóa đơn (${CurrencyFormatter.format(widget.totalAmount)})';
+      });
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
-      await widget.onSubmit(parsed, _noteController.text.trim());
-      if (mounted) Navigator.of(context).pop(true);
+      final err = await widget.onSubmit(parsed, _noteController.text.trim());
+      if (!mounted) return;
+      if (err == null) {
+        Navigator.of(context).pop(true);
+      } else {
+        setState(() => _errorMessage = err);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = AppToast.extractErrorMessage(
+            e,
+            'Không thể gửi đề xuất số tiền mới',
+          );
+        });
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -181,6 +196,38 @@ class _ProposeAmountDialogState extends State<ProposeAmountDialog> {
                 ),
               ),
             ),
+
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.danger.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline_rounded,
+                        size: 16, color: AppColors.danger),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             const SizedBox(height: 20),
 
