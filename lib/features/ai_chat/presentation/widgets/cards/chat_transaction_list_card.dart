@@ -12,6 +12,7 @@ class ChatTransactionListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final functionName = payload['functionName'] as String? ?? '';
+    final walletName = payload['walletName'] as String?;
     final items = payload['items'] as List<dynamic>? ?? [];
     final isDebt = functionName == 'GET_DEBT_SUMMARY';
     final isTopExpenses = functionName == 'GET_TOP_EXPENSES';
@@ -76,7 +77,9 @@ class ChatTransactionListCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        headerTitle,
+                        walletName != null && walletName.isNotEmpty
+                            ? '$headerTitle • ${walletName.toUpperCase()}'
+                            : headerTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(

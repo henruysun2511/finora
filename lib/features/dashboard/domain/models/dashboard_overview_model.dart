@@ -109,6 +109,7 @@ class DashboardRecentTransactionModel {
   final String type; // EXPENSE | INCOME | TRANSFER
   final String categoryName;
   final String? categoryIcon;
+  final String? photoUrl;
   final DateTime transactionDate;
 
   const DashboardRecentTransactionModel({
@@ -118,6 +119,7 @@ class DashboardRecentTransactionModel {
     required this.type,
     required this.categoryName,
     this.categoryIcon,
+    this.photoUrl,
     required this.transactionDate,
   });
 
@@ -129,9 +131,12 @@ class DashboardRecentTransactionModel {
       type: json['type']?.toString() ?? 'EXPENSE',
       categoryName: json['categoryName']?.toString() ?? 'Chi tiêu',
       categoryIcon: json['categoryIcon']?.toString(),
+      photoUrl: json['photoUrl']?.toString(),
       transactionDate: json['transactionDate'] != null
           ? DateTime.tryParse(json['transactionDate'].toString()) ?? DateTime.now()
-          : DateTime.now(),
+          : (json['date'] != null
+              ? DateTime.tryParse(json['date'].toString()) ?? DateTime.now()
+              : DateTime.now()),
     );
   }
 }

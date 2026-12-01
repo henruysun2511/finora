@@ -34,6 +34,7 @@ class ChatPieChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final periodLabel = payload['periodLabel'] as String? ?? 'Kỳ này';
+    final walletName = payload['walletName'] as String?;
     final totalExpense = payload['totalExpense'] as num? ?? 0;
     final totalIncome = payload['totalIncome'] as num? ?? 0;
     final rawData = payload['data'] as List<dynamic>? ?? [];
@@ -93,7 +94,9 @@ class ChatPieChartCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'CƠ CẤU CHI TIÊU',
+                        walletName != null && walletName.isNotEmpty
+                            ? 'CƠ CẤU CHI TIÊU • ${walletName.toUpperCase()}'
+                            : 'CƠ CẤU CHI TIÊU',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(

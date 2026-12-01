@@ -24,11 +24,7 @@ import '../widgets/transaction_detail_info_card.dart';
 import '../widgets/transaction_detail_receipt_card.dart';
 import '../widgets/transaction_detail_split_card.dart';
 
-final transactionDetailFutureProvider = FutureProvider.autoDispose
-    .family<TransactionItem, String>((ref, id) async {
-  final repo = ref.watch(transactionRepositoryProvider);
-  return repo.getTransactionById(id);
-});
+
 
 class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.transactionId});
@@ -124,6 +120,25 @@ class TransactionDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _handleEdit(
+    BuildContext context,
+    WidgetRef ref,
+    TransactionItem item,
+  ) async {
+    final result = await context.push<dynamic>(
+      RoutePaths.createTransaction,
+      extra: item,
+    );
+    if (result != null) {
+      ref.invalidate(transactionDetailFutureProvider(transactionId));
+      ref.read(dailyGridProvider.notifier).refresh();
+      ref.invalidate(monthlyDailyGridProvider);
+      ref.invalidate(dashboardCalendarByMonthProvider);
+      ref.invalidate(budgetListProvider);
+      ref.invalidate(budgetDetailProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detailAsync =
@@ -140,17 +155,20 @@ class TransactionDetailScreen extends ConsumerWidget {
         subtitle: transactionId.length >= 8
             ? 'Mã: #${transactionId.substring(0, 8)}'
             : null,
-        action: TextButton(
-          onPressed: () => context.push(RoutePaths.createTransaction),
-          child: Text(
-            'Sửa',
-            style: GoogleFonts.inter(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
+        action: detailAsync.valueOrNull != null
+            ? TextButton(
+                onPressed: () =>
+                    _handleEdit(context, ref, detailAsync.valueOrNull!),
+                child: Text(
+                  'Sửa',
+                  style: GoogleFonts.inter(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              )
+            : null,
       ),
       body: detailAsync.when(
         loading: () => const Center(
@@ -230,8 +248,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () =>
-                            context.push(RoutePaths.createTransaction),
+                        onPressed: () => _handleEdit(context, ref, item),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,

@@ -11,6 +11,8 @@ import '../../../../core/widgets/lucide_icon.dart';
 import '../../../dashboard/domain/models/calendar_dashboard_model.dart';
 import '../../../dashboard/domain/models/dashboard_overview_model.dart';
 import '../../../dashboard/presentation/providers/dashboard_providers.dart';
+import '../../../transactions/domain/models/daily_transaction_group.dart';
+import '../../../transactions/domain/models/transaction_item.dart';
 import '../../../transactions/presentation/providers/transaction_list_provider.dart';
 import 'section_header.dart';
 
@@ -156,12 +158,28 @@ class _HomePhotoCalendarSectionState
               calendarDays: const [],
               totalBills: 0,
               recentTransactions: overviewAsync.value?.recentTransactions,
+              dailyGroups: ref
+                  .watch(
+                    monthlyDailyGridProvider(
+                      (year: _currentMonth.year, month: _currentMonth.month),
+                    ),
+                  )
+                  .valueOrNull
+                  ?.days,
             ),
             data: (data) => _buildCalendarContent(
               isDark: isDark,
               calendarDays: data.days,
               totalBills: data.upcomingBillsSummary.totalBillsCount,
               recentTransactions: overviewAsync.value?.recentTransactions,
+              dailyGroups: ref
+                  .watch(
+                    monthlyDailyGridProvider(
+                      (year: _currentMonth.year, month: _currentMonth.month),
+                    ),
+                  )
+                  .valueOrNull
+                  ?.days,
             ),
           ),
         ),
@@ -174,6 +192,7 @@ class _HomePhotoCalendarSectionState
     required List<CalendarDayItemModel> calendarDays,
     required int totalBills,
     List<DashboardRecentTransactionModel>? recentTransactions,
+    List<DailyTransactionGroup>? dailyGroups,
   }) {
     final year = _currentMonth.year;
     final month = _currentMonth.month;
@@ -221,7 +240,41 @@ class _HomePhotoCalendarSectionState
       }
     }
 
-    // Nếu có giao dịch gần đây từ overview mà chưa có trong calendarDays thì bổ sung
+    // Nếu có dữ liệu từ dailyGroups (Sổ giao dịch trong tháng), cập nhật highlightPhotoUrl cho các ngày
+    if (dailyGroups != null) {
+      for (final g in dailyGroups) {
+        if (g.date.year == year && g.date.month == month) {
+          final dayNum = g.date.day;
+          final photoTx = g.transactions.cast<TransactionItem?>().firstWhere(
+            (tx) => tx != null && tx.photoUrl != null && tx.photoUrl!.trim().isNotEmpty,
+            orElse: () => null,
+          );
+          if (photoTx != null && photoTx.photoUrl != null) {
+            if (dayMap.containsKey(dayNum)) {
+              if (dayMap[dayNum]!.highlightPhotoUrl == null ||
+                  dayMap[dayNum]!.highlightPhotoUrl!.isEmpty) {
+                dayMap[dayNum] = dayMap[dayNum]!.copyWith(
+                  highlightPhotoUrl: photoTx.photoUrl,
+                );
+              }
+            } else {
+              dayMap[dayNum] = CalendarDayItemModel(
+                date:
+                    '$year-${month.toString().padLeft(2, '0')}-${dayNum.toString().padLeft(2, '0')}',
+                totalIncome: g.totalIncome,
+                totalExpense: g.totalExpense,
+                transactionCount: g.transactions.length,
+                hasSpikeExpense: false,
+                highlightPhotoUrl: photoTx.photoUrl,
+              );
+              totalMonthTx += g.transactions.length;
+            }
+          }
+        }
+      }
+    }
+
+    // Nếu có giao dịch gần đây từ overview mà chưa có trong calendarDays thì bổ sung, hoặc bổ sung photoUrl nếu thiếu
     if (recentTransactions != null) {
       for (final tx in recentTransactions) {
         final dt = tx.transactionDate;
@@ -234,17 +287,26 @@ class _HomePhotoCalendarSectionState
             txDay = local.day;
           }
         }
-        if (txDay != null && !dayMap.containsKey(txDay)) {
-          dayMap[txDay] = CalendarDayItemModel(
-            date:
-                '$year-${month.toString().padLeft(2, '0')}-${txDay.toString().padLeft(2, '0')}',
-            totalIncome: tx.type == 'INCOME' ? tx.amount : 0,
-            totalExpense: tx.type == 'EXPENSE' ? tx.amount : 0,
-            transactionCount: 1,
-            hasSpikeExpense: false,
-            highlightPhotoUrl: null,
-          );
-          totalMonthTx += 1;
+        if (txDay != null) {
+          if (!dayMap.containsKey(txDay)) {
+            dayMap[txDay] = CalendarDayItemModel(
+              date:
+                  '$year-${month.toString().padLeft(2, '0')}-${txDay.toString().padLeft(2, '0')}',
+              totalIncome: tx.type == 'INCOME' ? tx.amount : 0,
+              totalExpense: tx.type == 'EXPENSE' ? tx.amount : 0,
+              transactionCount: 1,
+              hasSpikeExpense: false,
+              highlightPhotoUrl: tx.photoUrl,
+            );
+            totalMonthTx += 1;
+          } else if ((dayMap[txDay]!.highlightPhotoUrl == null ||
+                  dayMap[txDay]!.highlightPhotoUrl!.isEmpty) &&
+              tx.photoUrl != null &&
+              tx.photoUrl!.isNotEmpty) {
+            dayMap[txDay] = dayMap[txDay]!.copyWith(
+              highlightPhotoUrl: tx.photoUrl,
+            );
+          }
         }
       }
     }
@@ -886,11 +948,13 @@ class _PhotoCalendarCell extends StatelessWidget {
                           angle: 0.17,
                           child: Container(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: frontPalette,
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
+                              gradient: !hasRealPhoto
+                                  ? LinearGradient(
+                                      colors: frontPalette,
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    )
+                                  : null,
                               borderRadius: BorderRadius.circular(9),
                               border:
                                   Border.all(color: Colors.white, width: 1.5),
@@ -903,6 +967,24 @@ class _PhotoCalendarCell extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            child: hasRealPhoto
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(7.5),
+                                    child: Image.network(
+                                      highlightPhotoUrl!,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: frontPalette,
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                       ),
@@ -912,10 +994,32 @@ class _PhotoCalendarCell extends StatelessWidget {
 
               // 3. Ảnh thật nếu người dùng có chụp hóa đơn
               if (hasExpense && !isFan && hasRealPhoto)
-                Image.network(
-                  highlightPhotoUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                Positioned.fill(
+                  child: Image.network(
+                    highlightPhotoUrl!,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: frontPalette,
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (_, __, ___) => Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: frontPalette,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
 
               // 4. Các huy hiệu (Badges)

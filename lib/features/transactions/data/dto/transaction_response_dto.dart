@@ -77,7 +77,8 @@ class TransactionResponseDto {
       currency: json['currency'] as String? ?? 'VND',
       name: json['name'] as String? ?? '',
       note: json['note'] as String?,
-      photoUrl: json['photoUrl'] as String?,
+      photoUrl: json['photoUrl'] as String? ??
+          (json['receipt'] is Map ? (json['receipt'] as Map)['imageUrl'] as String? : null),
       balanceAfter: (json['balanceAfter'] as num?)?.toDouble(),
       toAccountId: json['toAccountId'] as String?,
       toAccountName: json['toAccountName'] as String?,
@@ -116,7 +117,7 @@ class TransactionResponseDto {
       currency: currency,
       name: name.isNotEmpty ? name : (categoryName ?? 'Giao dịch'),
       note: note,
-      photoUrl: photoUrl,
+      photoUrl: photoUrl ?? receipt?.imageUrl,
       balanceAfter: balanceAfter,
       toAccountId: toAccountId,
       toAccountName: toAccountName,

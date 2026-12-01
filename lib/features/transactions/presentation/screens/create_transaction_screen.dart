@@ -18,6 +18,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../wallets/presentation/providers/accounts_provider.dart';
 import '../../domain/models/transaction_enums.dart';
+import '../../domain/models/transaction_item.dart';
 import '../providers/transaction_form_provider.dart';
 import '../widgets/category_quick_chips.dart';
 import '../widgets/quick_amount_chips.dart';
@@ -30,12 +31,14 @@ class CreateTransactionScreen extends ConsumerStatefulWidget {
   final String? initialWalletId;
   final String? initialType;
   final String? initialPhotoUrl;
+  final TransactionItem? existingTransaction;
 
   const CreateTransactionScreen({
     super.key,
     this.initialWalletId,
     this.initialType,
     this.initialPhotoUrl,
+    this.existingTransaction,
   });
 
   @override
@@ -55,6 +58,8 @@ class _CreateTransactionScreenState
   bool _showAdvancedOptions = false;
   bool _isUploadingGallery = false;
 
+  bool get isEditMode => widget.existingTransaction != null;
+
   @override
   void initState() {
     super.initState();
@@ -64,32 +69,50 @@ class _CreateTransactionScreenState
     _noteController = TextEditingController();
     _locationController = TextEditingController();
 
-    final formState = ref.read(transactionFormProvider);
-    if (formState.amount > 0) {
-      _amountController.text = _formatNumber(formState.amount);
-    }
+    if (widget.existingTransaction != null) {
+      final tx = widget.existingTransaction!;
+      _amountController.text = _formatNumber(tx.amount);
+      if (tx.name.isNotEmpty) {
+        _nameController.text = tx.name;
+      }
+      if (tx.note != null && tx.note!.isNotEmpty) {
+        _noteController.text = tx.note!;
+      }
+      if (tx.locationName != null && tx.locationName!.isNotEmpty) {
+        _locationController.text = tx.locationName!;
+      }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notifier = ref.read(transactionFormProvider.notifier);
-      if (widget.initialPhotoUrl != null &&
-          widget.initialPhotoUrl!.isNotEmpty) {
-        notifier.setPhoto(widget.initialPhotoUrl);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(transactionFormProvider.notifier).initWithTransaction(tx);
+      });
+    } else {
+      final formState = ref.read(transactionFormProvider);
+      if (formState.amount > 0) {
+        _amountController.text = _formatNumber(formState.amount);
       }
-      if (widget.initialType == 'income') {
-        notifier.setType(TransactionType.income);
-      } else if (widget.initialType == 'expense') {
-        notifier.setType(TransactionType.expense);
-      }
-      if (widget.initialWalletId != null) {
-        final accounts = ref.read(accountsListProvider).valueOrNull ?? [];
-        final walletAcc = accounts
-            .where((a) => a.walletId == widget.initialWalletId)
-            .firstOrNull;
-        if (walletAcc != null) {
-          notifier.setAccount(id: walletAcc.id, name: walletAcc.name);
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final notifier = ref.read(transactionFormProvider.notifier);
+        if (widget.initialPhotoUrl != null &&
+            widget.initialPhotoUrl!.isNotEmpty) {
+          notifier.setPhoto(widget.initialPhotoUrl);
         }
-      }
-    });
+        if (widget.initialType == 'income') {
+          notifier.setType(TransactionType.income);
+        } else if (widget.initialType == 'expense') {
+          notifier.setType(TransactionType.expense);
+        }
+        if (widget.initialWalletId != null) {
+          final accounts = ref.read(accountsListProvider).valueOrNull ?? [];
+          final walletAcc = accounts
+              .where((a) => a.walletId == widget.initialWalletId)
+              .firstOrNull;
+          if (walletAcc != null) {
+            notifier.setAccount(id: walletAcc.id, name: walletAcc.name);
+          }
+        }
+      });
+    }
   }
 
   @override
@@ -200,21 +223,45 @@ class _CreateTransactionScreenState
       }
     }
 
-    final createdTx = await ref.read(transactionFormProvider.notifier).submit();
-    if (!mounted) return;
+    if (isEditMode) {
+      final updatedTx = await ref
+          .read(transactionFormProvider.notifier)
+          .update(widget.existingTransaction!.id);
+      if (!mounted) return;
 
-    if (createdTx != null) {
-      context.pushReplacement(
-        RoutePaths.transactionSuccess,
-        extra: createdTx,
-      );
+      if (updatedTx != null) {
+        AppToast.show(
+          context,
+          message: 'Cập nhật giao dịch thành công!',
+          type: ToastType.success,
+        );
+        Navigator.of(context).pop(updatedTx);
+      } else {
+        final err = ref.read(transactionFormProvider).errorMessage;
+        AppToast.show(
+          context,
+          message: err ?? 'Có lỗi xảy ra khi cập nhật giao dịch',
+          type: ToastType.error,
+        );
+      }
     } else {
-      final err = ref.read(transactionFormProvider).errorMessage;
-      AppToast.show(
-        context,
-        message: err ?? 'Có lỗi xảy ra khi lưu giao dịch',
-        type: ToastType.error,
-      );
+      final createdTx =
+          await ref.read(transactionFormProvider.notifier).submit();
+      if (!mounted) return;
+
+      if (createdTx != null) {
+        context.pushReplacement(
+          RoutePaths.transactionSuccess,
+          extra: createdTx,
+        );
+      } else {
+        final err = ref.read(transactionFormProvider).errorMessage;
+        AppToast.show(
+          context,
+          message: err ?? 'Có lỗi xảy ra khi lưu giao dịch',
+          type: ToastType.error,
+        );
+      }
     }
   }
 
@@ -314,8 +361,10 @@ class _CreateTransactionScreenState
       backgroundColor:
           isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: PageHeader.subPage(
-        title: 'Thêm giao dịch',
-        subtitle: 'Ghi chép thu chi & dòng tiền đa năng',
+        title: isEditMode ? 'Chỉnh sửa giao dịch' : 'Thêm giao dịch',
+        subtitle: isEditMode
+            ? 'Cập nhật thông tin chi tiết giao dịch'
+            : 'Ghi chép thu chi & dòng tiền đa năng',
       ),
       body: Form(
         key: _formKey,
@@ -930,7 +979,9 @@ class _CreateTransactionScreenState
                           const SizedBox(width: 8),
                           Flexible(
                               child: Text(
-                            'Lưu giao dịch ✓',
+                            isEditMode
+                                ? 'Cập nhật giao dịch ✓'
+                                : 'Lưu giao dịch ✓',
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,

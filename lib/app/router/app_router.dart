@@ -270,10 +270,14 @@ GoRouter appRouter(AppRouterRef ref) {
           final photoUrl = state.extra is String
               ? state.extra as String
               : state.uri.queryParameters['photoUrl'];
+          final existingTransaction = state.extra is TransactionItem
+              ? state.extra as TransactionItem
+              : null;
           return CreateTransactionScreen(
             initialWalletId: walletId,
             initialType: type,
             initialPhotoUrl: photoUrl,
+            existingTransaction: existingTransaction,
           );
         },
       ),

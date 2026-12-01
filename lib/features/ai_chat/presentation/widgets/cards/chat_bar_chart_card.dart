@@ -54,6 +54,7 @@ class ChatBarChartCard extends StatelessWidget {
   Widget _buildComparisonView(BuildContext context, bool isDark) {
     final periodLabel = payload['periodLabel'] as String? ?? 'Kỳ này';
     final previousLabel = payload['previousLabel'] as String? ?? 'Kỳ trước';
+    final walletName = payload['walletName'] as String?;
     final currentTotal = (payload['currentTotal'] as num?)?.toDouble() ?? 0.0;
     final previousTotal = (payload['previousTotal'] as num?)?.toDouble() ?? 0.0;
     final delta = (payload['delta'] as num?)?.toDouble() ?? 0.0;
@@ -89,7 +90,9 @@ class ChatBarChartCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'SO SÁNH CHI TIÊU',
+                      walletName != null && walletName.isNotEmpty
+                          ? 'SO SÁNH CHI TIÊU • ${walletName.toUpperCase()}'
+                          : 'SO SÁNH CHI TIÊU',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
@@ -343,6 +346,7 @@ class ChatBarChartCard extends StatelessWidget {
 
   Widget _buildTopCategoriesView(BuildContext context, bool isDark) {
     final periodLabel = payload['periodLabel'] as String? ?? 'Kỳ này';
+    final walletName = payload['walletName'] as String?;
     final functionName = payload['functionName'] as String? ?? '';
     final rawData = payload['data'] as List<dynamic>? ?? [];
 
@@ -406,7 +410,9 @@ class ChatBarChartCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      cardTitle,
+                      walletName != null && walletName.isNotEmpty
+                          ? '$cardTitle • ${walletName.toUpperCase()}'
+                          : cardTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(

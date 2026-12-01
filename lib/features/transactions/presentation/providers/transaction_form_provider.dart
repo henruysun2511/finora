@@ -37,6 +37,31 @@ class TransactionFormNotifier extends StateNotifier<TransactionFormState> {
     );
   }
 
+  void initWithTransaction(TransactionItem tx) {
+    state = state.copyWith(
+      type: tx.type,
+      amount: tx.amount,
+      amountString: tx.amount == tx.amount.roundToDouble()
+          ? tx.amount.toInt().toString()
+          : tx.amount.toString(),
+      name: tx.name,
+      categoryId: tx.categoryId,
+      categoryName: tx.categoryName,
+      categoryIcon: tx.categoryIcon,
+      categoryColor: tx.categoryColor,
+      accountId: tx.accountId,
+      accountName: tx.accountName,
+      toAccountId: tx.toAccountId,
+      toAccountName: tx.toAccountName,
+      transactionDate: tx.transactionDate,
+      note: tx.note,
+      photoUrl: tx.photoUrl,
+      locationName: tx.locationName,
+      excludeFromReport: tx.excludeFromReport,
+      visibility: tx.visibility,
+    );
+  }
+
   void setType(TransactionType type) {
     state = state.copyWith(type: type);
   }
@@ -236,6 +261,89 @@ class TransactionFormNotifier extends StateNotifier<TransactionFormState> {
 
       state = state.copyWith(isLoading: false);
       return createdItem;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: e.toString().replaceAll('Exception: ', ''),
+      );
+      return null;
+    }
+  }
+
+  Future<TransactionItem?> update(String transactionId) async {
+    if (state.amount <= 0) {
+      state = state.copyWith(errorMessage: 'Vui lòng nhập số tiền lớn hơn 0');
+      return null;
+    }
+
+    if (state.accountId == null || state.accountId!.isEmpty) {
+      state = state.copyWith(errorMessage: 'Vui lòng chọn tài khoản nguồn');
+      return null;
+    }
+
+    if (state.type == TransactionType.transfer) {
+      if (state.toAccountId == null || state.toAccountId!.isEmpty) {
+        state = state.copyWith(errorMessage: 'Vui lòng chọn tài khoản đích');
+        return null;
+      }
+      if (state.accountId == state.toAccountId) {
+        state = state.copyWith(
+            errorMessage: 'Tài khoản nhận không được trùng tài khoản chuyển');
+        return null;
+      }
+    } else {
+      if (state.categoryId == null || state.categoryId!.isEmpty) {
+        state = state.copyWith(errorMessage: 'Vui lòng chọn danh mục thu/chi');
+        return null;
+      }
+    }
+
+    state = state.copyWith(isLoading: true, errorMessage: null);
+
+    try {
+      final repo = _ref.read(transactionRepositoryProvider);
+      final txName = state.name?.trim().isNotEmpty == true
+          ? state.name!.trim()
+          : (state.note?.trim().isNotEmpty == true
+              ? state.note!.trim()
+              : state.categoryName);
+
+      final body = <String, dynamic>{
+        'accountId': state.accountId,
+        if (state.toAccountId != null) 'toAccountId': state.toAccountId,
+        if (state.categoryId != null) 'categoryId': state.categoryId,
+        'type': state.type.code,
+        'amount': state.amount,
+        if (state.fee > 0) 'fee': state.fee,
+        if (txName != null) 'name': txName,
+        if (state.note != null) 'note': state.note,
+        if (state.locationName != null) 'locationName': state.locationName,
+        'excludeFromReport': state.excludeFromReport,
+        'amountHidden': state.amountHidden,
+        'visibility': state.visibility,
+        if (state.transactionDate != null)
+          'transactionDate': state.transactionDate!.toIso8601String(),
+        if (state.photoUrl != null) 'photoUrl': state.photoUrl,
+      };
+
+      final res = await repo.updateTransaction(transactionId, body);
+      final updatedItem = res.copyWith(
+        accountName: res.accountName ?? state.accountName,
+        categoryName: res.categoryName ?? state.categoryName,
+        categoryIcon: res.categoryIcon ?? state.categoryIcon,
+        categoryColor: res.categoryColor ?? state.categoryColor,
+      );
+
+      // Làm mới danh sách giao dịch, lịch trang chủ, chi tiết giao dịch và ngân sách liên quan
+      _ref.read(dailyGridProvider.notifier).refresh();
+      _ref.invalidate(monthlyDailyGridProvider);
+      _ref.invalidate(dashboardCalendarByMonthProvider);
+      _ref.invalidate(budgetListProvider);
+      _ref.invalidate(budgetDetailProvider);
+      _ref.invalidate(transactionDetailFutureProvider(transactionId));
+
+      state = state.copyWith(isLoading: false);
+      return updatedItem;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,

@@ -62,6 +62,7 @@ class ChatStatCard extends StatelessWidget {
   }
 
   Widget _buildWalletBalanceView(BuildContext context, bool isDark) {
+    final walletName = payload['walletName'] as String?;
     final totalBalanceFormatted =
         payload['totalBalanceFormatted'] as String? ?? '0 ₫';
     final accounts = payload['accounts'] as List<dynamic>? ?? [];
@@ -91,7 +92,9 @@ class ChatStatCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'SỐ DƯ TÀI KHOẢN VÍ',
+                      walletName != null && walletName.isNotEmpty
+                          ? 'SỐ DƯ TÀI KHOẢN • ${walletName.toUpperCase()}'
+                          : 'SỐ DƯ TÀI KHOẢN VÍ',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
@@ -224,6 +227,7 @@ class ChatStatCard extends StatelessWidget {
 
   Widget _buildCategoryStatView(BuildContext context, bool isDark) {
     final periodLabel = payload['periodLabel'] as String? ?? 'Kỳ này';
+    final walletName = payload['walletName'] as String?;
     final categoryName = payload['categoryName'] as String? ?? 'Danh mục';
     final totalFormatted = payload['totalFormatted'] as String? ?? '0 ₫';
     final percentOfExpense = payload['percentOfExpense'] as num? ?? 0;
@@ -266,7 +270,9 @@ class ChatStatCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      headerTitle,
+                      walletName != null && walletName.isNotEmpty
+                          ? '$headerTitle • ${walletName.toUpperCase()}'
+                          : headerTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(

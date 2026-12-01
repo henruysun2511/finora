@@ -25,6 +25,24 @@ class CalendarDayItemModel {
       highlightPhotoUrl: json['highlightPhotoUrl']?.toString(),
     );
   }
+
+  CalendarDayItemModel copyWith({
+    String? date,
+    double? totalIncome,
+    double? totalExpense,
+    int? transactionCount,
+    bool? hasSpikeExpense,
+    String? highlightPhotoUrl,
+  }) {
+    return CalendarDayItemModel(
+      date: date ?? this.date,
+      totalIncome: totalIncome ?? this.totalIncome,
+      totalExpense: totalExpense ?? this.totalExpense,
+      transactionCount: transactionCount ?? this.transactionCount,
+      hasSpikeExpense: hasSpikeExpense ?? this.hasSpikeExpense,
+      highlightPhotoUrl: highlightPhotoUrl ?? this.highlightPhotoUrl,
+    );
+  }
 }
 
 class UpcomingBillItemModel {
