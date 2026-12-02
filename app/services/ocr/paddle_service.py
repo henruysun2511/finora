@@ -94,10 +94,13 @@ class PaddleOCRService:
                     if major_ver >= 3:
                         self._ocr = PaddleOCR(
                             lang="vi",
+                            text_detection_model_name="PP-OCRv5_mobile_det",
+                            text_recognition_model_name="latin_PP-OCRv5_mobile_rec",
                             use_doc_orientation_classify=False,
                             use_doc_unwarping=False,
                             use_textline_orientation=False,
                             enable_mkldnn=False,
+                            cpu_threads=max(1, settings.local_stt_cpu_threads),
                             device="gpu:0" if use_gpu else "cpu",
                         )
                     else:

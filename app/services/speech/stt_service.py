@@ -120,18 +120,19 @@ class STTService:
             return False
         return self._get_local_model() is not None
 
-    def _call_model_transcribe(self, model, tmp_path: str):
+    def _call_model_transcribe(self, model, tmp_path: str, vad_filter: bool = True):
         base_kwargs = {
             "language": "vi",
             "beam_size": settings.local_stt_beam_size,
-            "vad_filter": True,
+            "vad_filter": vad_filter,
             "initial_prompt": _INITIAL_PROMPT,
         }
         extra_kwargs = {
             "best_of": 1,
             "condition_on_previous_text": False,
-            "vad_parameters": {"min_silence_duration_ms": 300},
         }
+        if vad_filter:
+            extra_kwargs["vad_parameters"] = {"min_silence_duration_ms": 300}
         try:
             sig = inspect.signature(model.transcribe)
             accepts_var_kw = any(
@@ -160,8 +161,13 @@ class STTService:
 
             # Serialize CPU inference to avoid thread contention / CPU thrashing
             with self._infer_lock:
-                segments_iter, _info = self._call_model_transcribe(model, tmp_path)
+                segments_iter, _info = self._call_model_transcribe(model, tmp_path, vad_filter=True)
                 segments = list(segments_iter)
+                # Nếu VAD lọc nhầm hết đoạn audio ngắn/nhỏ, thử lại 1 lần không dùng VAD
+                if not any((getattr(seg, "text", None) or "").strip() for seg in segments):
+                    logger.info("Local STT with vad_filter=True returned empty; retrying with vad_filter=False")
+                    segments_iter, _info = self._call_model_transcribe(model, tmp_path, vad_filter=False)
+                    segments = list(segments_iter)
 
             texts = []
             logprobs = []
