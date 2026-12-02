@@ -135,7 +135,8 @@ async def health_ready():
             },
             "local_stt": {
                 "enabled": settings.enable_local_stt,
-                "model": settings.local_stt_model,
+                "configured_model": settings.local_stt_model,
+                "loaded_model": getattr(stt_service, "_loaded_model_name", None),
                 "loaded": stt_service.is_local_loaded,
                 "circuit": stt_service.local_circuit.status(),
             },

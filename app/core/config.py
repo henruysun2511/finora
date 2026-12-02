@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     # Local OCR (PaddleOCR) & Image preprocessing
     ocr_max_image_dim: int = 1280
     ocr_jpeg_quality: int = 82
-    paddle_ocr_timeout_s: float = 9.0
+    paddle_ocr_timeout_s: float = 13.0
 
     # Caching & Resilience
     cache_ttl_seconds: int = 120

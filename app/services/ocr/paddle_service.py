@@ -71,6 +71,7 @@ class PaddleOCRService:
         if self._ocr is None:
             with self._init_lock:
                 if self._ocr is None:
+                    import paddleocr
                     from paddleocr import PaddleOCR
 
                     try:
@@ -78,17 +79,37 @@ class PaddleOCRService:
                         use_gpu = torch.cuda.is_available()
                     except Exception:
                         use_gpu = False
-                    device = "gpu:0" if use_gpu else "cpu"
-                    logger.info("Initializing PaddleOCR (lang=vi, device=%s)...", device)
-                    self._ocr = PaddleOCR(
-                        lang="vi",
-                        use_doc_orientation_classify=False,
-                        use_doc_unwarping=False,
-                        use_textline_orientation=False,
-                        enable_mkldnn=False,
-                        device=device,
+
+                    version_str = getattr(paddleocr, "__version__", "2.0.0")
+                    try:
+                        major_ver = int(str(version_str).split(".")[0])
+                    except Exception:
+                        major_ver = 2
+
+                    logger.info(
+                        "Initializing PaddleOCR v%s (lang=vi, use_gpu=%s)...",
+                        version_str,
+                        use_gpu,
                     )
-                    logger.info("PaddleOCR initialized and ready.")
+                    if major_ver >= 3:
+                        self._ocr = PaddleOCR(
+                            lang="vi",
+                            use_doc_orientation_classify=False,
+                            use_doc_unwarping=False,
+                            use_textline_orientation=False,
+                            enable_mkldnn=False,
+                            device="gpu:0" if use_gpu else "cpu",
+                        )
+                    else:
+                        self._ocr = PaddleOCR(
+                            lang="vi",
+                            use_angle_cls=False,
+                            use_gpu=use_gpu,
+                            enable_mkldnn=False,
+                            show_log=False,
+                        )
+                    self._major_ver = major_ver
+                    logger.info("PaddleOCR v%s initialized and ready.", version_str)
         return self._ocr
 
     def warmup(self) -> bool:
@@ -127,8 +148,12 @@ class PaddleOCRService:
 
         # PaddleOCR is not thread-safe on CPU; serialize inference with a lock
         engine = self.ocr
+        major_ver = getattr(self, "_major_ver", 2)
         with self._infer_lock:
-            result = engine.ocr(img)
+            if major_ver >= 3:
+                result = engine.ocr(img)
+            else:
+                result = engine.ocr(img, cls=False)
 
         text = OCRParser.parse(result)
         confidence = _extract_avg_confidence(result) if text else 0.0

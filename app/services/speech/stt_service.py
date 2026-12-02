@@ -71,24 +71,43 @@ class STTService:
             with self._init_lock:
                 if self._local_model is None and self._local_available is not False:
                     try:
+                        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+                        os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
                         from faster_whisper import WhisperModel  # type: ignore
 
-                        logger.info(
-                            "Loading local STT model '%s' (device=%s, compute=%s, cpu_threads=%d)...",
-                            settings.local_stt_model,
-                            settings.local_stt_device,
-                            settings.local_stt_compute_type,
-                            settings.local_stt_cpu_threads,
-                        )
-                        self._local_model = WhisperModel(
-                            settings.local_stt_model,
-                            device=settings.local_stt_device,
-                            compute_type=settings.local_stt_compute_type,
-                            cpu_threads=settings.local_stt_cpu_threads,
-                            num_workers=1,
-                        )
-                        self._local_available = True
-                        logger.info("Local STT model '%s' loaded and ready.", settings.local_stt_model)
+                        models_to_try = [settings.local_stt_model]
+                        if settings.local_stt_model != "base":
+                            models_to_try.append("base")
+
+                        last_err = None
+                        for candidate in models_to_try:
+                            try:
+                                logger.info(
+                                    "Loading local STT model '%s' (device=%s, compute=%s, cpu_threads=%d)...",
+                                    candidate,
+                                    settings.local_stt_device,
+                                    settings.local_stt_compute_type,
+                                    settings.local_stt_cpu_threads,
+                                )
+                                self._local_model = WhisperModel(
+                                    candidate,
+                                    device=settings.local_stt_device,
+                                    compute_type=settings.local_stt_compute_type,
+                                    cpu_threads=settings.local_stt_cpu_threads,
+                                    num_workers=1,
+                                )
+                                self._loaded_model_name = candidate
+                                self._local_available = True
+                                logger.info("Local STT model '%s' loaded and ready.", candidate)
+                                break
+                            except Exception as model_err:
+                                last_err = model_err
+                                logger.warning("Failed loading local STT model '%s': %s", candidate, model_err)
+
+                        if self._local_model is None:
+                            logger.warning("Local STT unavailable: %s", last_err)
+                            self._local_available = False
+                            return None
                     except Exception as e:
                         logger.warning("Local STT unavailable: %s", e)
                         self._local_available = False
@@ -188,11 +207,12 @@ class STTService:
             )
             if text:
                 self.local_circuit.record_success()
+                loaded_name = getattr(self, "_loaded_model_name", settings.local_stt_model)
                 return {
                     "text": text,
                     "transcript": text,
                     "confidence": confidence,
-                    "engine": f"faster-whisper-{settings.local_stt_model}",
+                    "engine": f"faster-whisper-{loaded_name}",
                 }
             raise RuntimeError("Local STT returned empty transcript")
         except Exception as e:
