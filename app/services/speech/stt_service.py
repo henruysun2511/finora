@@ -1,11 +1,15 @@
 # pyrefly: ignore [missing-import]
 import asyncio
+import inspect
 import logging
+import math
 import os
 import tempfile
-from typing import Dict, Any
+import threading
+from typing import Any, Dict, Tuple
 
 from app.core.config import settings
+from app.core.resilience import EngineCircuitBreaker, TTLCache
 from app.services.llm.gemini_svc import gemini_client
 
 logger = logging.getLogger("STTService")
@@ -23,15 +27,40 @@ _MIME_TO_EXT = {
     "audio/aac": ".aac",
 }
 
+_INITIAL_PROMPT = (
+    "Ghi chép chi tiêu tiếng Việt: ăn sáng, bún cá, phở bò, cà phê, "
+    "đổ xăng, mua sắm, chuyển khoản, 50 nghìn, 200 nghìn, 50k, 200k, triệu."
+)
+
 
 class STTService:
     def __init__(self):
         self._local_model = None
         self._local_available = None
+        self._init_lock = threading.Lock()
+        self._infer_lock = threading.Lock()
+        self._cache = TTLCache(
+            max_size=settings.cache_max_size,
+            ttl_seconds=settings.cache_ttl_seconds,
+        )
+        self.local_circuit = EngineCircuitBreaker(
+            name="local_stt",
+            failure_threshold=settings.circuit_failure_threshold,
+            cooldown_seconds=settings.circuit_cooldown_seconds,
+        )
 
     @property
     def gemini(self):
         return gemini_client
+
+    @property
+    def is_local_loaded(self) -> bool:
+        return self._local_model is not None
+
+    @property
+    def allow_cloud_media(self) -> bool:
+        """Raw audio bytes may only be sent to Gemini Audio when strict privacy is disabled."""
+        return not settings.strict_local_media_privacy
 
     def _get_local_model(self):
         if not settings.enable_local_stt:
@@ -39,29 +68,68 @@ class STTService:
         if self._local_available is False:
             return None
         if self._local_model is None:
-            try:
-                from faster_whisper import WhisperModel  # type: ignore
+            with self._init_lock:
+                if self._local_model is None and self._local_available is not False:
+                    try:
+                        from faster_whisper import WhisperModel  # type: ignore
 
-                logger.info(
-                    f"Loading local STT model '{settings.local_stt_model}' "
-                    f"(device={settings.local_stt_device}, compute={settings.local_stt_compute_type})..."
-                )
-                self._local_model = WhisperModel(
-                    settings.local_stt_model,
-                    device=settings.local_stt_device,
-                    compute_type=settings.local_stt_compute_type,
-                )
-                self._local_available = True
-            except Exception as e:
-                logger.warning(f"Local STT unavailable, will use Gemini Audio fallback: {e}")
-                self._local_available = False
-                return None
+                        logger.info(
+                            "Loading local STT model '%s' (device=%s, compute=%s, cpu_threads=%d)...",
+                            settings.local_stt_model,
+                            settings.local_stt_device,
+                            settings.local_stt_compute_type,
+                            settings.local_stt_cpu_threads,
+                        )
+                        self._local_model = WhisperModel(
+                            settings.local_stt_model,
+                            device=settings.local_stt_device,
+                            compute_type=settings.local_stt_compute_type,
+                            cpu_threads=settings.local_stt_cpu_threads,
+                            num_workers=1,
+                        )
+                        self._local_available = True
+                        logger.info("Local STT model '%s' loaded and ready.", settings.local_stt_model)
+                    except Exception as e:
+                        logger.warning("Local STT unavailable: %s", e)
+                        self._local_available = False
+                        return None
         return self._local_model
 
-    def _transcribe_local_sync(self, audio_bytes: bytes, mime_type: str) -> str:
+    def warmup(self) -> bool:
+        """Preloads Whisper/PhoWhisper weights at server startup to eliminate cold-start timeouts."""
+        if not settings.enable_local_stt:
+            return False
+        return self._get_local_model() is not None
+
+    def _call_model_transcribe(self, model, tmp_path: str):
+        base_kwargs = {
+            "language": "vi",
+            "beam_size": settings.local_stt_beam_size,
+            "vad_filter": True,
+            "initial_prompt": _INITIAL_PROMPT,
+        }
+        extra_kwargs = {
+            "best_of": 1,
+            "condition_on_previous_text": False,
+            "vad_parameters": {"min_silence_duration_ms": 300},
+        }
+        try:
+            sig = inspect.signature(model.transcribe)
+            accepts_var_kw = any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            )
+            kwargs = dict(base_kwargs)
+            for k, v in extra_kwargs.items():
+                if accepts_var_kw or k in sig.parameters:
+                    kwargs[k] = v
+            return model.transcribe(tmp_path, **kwargs)
+        except Exception:
+            return model.transcribe(tmp_path, **base_kwargs)
+
+    def _transcribe_local_with_confidence(self, audio_bytes: bytes, mime_type: str) -> Tuple[str, float]:
         model = self._get_local_model()
         if model is None:
-            return ""
+            return "", 0.0
 
         clean_mime = (mime_type or "audio/mp3").split(";")[0].strip().lower()
         suffix = _MIME_TO_EXT.get(clean_mime, ".mp3")
@@ -71,18 +139,31 @@ class STTService:
                 tmp.write(audio_bytes)
                 tmp_path = tmp.name
 
-            segments, _info = model.transcribe(
-                tmp_path,
-                language="vi",
-                beam_size=5,
-                vad_filter=True,
-                initial_prompt=(
-                    "Ghi chép chi tiêu tiếng Việt: ăn sáng, bún cá, phở bò, cà phê, "
-                    "đổ xăng, mua sắm, chuyển khoản, 50 nghìn, 200 nghìn, 50k, 200k, triệu."
-                ),
-            )
-            text = " ".join(seg.text.strip() for seg in segments if seg.text and seg.text.strip()).strip()
-            return text
+            # Serialize CPU inference to avoid thread contention / CPU thrashing
+            with self._infer_lock:
+                segments_iter, _info = self._call_model_transcribe(model, tmp_path)
+                segments = list(segments_iter)
+
+            texts = []
+            logprobs = []
+            for seg in segments:
+                seg_text = (getattr(seg, "text", None) or "").strip()
+                if seg_text:
+                    texts.append(seg_text)
+                lp = getattr(seg, "avg_logprob", None)
+                if isinstance(lp, (int, float)):
+                    logprobs.append(float(lp))
+
+            text = " ".join(texts).strip()
+            if not text:
+                return "", 0.0
+
+            if logprobs:
+                avg_lp = sum(logprobs) / len(logprobs)
+                confidence = round(max(0.55, min(0.99, math.exp(avg_lp))), 4)
+            else:
+                confidence = 0.92
+            return text, confidence
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 try:
@@ -90,38 +171,99 @@ class STTService:
                 except OSError:
                     pass
 
+    def _transcribe_local_sync(self, audio_bytes: bytes, mime_type: str) -> str:
+        text, _ = self._transcribe_local_with_confidence(audio_bytes, mime_type)
+        return text
+
+    async def _run_local_stt(self, audio_bytes: bytes, mime_type: str) -> Dict[str, Any]:
+        if not settings.enable_local_stt or self._local_available is False:
+            raise RuntimeError("Local STT is disabled or unavailable")
+        if self.local_circuit.is_open():
+            raise RuntimeError("Local STT circuit breaker is temporarily open")
+
+        try:
+            text, confidence = await asyncio.wait_for(
+                asyncio.to_thread(self._transcribe_local_with_confidence, audio_bytes, mime_type),
+                timeout=settings.local_stt_timeout_s,
+            )
+            if text:
+                self.local_circuit.record_success()
+                return {
+                    "text": text,
+                    "transcript": text,
+                    "confidence": confidence,
+                    "engine": f"faster-whisper-{settings.local_stt_model}",
+                }
+            raise RuntimeError("Local STT returned empty transcript")
+        except Exception as e:
+            self.local_circuit.record_failure(e)
+            raise
+
+    async def _run_gemini_audio(self, audio_bytes: bytes, mime_type: str) -> Dict[str, Any]:
+        text = await self.gemini.transcribe_audio(audio_bytes, mime_type)
+        if not text:
+            raise RuntimeError("Gemini Audio returned empty transcript")
+        return {
+            "text": text,
+            "transcript": text,
+            "confidence": 0.95,
+            "engine": "gemini-audio",
+        }
+
     async def transcribe(self, audio_bytes: bytes, mime_type: str = "audio/mp3") -> Dict[str, Any]:
         """
-        Nhận diện giọng nói tiếng Việt từ file âm thanh:
-        Ưu tiên Faster-Whisper / PhoWhisper chạy local (bảo mật audio gốc),
-        fallback sang Gemini Audio nếu local chưa sẵn sàng hoặc không nhận diện được.
+        Nhận diện giọng nói tiếng Việt theo chính sách Local-first bảo mật:
+        - Mặc định (STT_PRIMARY=local): ưu tiên Faster-Whisper / PhoWhisper chạy local (audio gốc ở lại server).
+        - Khi STRICT_LOCAL_MEDIA_PRIVACY=true: tuyệt đối không đẩy raw audio sang Gemini Audio kể cả khi local lỗi.
+        - Khi STRICT_LOCAL_MEDIA_PRIVACY=false: cho phép fallback sang Gemini Audio (hoặc ưu tiên Gemini nếu STT_PRIMARY=gemini).
         """
-        # 1. Ưu tiên Local STT (chạy trong thread pool để không block event loop)
-        if settings.enable_local_stt and self._local_available is not False:
-            try:
-                text = await asyncio.to_thread(self._transcribe_local_sync, audio_bytes, mime_type)
-                if text:
-                    return {
-                        "text": text,
-                        "transcript": text,
-                        "confidence": 0.92,
-                        "engine": f"faster-whisper-{settings.local_stt_model}",
-                    }
-            except Exception as e:
-                logger.warning(f"Local STT failed, falling back to Gemini Audio: {e}")
+        cache_key = TTLCache.hash_bytes("stt", audio_bytes)
+        cached = self._cache.get(cache_key)
+        if cached is not None:
+            return dict(cached)
 
-        # 2. Fallback Gemini Multimodal Audio Provider
-        try:
-            text = await self.gemini.transcribe_audio(audio_bytes, mime_type)
-            return {
-                "text": text,
-                "transcript": text,
-                "confidence": 0.95,
-                "engine": "gemini-audio",
-            }
-        except Exception as e:
-            logger.error(f"STT transcription failed: {e}")
-            raise e
+        prefer_cloud = (
+            (settings.stt_primary or "local").strip().lower() == "gemini"
+            and self.allow_cloud_media
+        )
+        errors = []
+
+        if prefer_cloud:
+            try:
+                res = await self._run_gemini_audio(audio_bytes, mime_type)
+                self._cache.set(cache_key, res)
+                return dict(res)
+            except Exception as e:
+                logger.warning("Gemini Audio STT failed, falling back to Local STT: %s", e)
+                errors.append(f"gemini-audio: {e}")
+
+            try:
+                res = await self._run_local_stt(audio_bytes, mime_type)
+                self._cache.set(cache_key, res)
+                return dict(res)
+            except Exception as e:
+                logger.error("Local STT fallback failed: %s", e)
+                errors.append(f"local-stt: {e}")
+        else:
+            # Local-first path
+            try:
+                res = await self._run_local_stt(audio_bytes, mime_type)
+                self._cache.set(cache_key, res)
+                return dict(res)
+            except Exception as e:
+                logger.warning("Local STT failed: %s", e)
+                errors.append(f"local-stt: {e}")
+
+            if self.allow_cloud_media:
+                try:
+                    res = await self._run_gemini_audio(audio_bytes, mime_type)
+                    self._cache.set(cache_key, res)
+                    return dict(res)
+                except Exception as e:
+                    logger.error("Gemini Audio fallback failed: %s", e)
+                    errors.append(f"gemini-audio: {e}")
+
+        raise RuntimeError(f"STT transcription failed ({'; '.join(errors) or 'no engine available'})")
 
 
 stt_service = STTService()

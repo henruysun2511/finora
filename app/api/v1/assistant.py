@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from datetime import datetime
 from typing import List
 
-from app.services.llm.gemini_svc import GeminiClient
+from app.services.llm.gemini_svc import gemini_client
 from app.schemas.request.chat import PersonaChatRequest, SMSParseRequest
 from app.schemas.response.chat import (
     PersonaInfo,
@@ -95,8 +95,7 @@ async def chat_with_persona(req: PersonaChatRequest):
     tự động lồng ghép số dư tài khoản và hạn mức ngân sách của người dùng.
     """
     try:
-        client = GeminiClient()
-        reply = await client.chat_persona(
+        reply = await gemini_client.chat_persona(
             message=req.message,
             persona=req.persona,
             custom_system_prompt=req.custom_system_prompt,
@@ -125,8 +124,7 @@ async def parse_sms_notification(req: SMSParseRequest):
     Bóc tách tin nhắn SMS biến động số dư ngân hàng thành JSON có cấu trúc.
     """
     try:
-        client = GeminiClient()
-        parsed = await client.parse_sms(req.text)
+        parsed = await gemini_client.parse_sms(req.text)
         return parsed
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi phân tích SMS: {str(e)}")

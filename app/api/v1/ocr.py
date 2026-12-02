@@ -1,41 +1,42 @@
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 
-from app.services.ocr.ocr_unified_service import ocr_unified_service
-from app.services.llm.gemini_svc import GeminiClient
 from app.schemas.response.receipt import ReceiptParseResponse
+from app.services.ocr.ocr_unified_service import ocr_unified_service
 
 router = APIRouter(
     prefix="/ocr",
     tags=["OCR"],
 )
 
+
 @router.post("/receipt", response_model=ReceiptParseResponse)
 async def parse_receipt(file: UploadFile = File(...)):
     """
-    Accepts an image file of a receipt, extracts text using unified OCR (PaddleOCR + Gemini Vision fallback),
-    and parses it into a structured JSON using Gemini AI.
+    Accepts an image file of a receipt, extracts text locally (Local-first PaddleOCR)
+    and parses PII-masked text into a structured JSON using Gemini AI.
     """
     if file.content_type and not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="File uploaded must be an image.")
 
     try:
-        # Read image bytes
         image_bytes = await file.read()
+        if not image_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
         mime_type = file.content_type or "image/jpeg"
-        
-        # 1. OCR processing with unified service (local fallback to vision)
-        ocr_res = await ocr_unified_service.extract_text(image_bytes, mime_type)
-        ocr_text = ocr_res.get("text", "").strip()
-        
-        if not ocr_text:
-            raise HTTPException(status_code=400, detail="Could not extract any text from the image.")
 
-        # 2. Parse text with Gemini
-        client = GeminiClient()
-        receipt_data = await client.parse_receipt(ocr_text)
-        
-        return receipt_data
-        
+        result = await ocr_unified_service.extract_and_parse_receipt(image_bytes, mime_type)
+        receipt = result.get("receipt")
+        if not receipt:
+            raise HTTPException(
+                status_code=503,
+                detail="Extracted OCR text but structured JSON parsing is temporarily unavailable.",
+            )
+        return ReceiptParseResponse.model_validate(receipt)
+    except HTTPException:
+        raise
+    except TimeoutError as e:
+        raise HTTPException(status_code=503, detail=f"Receipt OCR timed out: {str(e)}")
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=f"Receipt OCR service unavailable: {str(e)}")
     except Exception as e:
-        # For simplicity, returning error string directly. In prod, use logging.
         raise HTTPException(status_code=500, detail=f"Error parsing receipt: {str(e)}")

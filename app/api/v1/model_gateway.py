@@ -1,5 +1,5 @@
 # pyrefly: ignore [missing-import]
-from fastapi import APIRouter, File, UploadFile, HTTPException, Body
+from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile
 from typing import Dict, Any, Optional
 from pydantic import BaseModel
 
@@ -44,18 +44,29 @@ class GeneratePayload(BaseModel):
     category: Optional[str] = None
     history: Optional[list] = None
 
-# 1. OCR (Nhận diện chữ trên ảnh hóa đơn)
+# 1. OCR (Nhận diện chữ trên ảnh hóa đơn; hỗ trợ parse_receipt=true để xuất luôn JSON chuẩn trong 1 lượt gọi)
 @router.post("/ocr")
-async def ocr_endpoint(file: UploadFile = File(...)):
+async def ocr_endpoint(
+    file: UploadFile = File(...),
+    parse_receipt: bool = Form(default=False),
+):
     """
     Endpoint chuẩn hóa theo yêu cầu finora_be:
-    Đọc ảnh hóa đơn -> Trả về text và confidence.
+    Đọc ảnh hóa đơn (Local-first PaddleOCR) -> Trả về text, confidence,
+    và tùy chọn kèm JSON hóa đơn chuẩn (receipt) đã che PII khi parse_receipt=true.
     """
     try:
         image_bytes = await file.read()
+        if not image_bytes:
+            raise HTTPException(status_code=400, detail="Empty image file")
         mime_type = file.content_type or "image/jpeg"
-        result = await ocr_unified_service.extract_text(image_bytes, mime_type)
-        return result
+        if parse_receipt:
+            return await ocr_unified_service.extract_and_parse_receipt(image_bytes, mime_type)
+        return await ocr_unified_service.extract_text(image_bytes, mime_type)
+    except HTTPException:
+        raise
+    except (TimeoutError, RuntimeError) as e:
+        raise HTTPException(status_code=503, detail=f"OCR temporarily unavailable: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"OCR error: {str(e)}")
 
@@ -64,13 +75,19 @@ async def ocr_endpoint(file: UploadFile = File(...)):
 async def stt_endpoint(file: UploadFile = File(...)):
     """
     Endpoint chuẩn hóa theo yêu cầu finora_be:
-    Nhận diện giọng nói -> Trả về text transcript.
+    Nhận diện giọng nói (Local-first Faster-Whisper/PhoWhisper) -> Trả về text transcript.
     """
     try:
         audio_bytes = await file.read()
+        if not audio_bytes:
+            raise HTTPException(status_code=400, detail="Empty audio file")
         mime_type = file.content_type or "audio/mp3"
         result = await stt_service.transcribe(audio_bytes, mime_type)
         return result
+    except HTTPException:
+        raise
+    except (TimeoutError, RuntimeError) as e:
+        raise HTTPException(status_code=503, detail=f"STT temporarily unavailable: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"STT error: {str(e)}")
 
