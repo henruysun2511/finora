@@ -100,12 +100,13 @@ describe('LoanRepository and LoanPaymentRepository', () => {
     });
 
     it('updateStatusOverdue executes bulk update', async () => {
-      await loanRepo.updateStatusOverdue('wallet-1');
+      await loanRepo.updateStatusOverdue(['wallet-1']);
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('wallet_id IN (:...walletIds)', { walletIds: ['wallet-1'] });
       expect(mockQueryBuilder.execute).toHaveBeenCalled();
     });
 
     it('findPaged builds query with filters and sorting', async () => {
-      await loanRepo.findPaged('wallet-1', {
+      await loanRepo.findPaged(['wallet-1', 'wallet-2'], {
         type: LoanType.LENT,
         status: LoanStatus.ACTIVE,
         search: 'nam',
@@ -113,14 +114,21 @@ describe('LoanRepository and LoanPaymentRepository', () => {
         limit: 10,
       });
       expect(typeormLoanRepo.createQueryBuilder).toHaveBeenCalled();
+      expect(mockQueryBuilder.where).toHaveBeenCalledWith('loan.walletId IN (:...walletIds)', { walletIds: ['wallet-1', 'wallet-2'] });
       expect(mockQueryBuilder.getManyAndCount).toHaveBeenCalled();
     });
 
     it('getSummary returns aggregated numbers', async () => {
-      const summary = await loanRepo.getSummary('wallet-1');
+      const summary = await loanRepo.getSummary(['wallet-1']);
       expect(summary.totalLent).toBe(1000);
       expect(summary.totalBorrowed).toBe(500);
       expect(summary.netBalance).toBe(500);
+    });
+
+    it('does not add non-VND debts to a VND summary', async () => {
+      mockQueryBuilder.getRawOne.mockResolvedValueOnce({ hasNonVnd: true } as any);
+      await expect(loanRepo.getSummary(['wallet-1', 'wallet-2']))
+        .rejects.toThrow('Chưa hỗ trợ tổng hợp khoản nợ không phải VND');
     });
 
     it('softDelete delegates to TypeORM or manager', async () => {

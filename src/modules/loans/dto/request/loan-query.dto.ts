@@ -14,7 +14,7 @@ import { LoanStatus } from '../../enums/loan-status.enum';
 
 export class LoanQueryDto {
   @ApiPropertyOptional({
-    description: 'UUID của ví cần xem sổ nợ (mặc định ví cá nhân)',
+    description: 'UUID của ví cần xem sổ nợ (mặc định tất cả ví có quyền truy cập)',
     example: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
   })
   @IsOptional()

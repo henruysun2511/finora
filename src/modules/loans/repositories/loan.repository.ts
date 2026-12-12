@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { Loan } from '../entities/loan.entity';
@@ -67,7 +67,8 @@ export class LoanRepository {
       .getOne();
   }
 
-  async updateStatusOverdue(walletId?: string): Promise<void> {
+  async updateStatusOverdue(walletIds: string[]): Promise<void> {
+    if (walletIds.length === 0) return;
     const qb = this.repo
       .createQueryBuilder()
       .update(Loan)
@@ -77,15 +78,13 @@ export class LoanRepository {
       .andWhere('due_date < NOW()')
       .andWhere('deleted_at IS NULL');
 
-    if (walletId) {
-      qb.andWhere('wallet_id = :walletId', { walletId });
-    }
+    qb.andWhere('wallet_id IN (:...walletIds)', { walletIds });
 
     await qb.execute();
   }
 
   async findPaged(
-    walletId: string,
+    walletIds: string[],
     query: {
       type?: LoanType;
       status?: LoanStatus;
@@ -96,9 +95,10 @@ export class LoanRepository {
       limit: number;
     },
   ): Promise<[Loan[], number]> {
+    if (walletIds.length === 0) return [[], 0];
     const qb = this.repo
       .createQueryBuilder('loan')
-      .where('loan.walletId = :walletId', { walletId })
+      .where('loan.walletId IN (:...walletIds)', { walletIds })
       .andWhere('loan.deletedAt IS NULL');
 
     if (query.type) {
@@ -127,8 +127,8 @@ export class LoanRepository {
 
     if (query.sortBy === 'dueDate') {
       qb.addOrderBy('loan.dueDate', sortOrderUpper, 'NULLS LAST');
-    } else if (query.sortBy === 'amount') {
-      qb.addOrderBy('loan.amount', sortOrderUpper);
+    } else if (query.sortBy === 'amount' || query.sortBy === 'principalAmount') {
+      qb.addOrderBy('loan.principalAmount', sortOrderUpper);
     } else if (query.sortBy === 'remainingAmount') {
       qb.addOrderBy('loan.remainingAmount', sortOrderUpper);
     } else {
@@ -140,7 +140,7 @@ export class LoanRepository {
     return qb.getManyAndCount();
   }
 
-  async getSummary(walletId: string): Promise<{
+  async getSummary(walletIds: string[]): Promise<{
     totalLent: number;
     totalBorrowed: number;
     netBalance: number;
@@ -148,6 +148,9 @@ export class LoanRepository {
     activeCount: number;
     currency: string;
   }> {
+    if (walletIds.length === 0) {
+      return { totalLent: 0, totalBorrowed: 0, netBalance: 0, overdueCount: 0, activeCount: 0, currency: 'VND' };
+    }
     const raw = await this.repo
       .createQueryBuilder('loan')
       .select([
@@ -155,13 +158,18 @@ export class LoanRepository {
         `COALESCE(SUM(CASE WHEN loan.type IN ('${LoanType.BORROWED}', '${LoanType.INSTALLMENT}') THEN loan.remainingAmount ELSE 0 END), 0) AS "totalBorrowed"`,
         `COALESCE(COUNT(CASE WHEN loan.status = '${LoanStatus.OVERDUE}' THEN 1 END), 0) AS "overdueCount"`,
         `COALESCE(COUNT(CASE WHEN loan.status = '${LoanStatus.ACTIVE}' THEN 1 END), 0) AS "activeCount"`,
+        `COALESCE(BOOL_OR(UPPER(loan.currency) <> 'VND'), false) AS "hasNonVnd"`,
       ])
-      .where('loan.walletId = :walletId', { walletId })
+      .where('loan.walletId IN (:...walletIds)', { walletIds })
       .andWhere('loan.deletedAt IS NULL')
       .andWhere('loan.status IN (:...statuses)', {
         statuses: [LoanStatus.ACTIVE, LoanStatus.OVERDUE],
       })
       .getRawOne();
+
+    if (raw?.hasNonVnd === true) {
+      throw new BadRequestException('Chưa hỗ trợ tổng hợp khoản nợ không phải VND.');
+    }
 
     const totalLent = Number(raw?.totalLent || 0);
     const totalBorrowed = Number(raw?.totalBorrowed || 0);

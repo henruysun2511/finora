@@ -186,7 +186,7 @@ describe('LoansService', () => {
         limit: 20,
       });
 
-      expect(loanRepo.updateStatusOverdue).toHaveBeenCalledWith(mockWalletId);
+      expect(loanRepo.updateStatusOverdue).toHaveBeenCalledWith([mockWalletId]);
       expect(loanRepo.findPaged).toHaveBeenCalled();
       expect(res.items).toHaveLength(1);
       expect(res.items[0].contactName).toBe('Anh Nam Đồng Nghiệp');
@@ -194,9 +194,15 @@ describe('LoansService', () => {
       expect(res.items[0].paidAmount).toBe(7000000);
     });
 
-    it('should fallback to user personal wallet when walletId is not provided', async () => {
+    it('lists loans from every wallet accessible to the user by default', async () => {
+      const secondWalletId = '77777777-7777-4777-8777-777777777777';
+      walletsService.getUserWallets!.mockResolvedValueOnce([
+        { id: mockWalletId }, { id: secondWalletId },
+      ] as any);
       const res = await service.getLoans(mockUserId, {});
       expect(walletsService.getUserWallets).toHaveBeenCalledWith(mockUserId);
+      expect(loanRepo.findPaged).toHaveBeenCalledWith([mockWalletId, secondWalletId], expect.any(Object));
+      expect(loanRepo.updateStatusOverdue).toHaveBeenCalledWith([mockWalletId, secondWalletId]);
       expect(res.items).toHaveLength(1);
     });
 
@@ -216,6 +222,12 @@ describe('LoansService', () => {
       expect(summary.netBalance).toBe(10500000);
       expect(summary.overdueCount).toBe(1);
       expect(summary.activeCount).toBe(3);
+      expect(loanRepo.getSummary).toHaveBeenCalledWith([mockWalletId]);
+    });
+    it('summarizes the same accessible wallets as the list', async () => {
+      walletsService.getUserWallets!.mockResolvedValueOnce([{ id: mockWalletId }, { id: 'wallet-2' }] as any);
+      await service.getSummary(mockUserId);
+      expect(loanRepo.getSummary).toHaveBeenCalledWith([mockWalletId, 'wallet-2']);
     });
   });
 

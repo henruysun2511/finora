@@ -75,17 +75,17 @@ export class LoansService {
   /**
    * Xác định walletId hợp lệ: nếu không truyền từ query, tự động lấy ví cá nhân của người dùng.
    */
-  private async resolveUserWalletId(
+  private async resolveUserWalletIds(
     userId: string,
     requestedWalletId?: string,
-  ): Promise<string> {
+  ): Promise<string[]> {
     if (requestedWalletId) {
       await this.walletsService.assertWalletAccess(
         requestedWalletId,
         userId,
         'read',
       );
-      return requestedWalletId;
+      return [requestedWalletId];
     }
 
     const wallets = await this.walletsService.getUserWallets(userId);
@@ -93,20 +93,17 @@ export class LoansService {
       throw new WalletAccessDeniedException();
     }
 
-    const personal =
-      wallets.find((w) => w.ownerId === userId && !w.isShared) ?? wallets[0];
-    return personal.id;
+    return wallets.map((wallet) => wallet.id);
   }
 
   async getLoans(
     userId: string,
     query: LoanQueryDto,
   ): Promise<PaginatedResponse<LoanResponseDto>> {
-    const walletId = await this.resolveUserWalletId(userId, query.walletId);
-    await this.walletsService.assertWalletAccess(walletId, userId, 'read');
+    const walletIds = await this.resolveUserWalletIds(userId, query.walletId);
 
     // Tự động kiểm tra và cập nhật trạng thái OVERDUE
-    await this.loanRepo.updateStatusOverdue(walletId);
+    await this.loanRepo.updateStatusOverdue(walletIds);
 
     const page =
       query.page && Number.isInteger(query.page) && query.page > 0
@@ -117,7 +114,7 @@ export class LoansService {
         ? Math.min(query.limit, LOAN_CONSTANTS.MAX_LIMIT)
         : LOAN_CONSTANTS.DEFAULT_LIMIT;
 
-    const [loans, total] = await this.loanRepo.findPaged(walletId, {
+    const [loans, total] = await this.loanRepo.findPaged(walletIds, {
       type: query.type,
       status: query.status,
       search: query.search,
@@ -135,17 +132,12 @@ export class LoansService {
     userId: string,
     walletId?: string,
   ): Promise<LoanSummaryResponseDto> {
-    const targetWalletId = await this.resolveUserWalletId(userId, walletId);
-    await this.walletsService.assertWalletAccess(
-      targetWalletId,
-      userId,
-      'read',
-    );
+    const targetWalletIds = await this.resolveUserWalletIds(userId, walletId);
 
     // Tự động cập nhật các khoản nợ quá hạn
-    await this.loanRepo.updateStatusOverdue(targetWalletId);
+    await this.loanRepo.updateStatusOverdue(targetWalletIds);
 
-    const summary = await this.loanRepo.getSummary(targetWalletId);
+    const summary = await this.loanRepo.getSummary(targetWalletIds);
     return summary;
   }
 
