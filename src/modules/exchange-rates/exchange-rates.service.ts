@@ -1,8 +1,5 @@
 // src/modules/exchange-rates/exchange-rates.service.ts
-import { Injectable, Logger, Optional } from '@nestjs/common';
-import {
-  FALLBACK_RATES_TO_USD,
-} from './exchange-rates.constant';
+import { Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { ExchangeRateConfig } from '../../config/exchange-rate.config';
 import {
   ConvertCurrencyResponseDto,
@@ -16,7 +13,6 @@ interface CachedRates {
   rates: Record<string, number>;
 }
 
-const round6 = (n: number) => Math.round((n + Number.EPSILON) * 1_000_000) / 1_000_000;
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 @Injectable()
@@ -153,8 +149,8 @@ export class ExchangeRatesService {
       const targetRate = cached.rates[target];
       if (targetRate !== undefined) {
         return {
-          rate: round6(targetRate),
-          inverseRate: round6(1 / targetRate),
+          rate: targetRate,
+          inverseRate: 1 / targetRate,
           source: 'cache',
           isEstimated: false,
           updatedAt: new Date(cached.timestamp),
@@ -170,8 +166,8 @@ export class ExchangeRatesService {
       const targetRate = fetchedRates[target];
       if (targetRate !== undefined) {
         return {
-          rate: round6(targetRate),
-          inverseRate: round6(1 / targetRate),
+          rate: targetRate,
+          inverseRate: 1 / targetRate,
           source: 'live',
           isEstimated: false,
           updatedAt: new Date(now),
@@ -179,7 +175,7 @@ export class ExchangeRatesService {
       }
     } catch (error: any) {
       this.logger.warn(
-        `Không thể tải tỷ giá từ API ngoài cho base "${base}": ${error?.message}. Đang kích hoạt cơ chế dự phòng (fallback)...`,
+        `Không thể tải tỷ giá từ API ngoài cho base "${base}": ${error?.message}.`,
       );
     }
 
@@ -187,23 +183,15 @@ export class ExchangeRatesService {
     if (cached && cached.rates[target] !== undefined) {
       const targetRate = cached.rates[target];
       return {
-        rate: round6(targetRate),
-        inverseRate: round6(1 / targetRate),
+        rate: targetRate,
+        inverseRate: 1 / targetRate,
         source: 'cache',
         isEstimated: true,
         updatedAt: new Date(cached.timestamp),
       };
     }
 
-    // 4. Fallback cấp 2: Dùng bảng snapshot tỷ giá dự phòng (qua đồng USD)
-    const fallbackRate = this.calculateFallbackCrossRate(base, target);
-    return {
-      rate: round6(fallbackRate),
-      inverseRate: round6(1 / fallbackRate),
-      source: 'fallback',
-      isEstimated: true,
-      updatedAt: new Date(),
-    };
+    throw new ServiceUnavailableException('Không có tỷ giá thực tế. Vui lòng thử lại sau.');
   }
 
   private async fetchFromExternalApi(base: string): Promise<Record<string, number>> {
@@ -230,16 +218,4 @@ export class ExchangeRatesService {
     }
   }
 
-  private calculateFallbackCrossRate(base: string, target: string): number {
-    const usdToBase = FALLBACK_RATES_TO_USD[base];
-    const usdToTarget = FALLBACK_RATES_TO_USD[target];
-
-    if (!usdToBase || !usdToTarget) {
-      this.logger.error(`Thiếu tỷ giá fallback cho ${base} hoặc ${target}`);
-      return 1;
-    }
-
-    // rate(base -> target) = (USD -> target) / (USD -> base)
-    return usdToTarget / usdToBase;
-  }
 }

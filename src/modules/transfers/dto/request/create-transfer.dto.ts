@@ -31,6 +31,12 @@ export class CreateTransferDto {
   @Max(999_999_999_999.99, { message: 'Số tiền chuyển vượt quá giới hạn cho phép' })
   amount: number;
 
+  @ApiPropertyOptional({ description: 'Số tiền nhận người dùng đã xem trước' })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  expectedToAmount?: number;
+
   @ApiPropertyOptional({ example: 0, default: 0, description: 'Phí giao dịch chuyển tiền nếu có' })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 }, { message: 'fee phải là số tối đa 2 chữ số thập phân' })

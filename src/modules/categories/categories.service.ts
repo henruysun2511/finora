@@ -278,7 +278,7 @@ export class CategoriesService {
     type: CategoryType,
     manager?: EntityManager,
   ): Promise<CategoryEntity> {
-    const existing = await this.categoryRepo.findByNameAndType(name, type, '');
+    const existing = await this.categoryRepo.findSystemByNameAndType(name, type, manager);
     if (existing) {
       return existing;
     }

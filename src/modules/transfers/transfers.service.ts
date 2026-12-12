@@ -74,6 +74,10 @@ export class TransfersService {
       );
       exchangeRate = fx.rate;
       toAmount = fx.convertedAmount;
+      if (dto.expectedToAmount !== undefined &&
+          Math.round(dto.expectedToAmount * 100) !== Math.round(toAmount * 100)) {
+        throw new BadRequestException('Tỷ giá đã thay đổi. Vui lòng xem lại số tiền nhận.');
+      }
     }
 
     // 3. Thực thi cập nhật số dư và lưu giao dịch trong 1 database transaction ACID

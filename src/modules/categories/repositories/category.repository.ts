@@ -51,6 +51,19 @@ export class CategoryRepository {
     return query.getOne();
   }
 
+  async findSystemByNameAndType(
+    name: string,
+    type: CategoryType,
+    manager?: EntityManager,
+  ): Promise<CategoryEntity | null> {
+    const repo = manager ? manager.getRepository(CategoryEntity) : this.repo;
+    return repo.createQueryBuilder('category')
+      .where('LOWER(category.name) = LOWER(:name)', { name })
+      .andWhere('category.type = :type', { type })
+      .andWhere('category.isDefault = :isDefault', { isDefault: true })
+      .getOne();
+  }
+
   async findAllByUser(userId: string, queryDto: CategoryQueryDto): Promise<CategoryEntity[]> {
     const query = this.repo
       .createQueryBuilder('category')

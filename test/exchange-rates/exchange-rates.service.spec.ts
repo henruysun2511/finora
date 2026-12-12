@@ -123,23 +123,14 @@ describe('ExchangeRatesService', () => {
       );
     });
 
-    it('sử dụng fallback snapshot khi API bên ngoài bị lỗi kết nối', async () => {
+    it('báo lỗi khi API bên ngoài bị lỗi và không có tỷ giá đã lưu', async () => {
       global.fetch = jest.fn().mockRejectedValue(new Error('Network connection timeout'));
-
-      const result = await service.getExchangeRate('USD', 'VND');
-      expect(result.source).toBe('fallback');
-      expect(result.isEstimated).toBe(true);
-      expect(result.rate).toBe(25450); // Snapshot rate
+      await expect(service.getExchangeRate('USD', 'VND')).rejects.toThrow('Không có tỷ giá thực tế');
     });
 
-    it('tính toán tỷ giá chéo (cross rate) chính xác trong chế độ fallback', async () => {
+    it('không tính quy đổi từ tỷ giá giả khi không có dữ liệu', async () => {
       global.fetch = jest.fn().mockRejectedValue(new Error('API Down'));
-
-      // VND -> USD fallback = 1 / 25450
-      const result = await service.getExchangeRate('VND', 'USD');
-      expect(result.source).toBe('fallback');
-      expect(result.isEstimated).toBe(true);
-      expect(result.rate).toBeCloseTo(1 / 25450, 6);
+      await expect(service.convert(100, 'VND', 'USD')).rejects.toThrow('Không có tỷ giá thực tế');
     });
   });
 

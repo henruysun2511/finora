@@ -945,6 +945,7 @@ export class AiChatService {
                   ? PhotoType.RECEIPT
                   : undefined,
             } as any,
+            manager,
           );
           transactionId = created.id;
         } catch (err) {

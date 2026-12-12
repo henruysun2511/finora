@@ -85,8 +85,8 @@ export class Transfer extends BaseEntity {
   @Column({
     name: 'exchange_rate',
     type: 'decimal',
-    precision: 15,
-    scale: 6,
+    precision: 24,
+    scale: 12,
     default: 1,
     transformer: new DecimalTransformer(),
   })
