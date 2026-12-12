@@ -32,7 +32,7 @@ class SecureStorage {
 SecureStorage secureStorage(SecureStorageRef ref) {
   return const SecureStorage(
     FlutterSecureStorage(
-      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      aOptions: AndroidOptions(),
       iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
     ),
   );

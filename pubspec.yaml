@@ -1,7 +1,7 @@
 name: finora_mb
 description: "Finora - AI-Powered Personal Finance Management Mobile App"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -23,7 +23,7 @@ dependencies:
   dio: ^5.4.3+1
 
   # Storage
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.2.3
 
   # Formatting & Validation
@@ -39,7 +39,7 @@ dependencies:
   flutter_svg: ^2.3.0
   image_picker: ^1.2.4
   record: ^7.1.2
-  file_picker: ^11.0.3
+  file_picker: ^13.0.0
   device_preview: ^1.2.0
   google_sign_in: ^6.2.2
 
