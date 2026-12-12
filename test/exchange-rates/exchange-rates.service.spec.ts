@@ -135,6 +135,15 @@ describe('ExchangeRatesService', () => {
   });
 
   describe('convert', () => {
+    it('giữ độ chính xác tỷ giá nhỏ khi tính số tiền nhận', async () => {
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ result: 'success', rates: { USD: 1 / 25450 } }),
+      } as any);
+      const result = await service.convert(1_000_000, 'VND', 'USD');
+      expect(result.convertedAmount).toBe(39.29);
+      expect(result.rate).toBeCloseTo(1 / 25450, 12);
+    });
     it('tính toán số tiền quy đổi chính xác theo tỷ giá', async () => {
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,

@@ -526,8 +526,9 @@ describe('AiChatService', () => {
 
     it('khi CONFIRM -> tạo giao dịch thực qua TransactionsService và cập nhật status CONFIRMED', async () => {
       const action = getMockPendingAction();
+      const manager = {};
       pendingActionRepo.withLock.mockImplementation(async (_id, _userId, work) => {
-        return work(action, {} as any);
+        return work(action, manager as any);
       });
       pendingActionRepo.markStatus.mockResolvedValue(undefined);
 
@@ -543,12 +544,13 @@ describe('AiChatService', () => {
           amount: 50000,
           type: TransactionType.EXPENSE,
         }),
+        manager,
       );
       expect(pendingActionRepo.markStatus).toHaveBeenCalledWith(
         'pa-123',
         PendingActionStatus.CONFIRMED,
         'tx-new-123',
-        expect.anything(),
+        manager,
       );
       expect(res.status).toBe(PendingActionStatus.CONFIRMED);
     });

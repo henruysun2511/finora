@@ -1,5 +1,5 @@
 // src/modules/transfers/transfers.service.ts
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
 import { TransferRepository } from './repositories/transfer.repository';
@@ -74,10 +74,10 @@ export class TransfersService {
       );
       exchangeRate = fx.rate;
       toAmount = fx.convertedAmount;
-      if (dto.expectedToAmount !== undefined &&
-          Math.round(dto.expectedToAmount * 100) !== Math.round(toAmount * 100)) {
-        throw new BadRequestException('Tỷ giá đã thay đổi. Vui lòng xem lại số tiền nhận.');
-      }
+    }
+    if (dto.expectedToAmount !== undefined &&
+        Math.round(dto.expectedToAmount * 100) !== Math.round(toAmount * 100)) {
+      throw new BadRequestException('Số tiền nhận đã thay đổi. Vui lòng xem lại trước khi chuyển.');
     }
 
     // 3. Thực thi cập nhật số dư và lưu giao dịch trong 1 database transaction ACID

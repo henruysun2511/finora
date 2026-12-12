@@ -94,6 +94,15 @@ describe('TransfersService', () => {
   });
 
   describe('createTransfer', () => {
+    it('từ chối chuyển khi số tiền nhận đã thay đổi so với xem trước', async () => {
+      accountsService.validateTransferAccounts.mockResolvedValue({ fromAccount: fromAccVND, toAccount: toAccUSD });
+      exchangeRatesService.convert.mockResolvedValue({ rate: 0.00004, convertedAmount: 40 });
+      await expect(service.createTransfer(USER, {
+        fromAccountId: fromAccVND.id, toAccountId: toAccUSD.id,
+        amount: 1_000_000, expectedToAmount: 39.29,
+      })).rejects.toThrow('Số tiền nhận đã thay đổi');
+      expect(dataSource.transaction).not.toHaveBeenCalled();
+    });
     it('chuyển tiền cùng loại tiền tệ thành công (VND -> VND), tỷ giá 1:1 không cần gọi FX', async () => {
       accountsService.validateTransferAccounts.mockResolvedValue({
         fromAccount: fromAccVND,
