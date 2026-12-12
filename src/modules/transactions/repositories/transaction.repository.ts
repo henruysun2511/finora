@@ -57,6 +57,10 @@ export class TransactionRepository {
       qb.andWhere('t.accountId = :accountId', { accountId: query.accountId });
     }
 
+    if (query.walletId) {
+      qb.andWhere('account.walletId = :walletId', { walletId: query.walletId });
+    }
+
     if (query.categoryId) {
       qb.andWhere('t.categoryId = :categoryId', { categoryId: query.categoryId });
     }

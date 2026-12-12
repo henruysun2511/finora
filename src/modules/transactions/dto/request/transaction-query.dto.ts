@@ -25,6 +25,11 @@ export class TransactionQueryDto {
   @IsUUID(undefined, { message: 'accountId không hợp lệ' })
   accountId?: string;
 
+  @ApiPropertyOptional({ description: 'Lọc theo ID ví' })
+  @IsOptional()
+  @IsUUID(undefined, { message: 'walletId không hợp lệ' })
+  walletId?: string;
+
   @ApiPropertyOptional({ description: 'Lọc theo ID danh mục' })
   @IsOptional()
   @IsUUID(undefined, { message: 'categoryId không hợp lệ' })
