@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/friend_response.dart';
 
 class FriendsApiService {
@@ -8,14 +9,8 @@ class FriendsApiService {
 
   /// GET /friends - Lấy danh bạ bạn bè (hỗ trợ phân trang)
   Future<List<FriendResponseDto>> getFriends({int page = 1, int limit = 20}) async {
-    final res = await _dio.get(
-      ApiConstants.friends,
-      queryParameters: {'page': page, 'limit': limit},
-    );
-    final data = res.data['data'];
-    final List items = data is List
-        ? data
-        : (data is Map ? (data['items'] ?? data['data'] ?? []) : []);
+    final items = await fetchAllPages(_dio, ApiConstants.friends,
+        query: {'page': page, 'limit': limit});
     return items
         .map((e) => FriendResponseDto.fromJson(e as Map<String, dynamic>))
         .toList();

@@ -172,7 +172,6 @@ class WalletTransactionItem {
 final walletTransactionsProvider =
     FutureProvider.family<List<WalletTransactionItem>, String>((ref, walletId) async {
   final dio = ref.watch(dioProvider);
-  try {
     final res = await dio.get(
       '/transactions',
       queryParameters: {'walletId': walletId, 'limit': 30},
@@ -214,8 +213,5 @@ final walletTransactionsProvider =
         );
       }).toList();
     }
-    return [];
-  } catch (_) {
-    return [];
-  }
+    throw const FormatException('Dữ liệu danh sách giao dịch không hợp lệ');
 });
