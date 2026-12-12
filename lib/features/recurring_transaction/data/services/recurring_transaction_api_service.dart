@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/recurring_transaction_response.dart';
 import '../dto/create_recurring_transaction_request.dart';
 import '../dto/update_recurring_transaction_request.dart';
@@ -10,14 +11,7 @@ class RecurringTransactionApiService {
 
   Future<List<RecurringTransactionResponse>> getRecurringTransactions(
       Map<String, dynamic> queryParams) async {
-    final res = await _dio.get(
-      ApiConstants.recurringTransactions,
-      queryParameters: queryParams,
-    );
-    final responseData = res.data['data'];
-    final List items = responseData is Map
-        ? (responseData['items'] ?? responseData['data'] ?? [])
-        : (responseData ?? []);
+    final items = await fetchAllPages(_dio, ApiConstants.recurringTransactions, query: queryParams);
     return items
         .map((e) => RecurringTransactionResponse.fromJson(e as Map<String, dynamic>))
         .toList();

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/create_wallet_request.dart';
 import '../dto/invite_member_request.dart';
 import '../dto/transfer_ownership_request.dart';
@@ -47,15 +49,7 @@ class DioWalletApiService implements WalletApiService {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      String? message;
-      if (data is Map<String, dynamic>) {
-        message = data['message'] as String? ?? data['error'] as String?;
-      }
-      throw AppException(
-        message ?? e.message ?? 'Đã xảy ra lỗi khi kết nối máy chủ',
-        statusCode: e.response?.statusCode,
-      );
+      throw mapDioExceptionToAppException(e);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException(e.toString());
@@ -76,17 +70,8 @@ class DioWalletApiService implements WalletApiService {
     int page = 1,
     int limit = 50,
   }) => _guard(() async {
-    final res = await _dio.get(
-      '/wallets',
-      queryParameters: {'page': page, 'limit': limit},
-    );
-    final data = _extractData(res.data);
-    if (data is List) {
-      return data.cast<Map<String, dynamic>>();
-    } else if (data is Map<String, dynamic> && data['items'] is List) {
-      return (data['items'] as List).cast<Map<String, dynamic>>();
-    }
-    return [];
+    final items = await fetchAllPages(_dio, '/wallets', query: {'page': page, 'limit': limit});
+    return items.cast<Map<String, dynamic>>();
   });
 
   @override

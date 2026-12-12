@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/feed_post_response.dart';
 import '../dto/post_reaction_response.dart';
 
@@ -10,14 +11,7 @@ class FeedApiService {
   /// 1. GET /feed
   Future<List<FeedPostResponseDto>> getFeed(
       Map<String, dynamic> queryParams) async {
-    final res = await _dio.get(
-      ApiConstants.feed,
-      queryParameters: queryParams,
-    );
-    final responseData = res.data['data'];
-    final List items = responseData is Map
-        ? (responseData['items'] ?? responseData['data'] ?? [])
-        : (responseData is List ? responseData : []);
+    final items = await fetchAllPages(_dio, ApiConstants.feed, query: queryParams);
     return items
         .map((e) => FeedPostResponseDto.fromJson(e as Map<String, dynamic>))
         .toList();

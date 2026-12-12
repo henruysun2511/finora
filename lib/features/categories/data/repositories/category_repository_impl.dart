@@ -12,7 +12,6 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<List<Category>> getCategories({CategoryType? type, String? search}) async {
-    try {
       final res = await _service.getCategories(
         type: type?.value,
         search: search,
@@ -22,9 +21,6 @@ class CategoryRepositoryImpl implements CategoryRepository {
         return categories.where((c) => c.type == type).toList();
       }
       return categories;
-    } catch (_) {
-      return const [];
-    }
   }
 
   @override
