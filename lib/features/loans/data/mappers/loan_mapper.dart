@@ -94,8 +94,7 @@ extension LoanPaymentInputMapper on LoanPaymentInput {
         amount: amount,
         paymentDate: paymentDate,
         affectsBalance: affectsBalance,
-        walletId: walletId,
-        accountId: accountId ?? walletId,
+        accountId: accountId,
         notes: notes,
       );
 }

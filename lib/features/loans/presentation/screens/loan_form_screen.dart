@@ -11,7 +11,9 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/lucide_icon.dart';
 import '../../../../core/widgets/page_header.dart';
+import '../../../accounts/domain/models/account_model.dart';
 import '../../../friends/friends.dart';
+import '../../../wallets/presentation/providers/wallets_overview_provider.dart';
 import '../../domain/models/loan.dart';
 import '../../domain/models/loan_input.dart';
 import '../../domain/models/loan_type.dart';
@@ -36,11 +38,11 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
   final _phoneController = TextEditingController();
   final _friendIdController = TextEditingController();
   final _amountController = TextEditingController();
-  final _walletIdController = TextEditingController();
   final _interestController = TextEditingController();
   final _notesController = TextEditingController();
 
   String? _selectedFriendId;
+  String? _selectedAccountId;
   LoanType _type = LoanType.lent;
   DateTime? _dueDate;
   int? _installmentMonths;
@@ -55,7 +57,6 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     _phoneController.dispose();
     _friendIdController.dispose();
     _amountController.dispose();
-    _walletIdController.dispose();
     _interestController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -71,7 +72,6 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     _selectedFriendId = loan.counterpartyUserId;
     _friendIdController.text = loan.counterpartyUserId ?? '';
     _amountController.text = loan.principalAmount.toInt().toString();
-    _walletIdController.text = loan.sourceWalletId ?? '';
     _dueDate = loan.dueDate;
     _notesController.text = loan.notes ?? '';
     _affectsBalance = loan.affectsBalance;
@@ -104,7 +104,6 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
 
     final friendId = (_selectedFriendId ?? _friendIdController.text).trim();
     final phone = _phoneController.text.trim();
-    final walletId = _walletIdController.text.trim();
     final notes = _notesController.text.trim();
 
     if (widget.isEditing) {
@@ -126,18 +125,54 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
         Navigator.of(context).pop(updated);
       }
     } else {
+      late final WalletsOverviewState overview;
+      try {
+        overview = await ref.read(walletsOverviewProvider.future);
+      } catch (error) {
+        if (!mounted) return;
+        AppToast.error(context, error);
+        return;
+      }
+      if (!mounted) return;
+      final accounts = overview.items
+          .expand((item) => item.allAccounts)
+          .where((account) => !account.isArchived)
+          .toList();
+      if (accounts.isEmpty) {
+        AppToast.error(
+          context,
+          'Vui lòng tạo ví và tài khoản trước khi ghi nhận khoản vay.',
+        );
+        return;
+      }
+
+      final accountId = _selectedAccountId ?? accounts.first.id;
+      AccountModel? selectedAccount;
+      for (final account in accounts) {
+        if (account.id == accountId) {
+          selectedAccount = account;
+          break;
+        }
+      }
+      if (selectedAccount == null) {
+        AppToast.error(context, 'Tài khoản đã chọn không còn khả dụng.');
+        return;
+      }
+
       final input = LoanInput(
         type: _type,
         counterpartyName: _nameController.text.trim(),
         counterpartyPhone: phone.isEmpty ? null : phone,
         counterpartyUserId: friendId.isEmpty ? null : friendId,
         principalAmount: _parseAmount(_amountController.text),
-        sourceWalletId: walletId.isEmpty ? null : walletId,
-        accountId: walletId.isEmpty ? null : walletId,
+        sourceWalletId: selectedAccount.walletId,
+        accountId: selectedAccount.id,
         affectsBalance: _affectsBalance,
         dueDate: _dueDate,
         interestRate: _hasInterest
-            ? double.tryParse(_interestController.text.trim().replaceAll(',', '.')) ?? 0
+            ? double.tryParse(
+                    _interestController.text.trim().replaceAll(',', '.')) ??
+                0
             : 0,
         interestPeriod: _interestPeriod,
         notes: notes.isEmpty ? null : notes,
@@ -161,6 +196,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     final formState = ref.watch(loanFormProvider);
     final friendsAsync =
         ref.watch(friendsListProvider).whenData((state) => state.friends);
+    final walletsAsync = ref.watch(walletsOverviewProvider);
 
     if (widget.isEditing) {
       final loanAsync = ref.watch(loanDetailProvider(widget.loanId!));
@@ -174,12 +210,24 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
         ),
         data: (loan) {
           _populateData(loan);
-          return _buildScaffold(context, isDark, formState, friendsAsync);
+          return _buildScaffold(
+            context,
+            isDark,
+            formState,
+            friendsAsync,
+            walletsAsync,
+          );
         },
       );
     }
 
-    return _buildScaffold(context, isDark, formState, friendsAsync);
+    return _buildScaffold(
+      context,
+      isDark,
+      formState,
+      friendsAsync,
+      walletsAsync,
+    );
   }
 
   Widget _buildScaffold(
@@ -187,14 +235,27 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     bool isDark,
     LoanFormState formState,
     AsyncValue<List<Friend>> friendsAsync,
+    AsyncValue<WalletsOverviewState> walletsAsync,
   ) {
+    final walletItems = walletsAsync.valueOrNull?.items ?? const [];
+    final accounts = walletItems
+        .expand((item) => item.allAccounts)
+        .where((account) => !account.isArchived)
+        .toList();
+    final selectedAccountId = accounts.any(
+      (account) => account.id == _selectedAccountId,
+    )
+        ? _selectedAccountId
+        : accounts.isEmpty
+            ? null
+            : accounts.first.id;
+
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: PageHeader.subPage(
-        title: widget.isEditing
-            ? 'Chỉnh sửa khoản nợ'
-            : 'Thêm khoản Vay / Nợ mới',
+        title:
+            widget.isEditing ? 'Chỉnh sửa khoản nợ' : 'Thêm khoản Vay / Nợ mới',
         subtitle: widget.isEditing
             ? 'Cập nhật số tiền và thông tin liên hệ'
             : 'Ghi nhận khoản cho vay hoặc đi vay',
@@ -202,7 +263,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             if (formState.errorMessage != null)
               Container(
@@ -211,11 +272,13 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
+                  border: Border.all(
+                      color: AppColors.danger.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+                    const Icon(Icons.error_outline_rounded,
+                        color: AppColors.danger),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -279,9 +342,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                                 : (isDark
                                     ? AppColors.darkForeground
                                     : AppColors.lightForeground),
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
                             fontSize: 12.5,
                           ),
                           showCheckmark: false,
@@ -363,7 +425,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                     const SizedBox(height: 14),
                     Text(
                       'Số kỳ trả góp:',
-                      style: AppTextStyles.bodyMedium().copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.bodyMedium()
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -402,7 +465,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                         );
                       }).toList(),
                     ),
-                    if (_installmentMonths != null && _amountController.text.isNotEmpty) ...[
+                    if (_installmentMonths != null &&
+                        _amountController.text.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
                         'Dự kiến thanh toán: ~${CurrencyFormatter.formatVnd(_parseAmount(_amountController.text) / _installmentMonths!)} / tháng (0% lãi)',
@@ -416,14 +480,43 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                   ],
 
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _walletIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'Mã tài khoản / Nguồn tiền',
-                      prefixIcon: Icon(Icons.account_balance_wallet_outlined),
-                      hintText: 'Để trống để dùng ví mặc định',
+                  if (!widget.isEditing)
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(selectedAccountId),
+                      initialValue: selectedAccountId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Tài khoản nguồn *',
+                        prefixIcon: const Icon(
+                          Icons.account_balance_wallet_outlined,
+                        ),
+                        helperText: walletsAsync.isLoading
+                            ? 'Đang tải tài khoản...'
+                            : walletsAsync.hasError
+                                ? 'Không thể tải danh sách tài khoản.'
+                                : accounts.isEmpty
+                                    ? 'Bạn cần tạo ví và tài khoản trước.'
+                                    : null,
+                      ),
+                      items: walletItems
+                          .expand((item) => item.allAccounts
+                              .where((account) => !account.isArchived)
+                              .map(
+                                (account) => DropdownMenuItem(
+                                  value: account.id,
+                                  child: Text(
+                                    '${item.wallet.name} · ${account.name}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: accounts.isEmpty
+                          ? null
+                          : (value) =>
+                              setState(() => _selectedAccountId = value),
                     ),
-                  ),
                   const SizedBox(height: 12),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -477,7 +570,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                           flex: 2,
                           child: TextFormField(
                             controller: _interestController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             decoration: const InputDecoration(
                               labelText: 'Lãi suất (%)',
                               suffixText: '%',
@@ -490,13 +584,17 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                           flex: 2,
                           child: DropdownButtonFormField<String>(
                             initialValue: _interestPeriod,
-                            decoration: const InputDecoration(labelText: 'Kỳ hạn'),
+                            decoration:
+                                const InputDecoration(labelText: 'Kỳ hạn'),
                             items: const [
-                              DropdownMenuItem(value: 'month', child: Text('Mỗi tháng')),
-                              DropdownMenuItem(value: 'year', child: Text('Mỗi năm')),
+                              DropdownMenuItem(
+                                  value: 'month', child: Text('Mỗi tháng')),
+                              DropdownMenuItem(
+                                  value: 'year', child: Text('Mỗi năm')),
                             ],
                             onChanged: (v) {
-                              if (v != null) setState(() => _interestPeriod = v);
+                              if (v != null)
+                                setState(() => _interestPeriod = v);
                             },
                           ),
                         ),
@@ -541,7 +639,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                     : (widget.isEditing
                         ? 'Cập nhật khoản nợ'
                         : 'Tạo và lưu vào sổ nợ'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -559,7 +658,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkBackground : const Color(0xFFF8FAFC),
+              color:
+                  isDark ? AppColors.darkBackground : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -567,14 +667,16 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
             ),
             child: Row(
               children: [
-                const LucideIcon(name: 'users', size: 18, color: AppColors.lightMuted),
+                const LucideIcon(
+                    name: 'users', size: 18, color: AppColors.lightMuted),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Chưa có bạn bè FINORA để liên kết',
                     style: GoogleFonts.inter(
                       fontSize: 12.5,
-                      color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
+                      color:
+                          isDark ? AppColors.darkMuted : AppColors.lightMuted,
                     ),
                   ),
                 ),
@@ -594,11 +696,13 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
             labelText: 'Liên kết bạn bè FINORA (tùy chọn)',
             prefixIcon: const Padding(
               padding: EdgeInsets.all(12),
-              child: LucideIcon(name: 'user-plus', size: 18, color: AppColors.primary),
+              child: LucideIcon(
+                  name: 'user-plus', size: 18, color: AppColors.primary),
             ),
             suffixIcon: _selectedFriendId != null
                 ? IconButton(
-                    icon: const LucideIcon(name: 'x', size: 16, color: AppColors.lightMuted),
+                    icon: const LucideIcon(
+                        name: 'x', size: 16, color: AppColors.lightMuted),
                     tooltip: 'Bỏ chọn bạn bè',
                     onPressed: () {
                       setState(() {
@@ -617,7 +721,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
             return [
               Text(
                 'Không liên kết bạn bè',
-                style: GoogleFonts.inter(fontSize: 13.5, color: AppColors.lightMuted),
+                style: GoogleFonts.inter(
+                    fontSize: 13.5, color: AppColors.lightMuted),
               ),
               ...friends.map((f) {
                 return Row(
@@ -670,7 +775,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
               value: null,
               child: Text(
                 'Không liên kết bạn bè',
-                style: GoogleFonts.inter(fontSize: 13.5, color: AppColors.lightMuted),
+                style: GoogleFonts.inter(
+                    fontSize: 13.5, color: AppColors.lightMuted),
               ),
             ),
             ...friends.map((f) {

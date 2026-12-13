@@ -1,9 +1,17 @@
 import 'package:finora_mb/features/loans/data/services/mock_loan_api_service.dart';
+import 'package:finora_mb/features/loans/data/dto/loan_request.dart';
+import 'package:finora_mb/features/loans/data/dto/loan_response.dart';
 import 'package:finora_mb/features/loans/domain/models/loan.dart';
 import 'package:finora_mb/features/loans/presentation/providers/loan_list_provider.dart';
 import 'package:finora_mb/features/loans/presentation/providers/loan_providers.dart';
 import 'package:finora_mb/features/loans/presentation/screens/create_loan_screen.dart';
 import 'package:finora_mb/features/loans/presentation/screens/loan_detail_screen.dart';
+import 'package:finora_mb/features/accounts/domain/enums/account_type.dart';
+import 'package:finora_mb/features/accounts/domain/models/account_model.dart';
+import 'package:finora_mb/features/wallets/domain/enums/wallet_member_role.dart';
+import 'package:finora_mb/features/wallets/domain/models/wallet_balance_model.dart';
+import 'package:finora_mb/features/wallets/domain/models/wallet_model.dart';
+import 'package:finora_mb/features/wallets/presentation/providers/wallets_overview_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,11 +19,15 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('tạo khoản vay lưu được và trả kết quả về màn trước',
       (tester) async {
-    final service = MockLoanApiService();
+    final service = _CapturingMockLoanApiService();
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [loanApiServiceProvider.overrideWithValue(service)],
+        overrides: [
+          loanApiServiceProvider.overrideWithValue(service),
+          walletsOverviewProvider
+              .overrideWith(_FakeWalletsOverviewNotifier.new),
+        ],
         child: const MaterialApp(home: _LoanFormHost()),
       ),
     );
@@ -24,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Nguyễn Lan Anh');
-    await tester.enterText(find.byType(TextFormField).at(3), '2500000');
+    await tester.enterText(find.byType(TextFormField).at(2), '2500000');
     final saveButton = find.text('Tạo và lưu vào sổ nợ');
     await tester.scrollUntilVisible(
       saveButton,
@@ -38,6 +50,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Khoản mới xuất hiện: true'), findsOneWidget);
+
+    expect(service.lastRequest?.sourceWalletId,
+        _FakeWalletsOverviewNotifier.walletId);
+    expect(
+        service.lastRequest?.accountId, _FakeWalletsOverviewNotifier.accountId);
   });
 
   testWidgets('chặn trả vượt nợ và tất toán khoản vay sau khi trả đủ',
@@ -78,6 +95,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Khoản nợ đã tất toán'), findsOneWidget);
   });
+}
+
+class _CapturingMockLoanApiService extends MockLoanApiService {
+  CreateLoanRequest? lastRequest;
+
+  @override
+  Future<LoanResponse> createLoan(CreateLoanRequest request) {
+    lastRequest = request;
+    return super.createLoan(request);
+  }
+}
+
+class _FakeWalletsOverviewNotifier extends WalletsOverviewNotifier {
+  static const walletId = '11111111-1111-4111-8111-111111111111';
+  static const accountId = '22222222-2222-4222-8222-222222222222';
+
+  @override
+  Future<WalletsOverviewState> build() async {
+    final now = DateTime.utc(2026);
+    final wallet = WalletModel(
+      id: walletId,
+      name: 'Ví kiểm thử',
+      defaultCurrency: 'VND',
+      isShared: false,
+      isActive: true,
+      ownerId: 'owner',
+      currentUserRole: WalletMemberRole.owner,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final account = AccountModel(
+      id: accountId,
+      walletId: walletId,
+      name: 'Tiền mặt',
+      type: AccountType.cash,
+      currency: 'VND',
+      balance: 0,
+      isArchived: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    return WalletsOverviewState(
+      items: [
+        WalletItemState(
+          wallet: wallet,
+          balance: WalletBalanceModel.empty(walletId),
+          accountsPreview: [account],
+          accounts: [account],
+        ),
+      ],
+      totalNetWorth: 0,
+      totalCashAndBank: 0,
+      totalCreditDebt: 0,
+      defaultCurrency: 'VND',
+    );
+  }
 }
 
 class _LoanFormHost extends ConsumerStatefulWidget {

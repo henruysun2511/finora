@@ -53,10 +53,13 @@ class LoanResponse {
   factory LoanResponse.fromJson(Map<String, dynamic> json) {
     final principal = (json['principalAmount'] as num?) ?? 0;
     final remaining = (json['remainingAmount'] as num?) ?? principal;
-    final paid = (json['paidAmount'] as num?) ?? (principal > remaining ? principal - remaining : 0);
+    final paid = (json['paidAmount'] as num?) ??
+        (principal > remaining ? principal - remaining : 0);
 
     // Xử lý linh hoạt tên đối tác: backend dùng contactName, mockup/app dùng counterpartyName
-    final contact = (json['contactName'] ?? json['counterpartyName'] ?? 'Không tên') as String;
+    final contact = (json['contactName'] ??
+        json['counterpartyName'] ??
+        'Không tên') as String;
 
     // Xử lý linh hoạt ngày tạo: nếu backend trả về null thì fallback về thời gian hiện tại
     final created = json['createdAt'] != null
@@ -74,17 +77,19 @@ class LoanResponse {
       affectsBalance: (json['affectsBalance'] as bool?) ?? true,
       createdAt: created,
       counterpartyUserId: json['counterpartyUserId'] as String?,
-      counterpartyPhone: (json['contactInfo'] ?? json['counterpartyPhone']) as String?,
+      counterpartyPhone:
+          (json['contactInfo'] ?? json['counterpartyPhone']) as String?,
       counterpartyAvatarUrl: json['counterpartyAvatarUrl'] as String?,
       sourceWalletId: (json['walletId'] ?? json['sourceWalletId']) as String?,
-      sourceWalletName: (json['walletName'] ?? json['sourceWalletName']) as String?,
+      sourceWalletName:
+          (json['walletName'] ?? json['sourceWalletName']) as String?,
       accountId: json['accountId'] as String?,
       accountName: json['accountName'] as String?,
       dueDate: json['dueDate'] != null
           ? DateTime.tryParse(json['dueDate'] as String)
           : null,
       interestRate: json['interestRate'] as num?,
-      interestPeriod: json['interestPeriod'] as String?,
+      interestPeriod: _fromApiInterestPeriod(json['interestPeriod'] as String?),
       notes: (json['note'] ?? json['notes']) as String?,
       installmentMonths: json['installmentMonths'] as int?,
       currentInstallment: json['currentInstallment'] as int?,
@@ -92,5 +97,18 @@ class LoanResponse {
           ? DateTime.tryParse(json['updatedAt'] as String)
           : null,
     );
+  }
+}
+
+String? _fromApiInterestPeriod(String? period) {
+  switch (period?.toUpperCase()) {
+    case 'MONTH':
+    case 'MONTHLY':
+      return 'month';
+    case 'YEAR':
+    case 'YEARLY':
+      return 'year';
+    default:
+      return period;
   }
 }
