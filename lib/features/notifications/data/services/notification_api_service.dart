@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/notification_response.dart';
 
 class NotificationApiService {
@@ -8,14 +9,7 @@ class NotificationApiService {
 
   Future<List<NotificationResponse>> getNotifications(
       Map<String, dynamic> queryParams) async {
-    final res = await _dio.get(
-      ApiConstants.notifications,
-      queryParameters: queryParams,
-    );
-    final responseData = res.data['data'];
-    final List items = responseData is Map
-        ? (responseData['items'] ?? responseData['data'] ?? [])
-        : (responseData is List ? responseData : []);
+    final items = await fetchAllPages(_dio, ApiConstants.notifications, query: queryParams);
     return items
         .map((e) => NotificationResponse.fromJson(e as Map<String, dynamic>))
         .toList();

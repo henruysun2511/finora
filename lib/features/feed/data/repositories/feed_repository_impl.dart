@@ -1,5 +1,3 @@
-import '../../domain/models/feed_author.dart';
-import '../../domain/models/feed_category.dart';
 import '../../domain/models/feed_post.dart';
 import '../../domain/models/feed_query.dart';
 import '../../domain/models/post_reaction.dart';
@@ -17,12 +15,8 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<List<FeedPost>> getFeed({FeedQuery query = const FeedQuery()}) async {
-    try {
       final dtos = await _api.getFeed(query.toQueryParams());
       return dtos.map(mapper.toDomainPost).toList();
-    } catch (_) {
-      return const [];
-    }
   }
 
   @override
@@ -41,12 +35,8 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<List<PostReaction>> getReactions(String transactionId) async {
-    try {
       final list = await _api.getReactions(transactionId);
       return list.map(mapper.toDomainReaction).toList();
-    } catch (_) {
-      return const [];
-    }
   }
 
   @override

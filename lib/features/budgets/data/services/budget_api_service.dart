@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/paginated_list.dart';
 import '../dto/budget_period_response.dart';
 import '../dto/budget_response.dart';
 import '../dto/budget_status_response.dart';
@@ -28,15 +30,7 @@ class DioBudgetApiService implements BudgetApiService {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      String? message;
-      if (data is Map<String, dynamic>) {
-        message = data['message'] as String? ?? data['error'] as String?;
-      }
-      throw AppException(
-        message ?? e.message ?? 'Đã xảy ra lỗi khi kết nối máy chủ',
-        statusCode: e.response?.statusCode,
-      );
+      throw mapDioExceptionToAppException(e);
     } catch (e) {
       if (e is AppException) rethrow;
       throw AppException(e.toString());
@@ -65,21 +59,7 @@ class DioBudgetApiService implements BudgetApiService {
           query['period'] = periodType.toLowerCase();
         }
 
-        final res = await _dio.get<dynamic>(_basePath, queryParameters: query);
-        final raw = _extractData(res.data);
-
-        List<dynamic> items = [];
-        if (raw is List) {
-          items = raw;
-        } else if (raw is Map<String, dynamic>) {
-          if (raw['items'] is List) {
-            items = raw['items'] as List;
-          } else if (raw['data'] is Map<String, dynamic> && raw['data']['items'] is List) {
-            items = raw['data']['items'] as List;
-          } else if (raw['data'] is List) {
-            items = raw['data'] as List;
-          }
-        }
+        final items = await fetchAllPages(_dio, _basePath, query: query);
 
         return items
             .map((e) => BudgetResponse.fromJson(e as Map<String, dynamic>))

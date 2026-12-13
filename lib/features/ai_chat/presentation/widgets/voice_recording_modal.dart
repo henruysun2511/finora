@@ -148,18 +148,16 @@ class _VoiceRecordingModalState extends State<VoiceRecordingModal>
 
   Future<void> _pickAudioFile() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'webm'],
-        withData: true,
       );
 
-      if (result != null && result.files.isNotEmpty) {
-        final file = result.files.first;
-        final bytes = file.bytes;
+      if (file != null) {
+        final bytes = await file.readAsBytes();
         final filename = file.name;
 
-        if (bytes != null && bytes.isNotEmpty) {
+        if (bytes.isNotEmpty) {
           if (mounted) {
             Navigator.pop(context);
             widget.onSendVoice(

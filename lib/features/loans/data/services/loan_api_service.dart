@@ -84,20 +84,32 @@ class DioLoanApiService implements LoanApiService {
     String? sortOrder,
   }) =>
       _guard(() async {
-        final res = await _dio.get<Map<String, dynamic>>(
-          _path,
-          queryParameters: {
-            if (type != null) 'type': type,
-            if (status != null) 'status': status,
-            if (search != null) 'search': search,
-            if (sortBy != null) 'sortBy': sortBy,
-            if (sortOrder != null) 'sortOrder': sortOrder,
-          },
-        );
-        final list = _extractList(res.data);
-        return list
-            .map((e) => LoanResponse.fromJson(e as Map<String, dynamic>))
-            .toList();
+        final results = <LoanResponse>[];
+        var page = 1;
+        while (true) {
+          final res = await _dio.get<Map<String, dynamic>>(
+            _path,
+            queryParameters: {
+              if (type != null) 'type': type,
+              if (status != null) 'status': status,
+              if (search != null) 'search': search,
+              if (sortBy != null) 'sortBy': sortBy,
+              if (sortOrder != null) 'sortOrder': sortOrder,
+              'page': page,
+              'limit': 100,
+            },
+          );
+          final list = _extractList(res.data);
+          results.addAll(list.map((e) => LoanResponse.fromJson(e as Map<String, dynamic>)));
+          dynamic data = res.data;
+          for (var depth = 0; depth < 3 && data is Map && data['data'] is Map; depth++) {
+            data = data['data'];
+          }
+          final pagination = data is Map ? data['pagination'] : null;
+          if (pagination is! Map || pagination['hasNext'] != true || list.isEmpty) break;
+          page++;
+        }
+        return results;
       });
 
   @override

@@ -12,12 +12,8 @@ class NotificationRepositoryImpl implements NotificationRepository {
   @override
   Future<List<NotificationItem>> getNotifications(
       NotificationFilter filter) async {
-    try {
       final dtos = await _api.getNotifications(filter.toQueryMap());
       return dtos.map(NotificationMapper.toDomain).toList();
-    } catch (_) {
-      return const [];
-    }
   }
 
   @override
