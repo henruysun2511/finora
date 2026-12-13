@@ -184,7 +184,13 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
         appBar: PageHeader.subPage(
           title: 'Bạn bè & Kết nối',
           subtitle: 'Quản lý kết nối Finora',
-          onBack: () => context.go(RoutePaths.feed),
+          onBack: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(RoutePaths.feed);
+            }
+          },
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(50),
             child: Container(
