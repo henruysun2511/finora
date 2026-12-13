@@ -2,6 +2,7 @@ export const AUDIT_LOG_ENTITY_TYPE = {
   // Bảo mật & Tài khoản
   USER: 'USER',
   AUTH: 'AUTH',
+  FRIENDSHIP: 'FRIENDSHIP',
   // Tài chính & Giao dịch
   TRANSACTION: 'TRANSACTION',
   ACCOUNT: 'ACCOUNT',

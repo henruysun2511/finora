@@ -41,6 +41,7 @@ describe('FriendsService', () => {
     friendshipRepo = {
       findBetweenUsers: jest.fn(),
       findRelationsBetweenUserAndMany: jest.fn().mockResolvedValue([]),
+      findBlockedByUserId: jest.fn().mockResolvedValue([]),
       findFriendsPaged: jest.fn().mockResolvedValue([[], 0]),
       findPendingRequests: jest.fn().mockResolvedValue([]),
       findAcceptedByUserId: jest.fn().mockResolvedValue([]),
@@ -97,7 +98,46 @@ describe('FriendsService', () => {
       ]);
       expect(results).toHaveLength(2);
       expect(results[0].relationStatus).toBe(FriendRelationStatus.ACCEPTED);
+      expect(results[0].isBlockedByMe).toBe(false);
       expect(results[1].relationStatus).toBe(FriendRelationStatus.NONE);
+    });
+
+    it('Đánh dấu Đã chặn khi người dùng hiện tại là người chặn', async () => {
+      mockUserRepo.find.mockResolvedValue([
+        { id: FRIEND, fullName: 'Minh', email: 'minh@example.com' },
+      ]);
+      friendshipRepo.findRelationsBetweenUserAndMany.mockResolvedValue([
+        {
+          id: 'block-1',
+          requesterId: ME,
+          addresseeId: FRIEND,
+          status: FriendshipStatus.BLOCKED,
+        },
+      ]);
+
+      const [result] = await service.searchUsers(ME, { query: 'Minh' });
+
+      expect(result.relationStatus).toBe(FriendRelationStatus.BLOCKED);
+      expect(result.isBlockedByMe).toBe(true);
+    });
+
+    it('Phân biệt người dùng bị chặn bởi đối phương', async () => {
+      mockUserRepo.find.mockResolvedValue([
+        { id: FRIEND, fullName: 'Minh', email: 'minh@example.com' },
+      ]);
+      friendshipRepo.findRelationsBetweenUserAndMany.mockResolvedValue([
+        {
+          id: 'block-1',
+          requesterId: FRIEND,
+          addresseeId: ME,
+          status: FriendshipStatus.BLOCKED,
+        },
+      ]);
+
+      const [result] = await service.searchUsers(ME, { query: 'Minh' });
+
+      expect(result.relationStatus).toBe(FriendRelationStatus.BLOCKED);
+      expect(result.isBlockedByMe).toBe(false);
     });
 
     it('Không có user nào khớp -> trả mảng rỗng ngay, không query quan hệ', async () => {
@@ -319,6 +359,60 @@ describe('FriendsService', () => {
   describe('blockUser', () => {
     it('Tự chặn chính mình -> ném BadRequestException', async () => {
       await expect(service.blockUser(ME, ME)).rejects.toThrow(BadRequestException);
+    });
+
+    describe('getBlockedUsers and unblockUser', () => {
+      it('Trả về danh sách tài khoản do người dùng hiện tại chặn', async () => {
+        friendshipRepo.findBlockedByUserId.mockResolvedValue([
+          {
+            id: 'block-1',
+            addresseeId: FRIEND,
+            addressee: {
+              id: FRIEND,
+              fullName: 'Minh',
+              username: 'minh',
+              email: 'minh@example.com',
+              avatar: null,
+            },
+          },
+        ]);
+
+        const result = await service.getBlockedUsers(ME);
+
+        expect(friendshipRepo.findBlockedByUserId).toHaveBeenCalledWith(ME);
+        expect(result).toEqual([
+          expect.objectContaining({
+            id: FRIEND,
+            fullName: 'Minh',
+            relationStatus: FriendRelationStatus.BLOCKED,
+            isBlockedByMe: true,
+          }),
+        ]);
+      });
+
+      it('Gỡ chặn và chỉ xóa quan hệ do chính người dùng hiện tại tạo', async () => {
+        const blockedRelation = {
+          id: 'block-1',
+          requesterId: ME,
+          addresseeId: FRIEND,
+          status: FriendshipStatus.BLOCKED,
+        };
+        friendshipRepo.findBetweenUsers.mockResolvedValue(blockedRelation);
+
+        await expect(service.unblockUser(ME, FRIEND)).resolves.toEqual({
+          success: true,
+        });
+        expect(friendshipRepo.remove).toHaveBeenCalledWith(blockedRelation);
+
+        friendshipRepo.findBetweenUsers.mockResolvedValue({
+          ...blockedRelation,
+          requesterId: FRIEND,
+          addresseeId: ME,
+        });
+        await expect(service.unblockUser(ME, FRIEND)).rejects.toThrow(
+          FriendshipNotFoundException,
+        );
+      });
     });
 
     it('Chặn người dùng thành công', async () => {

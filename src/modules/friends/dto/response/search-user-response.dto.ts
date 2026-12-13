@@ -26,4 +26,10 @@ export class SearchUserResultDto {
 
   @ApiPropertyOptional({ example: 'uuid-ban-ghi-friendship' })
   friendshipId?: string | null;
+
+  @ApiProperty({
+    example: false,
+    description: 'True nếu người dùng hiện tại là người đã chặn tài khoản này',
+  })
+  isBlockedByMe: boolean;
 }

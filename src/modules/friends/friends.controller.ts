@@ -28,6 +28,13 @@ import { FriendResponseDto } from './dto/response/friend-response.dto';
 import { SearchUserResultDto } from './dto/response/search-user-response.dto';
 import { PendingFriendRequestResponseDto } from './dto/response/pending-request-response.dto';
 import { FriendshipStatusResponseDto } from './dto/response/friend-status-response.dto';
+import { Permissions } from '../authorization/decorators/permissions.decorator';
+import { SYSTEM_PERMISSIONS } from '../../common/constants/permission.constant';
+import { Auditable } from '../audit-logs/decorators/auditable.decorator';
+import {
+  AUDIT_LOG_ACTION,
+  AUDIT_LOG_ENTITY_TYPE,
+} from '../audit-logs/audit-logs.constant';
 
 @ApiTags('Friends')
 @Controller('friends')
@@ -130,6 +137,22 @@ export class FriendsController {
     return PaginatedResponse.of(result.items, result.total, page, limit);
   }
 
+  @Get('blocked')
+  @Permissions(SYSTEM_PERMISSIONS.FRIENDS_READ)
+  @SwaggerDoc({
+    summary: 'Danh sách người dùng đã chặn',
+    description: 'Lấy danh sách người dùng do tài khoản hiện tại chặn.',
+    responseType: SearchUserResultDto,
+    isArray: true,
+    bearerAuth: true,
+  })
+  async getBlockedUsers(
+    @CurrentUser('id') userId: string,
+  ): Promise<ApiResponse<SearchUserResultDto[]>> {
+    const data = await this.friendsService.getBlockedUsers(userId);
+    return ApiResponse.success(data, 'Lấy danh sách chặn thành công');
+  }
+
   @Delete(':id')
   @SwaggerDoc({
     summary: '7. Hủy kết bạn (Unfriend)',
@@ -146,6 +169,11 @@ export class FriendsController {
   }
 
   @Patch(':id/status')
+  @Permissions(SYSTEM_PERMISSIONS.FRIENDS_UPDATE)
+  @Auditable({
+    action: AUDIT_LOG_ACTION.UPDATE,
+    entityType: AUDIT_LOG_ENTITY_TYPE.FRIENDSHIP,
+  })
   @SwaggerDoc({
     summary: '8. Chặn người dùng (Block)',
     description: 'Chặn một người dùng để ngăn chặn tương tác xã hội.',
@@ -160,6 +188,25 @@ export class FriendsController {
   ) {
     const data = await this.friendsService.blockUser(userId, id);
     return ApiResponse.success(data, 'Đã cập nhật trạng thái người dùng thành công');
+  }
+
+  @Delete('blocked/:targetUserId')
+  @Permissions(SYSTEM_PERMISSIONS.FRIENDS_UPDATE)
+  @Auditable({
+    action: AUDIT_LOG_ACTION.DELETE,
+    entityType: AUDIT_LOG_ENTITY_TYPE.FRIENDSHIP,
+  })
+  @SwaggerDoc({
+    summary: 'Gỡ chặn người dùng',
+    description: 'Gỡ chặn một người dùng do tài khoản hiện tại chặn.',
+    bearerAuth: true,
+  })
+  async unblockUser(
+    @CurrentUser('id') userId: string,
+    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
+  ) {
+    await this.friendsService.unblockUser(userId, targetUserId);
+    return ApiResponse.success(null, 'Đã gỡ chặn người dùng');
   }
 
   @Get(':targetUserId/status')

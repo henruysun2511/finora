@@ -21,6 +21,8 @@ describe('FriendsController', () => {
       getFriends: jest.fn(),
       unfriend: jest.fn(),
       blockUser: jest.fn(),
+      getBlockedUsers: jest.fn(),
+      unblockUser: jest.fn(),
       getStatus: jest.fn(),
     };
     controller = new FriendsController(friendsService);
@@ -106,6 +108,24 @@ describe('FriendsController', () => {
 
     expect(friendsService.blockUser).toHaveBeenCalledWith(USER_ID, 'u-target');
     expect(result.data.status).toBe(FriendshipStatus.BLOCKED);
+  });
+
+  it('getBlockedUsers: trả về danh sách người dùng đã chặn', async () => {
+    friendsService.getBlockedUsers.mockResolvedValue([{ id: 'u-target' }]);
+
+    const result = await controller.getBlockedUsers(USER_ID);
+
+    expect(friendsService.getBlockedUsers).toHaveBeenCalledWith(USER_ID);
+    expect(result.data).toEqual([{ id: 'u-target' }]);
+  });
+
+  it('unblockUser: gọi service và trả phản hồi thành công', async () => {
+    friendsService.unblockUser.mockResolvedValue({ success: true });
+
+    const result = await controller.unblockUser(USER_ID, 'u-target');
+
+    expect(friendsService.unblockUser).toHaveBeenCalledWith(USER_ID, 'u-target');
+    expect(result.message).toBe('Đã gỡ chặn người dùng');
   });
 
   it('getStatus: kiểm tra trạng thái quan hệ', async () => {
