@@ -9,11 +9,13 @@ class UserSearchCard extends StatelessWidget {
     required this.user,
     required this.onSendRequest,
     required this.onAcceptRequest,
+    required this.onBlock,
   });
 
   final UserSearchResult user;
   final VoidCallback onSendRequest;
   final VoidCallback onAcceptRequest;
+  final VoidCallback onBlock;
 
   LinearGradient _avatarGradient(String seed) {
     final gradients = [
@@ -57,6 +59,7 @@ class UserSearchCard extends StatelessWidget {
     final isFriend = user.friendshipStatus == FriendshipStatus.accepted;
     final isSent = user.friendshipStatus == FriendshipStatus.sentRequest;
     final isPending = user.friendshipStatus == FriendshipStatus.pending;
+    final isBlocked = user.friendshipStatus == FriendshipStatus.blocked;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -97,79 +100,133 @@ class UserSearchCard extends StatelessWidget {
           subtitle: user.email != null
               ? Text(user.email!, style: TextStyle(fontSize: 12, color: muted))
               : null,
-          trailing: isFriend
-              ? Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.check_circle_rounded,
-                          size: 14, color: AppColors.success),
-                      SizedBox(width: 4),
-                      Flexible(
-                          child: Text('Bạn bè',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.success),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis)),
-                    ],
-                  ),
-                )
-              : isSent
-                  ? Container(
+          trailing: isBlocked
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: AppColors.danger.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.3)),
                       ),
-                      child: const Text(
-                        'Đã gửi',
-                        style: TextStyle(
+                      child: Text(
+                        user.isBlockedByMe ? 'Đã chặn' : 'Bạn đã bị chặn',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                    if (!user.isBlockedByMe)
+                      IconButton(
+                        tooltip: 'Chặn lại',
+                        onPressed: onBlock,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(
+                          Icons.block_rounded,
+                          color: AppColors.danger,
+                          size: 19,
+                        ),
+                      ),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isFriend)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle_rounded,
+                                size: 14, color: AppColors.success),
+                            SizedBox(width: 4),
+                            Text(
+                              'Bạn bè',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (isSent)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.3)),
+                        ),
+                        child: const Text(
+                          'Đã gửi',
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary),
-                      ),
-                    )
-                  : isPending
-                      ? FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.success,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            minimumSize: Size.zero,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                            color: AppColors.primary,
                           ),
-                          onPressed: onAcceptRequest,
-                          child: const Text('Chấp nhận',
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w700)),
-                        )
-                      : FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            minimumSize: Size.zero,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: onSendRequest,
-                          icon: const Icon(Icons.person_add_rounded, size: 15),
-                          label: const Text('Kết bạn',
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w700)),
                         ),
+                      )
+                    else if (isPending)
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: onAcceptRequest,
+                        child: const Text(
+                          'Chấp nhận',
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      )
+                    else
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: onSendRequest,
+                        icon: const Icon(Icons.person_add_rounded, size: 15),
+                        label: const Text(
+                          'Kết bạn',
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: 'Chặn',
+                      onPressed: onBlock,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(
+                        Icons.block_rounded,
+                        color: AppColors.danger,
+                        size: 19,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

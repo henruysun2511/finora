@@ -17,6 +17,9 @@ final friendSearchQueryProvider = StateProvider<String>((ref) => '');
 class FriendsListState {
   const FriendsListState({
     this.friends = const [],
+    this.blockedUsers = const [],
+    this.isLoadingBlockedUsers = false,
+    this.blockedUsersLoaded = false,
     this.pendingRequests = const [],
     this.sentRequests = const [],
     this.searchResults = const [],
@@ -25,6 +28,9 @@ class FriendsListState {
   });
 
   final List<Friend> friends;
+  final List<UserSearchResult> blockedUsers;
+  final bool isLoadingBlockedUsers;
+  final bool blockedUsersLoaded;
   final List<FriendRequest> pendingRequests;
   final List<FriendRequest> sentRequests;
   final List<UserSearchResult> searchResults;
@@ -33,6 +39,9 @@ class FriendsListState {
 
   FriendsListState copyWith({
     List<Friend>? friends,
+    List<UserSearchResult>? blockedUsers,
+    bool? isLoadingBlockedUsers,
+    bool? blockedUsersLoaded,
     List<FriendRequest>? pendingRequests,
     List<FriendRequest>? sentRequests,
     List<UserSearchResult>? searchResults,
@@ -41,6 +50,10 @@ class FriendsListState {
   }) {
     return FriendsListState(
       friends: friends ?? this.friends,
+      blockedUsers: blockedUsers ?? this.blockedUsers,
+      isLoadingBlockedUsers:
+          isLoadingBlockedUsers ?? this.isLoadingBlockedUsers,
+      blockedUsersLoaded: blockedUsersLoaded ?? this.blockedUsersLoaded,
       pendingRequests: pendingRequests ?? this.pendingRequests,
       sentRequests: sentRequests ?? this.sentRequests,
       searchResults: searchResults ?? this.searchResults,
@@ -78,6 +91,36 @@ class FriendsListNotifier extends AsyncNotifier<FriendsListState> {
     );
   }
 
+  Future<void> loadBlockedUsers({bool force = false}) async {
+    final currentState = state.value;
+    if (currentState == null ||
+        currentState.isLoadingBlockedUsers ||
+        (currentState.blockedUsersLoaded && !force)) {
+      return;
+    }
+
+    state = state.whenData(
+      (s) => s.copyWith(isLoadingBlockedUsers: true),
+    );
+
+    try {
+      final blockedUsers =
+          await ref.read(friendsRepositoryProvider).getBlockedUsers();
+      state = state.whenData(
+        (s) => s.copyWith(
+          blockedUsers: blockedUsers,
+          isLoadingBlockedUsers: false,
+          blockedUsersLoaded: true,
+        ),
+      );
+    } catch (_) {
+      state = state.whenData(
+        (s) => s.copyWith(isLoadingBlockedUsers: false),
+      );
+      rethrow;
+    }
+  }
+
   /// Làm mới danh sách bạn bè
   Future<void> refresh() async {
     ref.invalidateSelf();
@@ -96,7 +139,8 @@ class FriendsListNotifier extends AsyncNotifier<FriendsListState> {
     );
 
     if (trimmed.isEmpty) {
-      state = state.whenData((s) => s.copyWith(searchResults: [], isSearching: false));
+      state = state
+          .whenData((s) => s.copyWith(searchResults: [], isSearching: false));
       return;
     }
 
@@ -108,7 +152,8 @@ class FriendsListNotifier extends AsyncNotifier<FriendsListState> {
           (s) => s.copyWith(searchResults: results, isSearching: false),
         );
       } catch (_) {
-        state = state.whenData((s) => s.copyWith(searchResults: [], isSearching: false));
+        state = state
+            .whenData((s) => s.copyWith(searchResults: [], isSearching: false));
       }
     });
   }
@@ -255,7 +300,8 @@ class FriendsListNotifier extends AsyncNotifier<FriendsListState> {
     state = state.whenData((s) {
       return s.copyWith(
         friends: s.friends
-            .where((f) => f.friendshipId != friendshipId && f.userId != targetId)
+            .where(
+                (f) => f.friendshipId != friendshipId && f.userId != targetId)
             .toList(),
       );
     });
@@ -270,23 +316,77 @@ class FriendsListNotifier extends AsyncNotifier<FriendsListState> {
   }
 
   /// Chặn người dùng
-  Future<void> blockUser(String targetUserId) async {
+  Future<void> blockUser(UserSearchResult targetUser) async {
     final repo = ref.read(friendsRepositoryProvider);
     final currentState = state.value;
     if (currentState == null) return;
 
+    final blockedUser = UserSearchResult(
+      userId: targetUser.userId,
+      fullName: targetUser.fullName,
+      username: targetUser.username,
+      avatar: targetUser.avatar,
+      email: targetUser.email,
+      friendshipStatus: FriendshipStatus.blocked,
+      friendshipId: targetUser.friendshipId,
+      isBlockedByMe: true,
+    );
+
     // Optimistic: xóa khỏi danh sách bạn bè và lời mời
     state = state.whenData((s) {
       return s.copyWith(
-        friends: s.friends.where((f) => f.userId != targetUserId).toList(),
-        pendingRequests: s.pendingRequests.where((r) => r.requesterId != targetUserId).toList(),
+        friends: s.friends.where((f) => f.userId != targetUser.userId).toList(),
+        blockedUsers: [
+          ...s.blockedUsers.where((u) => u.userId != targetUser.userId),
+          blockedUser,
+        ],
+        pendingRequests: s.pendingRequests
+            .where((r) => r.requesterId != targetUser.userId)
+            .toList(),
+        sentRequests: s.sentRequests
+            .where((r) => r.requesterId != targetUser.userId)
+            .toList(),
+        searchResults: s.searchResults.map((result) {
+          return result.userId == targetUser.userId ? blockedUser : result;
+        }).toList(),
       );
     });
 
     try {
-      await repo.blockUser(targetUserId);
+      await repo.blockUser(targetUser.userId);
     } catch (_) {
       // Revert
+      state = AsyncData(currentState);
+      rethrow;
+    }
+  }
+
+  /// Gỡ chặn người dùng
+  Future<void> unblockUser(String targetUserId) async {
+    final repo = ref.read(friendsRepositoryProvider);
+    final currentState = state.value;
+    if (currentState == null) return;
+
+    state = state.whenData((s) => s.copyWith(
+          blockedUsers: s.blockedUsers
+              .where((user) => user.userId != targetUserId)
+              .toList(),
+          searchResults: s.searchResults.map((user) {
+            if (user.userId != targetUserId) return user;
+            return UserSearchResult(
+              userId: user.userId,
+              fullName: user.fullName,
+              username: user.username,
+              avatar: user.avatar,
+              email: user.email,
+              friendshipStatus: FriendshipStatus.none,
+            );
+          }).toList(),
+        ));
+
+    try {
+      await repo.unblockUser(targetUserId);
+    } catch (_) {
       state = AsyncData(currentState);
       rethrow;
     }

@@ -88,6 +88,7 @@ class UserSearchResultDto {
   final String? email;
   final String relationStatus; // NONE, ACCEPTED, PENDING_SENT, PENDING_RECEIVED, BLOCKED
   final String? friendshipId;
+  final bool isBlockedByMe;
 
   const UserSearchResultDto({
     required this.userId,
@@ -97,6 +98,7 @@ class UserSearchResultDto {
     this.email,
     required this.relationStatus,
     this.friendshipId,
+    this.isBlockedByMe = false,
   });
 
   factory UserSearchResultDto.fromJson(Map<String, dynamic> json) {
@@ -113,6 +115,7 @@ class UserSearchResultDto {
       email: json['email'] as String?,
       relationStatus: relation,
       friendshipId: json['friendshipId'] as String?,
+      isBlockedByMe: json['isBlockedByMe'] as bool? ?? false,
     );
   }
 }
