@@ -420,6 +420,8 @@ class AiChatNotifier extends StateNotifier<AiChatState> {
           }
           if (editedData.categoryName != null) preview['categoryName'] = editedData.categoryName;
           if (editedData.accountName != null) preview['accountName'] = editedData.accountName;
+          if (editedData.categoryId != null) preview['categoryId'] = editedData.categoryId;
+          if (editedData.accountId != null) preview['accountId'] = editedData.accountId;
           if (editedData.date != null) preview['date'] = editedData.date;
           if (editedData.note != null) preview['note'] = editedData.note;
           if (editedData.locationName != null) preview['locationName'] = editedData.locationName;
@@ -450,6 +452,8 @@ class AiChatNotifier extends StateNotifier<AiChatState> {
         if (editedData.amount != null) updatedPayload['amount'] = editedData.amount;
         if (editedData.categoryName != null) updatedPayload['categoryName'] = editedData.categoryName;
         if (editedData.accountName != null) updatedPayload['accountName'] = editedData.accountName;
+        if (editedData.categoryId != null) updatedPayload['categoryId'] = editedData.categoryId;
+        if (editedData.accountId != null) updatedPayload['accountId'] = editedData.accountId;
         if (editedData.date != null) updatedPayload['date'] = editedData.date;
         if (editedData.note != null) updatedPayload['note'] = editedData.note;
         if (editedData.locationName != null) updatedPayload['locationName'] = editedData.locationName;
