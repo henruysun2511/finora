@@ -334,7 +334,6 @@ class ReceiptTopBanner extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                   ),
-                  const Spacer(),
                   IconButton(
                     onPressed: onRemovePhoto,
                     tooltip: 'Gỡ ảnh',
