@@ -27,7 +27,6 @@ class LoanPaymentSheet extends ConsumerStatefulWidget {
 class _LoanPaymentSheetState extends ConsumerState<LoanPaymentSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amountController;
-  final _walletIdController = TextEditingController();
   final _notesController = TextEditingController();
 
   DateTime _paymentDate = DateTime.now();
@@ -46,7 +45,6 @@ class _LoanPaymentSheetState extends ConsumerState<LoanPaymentSheet> {
   @override
   void dispose() {
     _amountController.dispose();
-    _walletIdController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -56,12 +54,19 @@ class _LoanPaymentSheetState extends ConsumerState<LoanPaymentSheet> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate() || _isSubmitting) return;
+    final accountId = widget.loan.accountId;
+    if (accountId == null || accountId.isEmpty) {
+      setState(() {
+        _errorMessage = 'Không tìm thấy tài khoản thanh toán cho khoản nợ này.';
+      });
+      return;
+    }
+
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
     });
 
-    final walletId = _walletIdController.text.trim();
     final notes = _notesController.text.trim();
 
     try {
@@ -71,8 +76,7 @@ class _LoanPaymentSheetState extends ConsumerState<LoanPaymentSheet> {
               amount: _parseAmount(_amountController.text),
               paymentDate: _paymentDate,
               affectsBalance: _affectsBalance,
-              walletId: walletId.isEmpty ? widget.loan.sourceWalletId : walletId,
-              accountId: widget.loan.accountId ?? (walletId.isEmpty ? null : walletId),
+              accountId: accountId,
               notes: notes.isEmpty ? null : notes,
             ),
           );
@@ -226,4 +230,3 @@ class _LoanPaymentSheetState extends ConsumerState<LoanPaymentSheet> {
     );
   }
 }
-

@@ -64,15 +64,13 @@ class LoanPaymentInput {
     required this.amount,
     required this.paymentDate,
     required this.affectsBalance,
-    this.walletId,
-    this.accountId,
+    required this.accountId,
     this.notes,
   });
 
   final double amount;
   final DateTime paymentDate;
   final bool affectsBalance;
-  final String? walletId;
-  final String? accountId;
+  final String accountId;
   final String? notes;
 }

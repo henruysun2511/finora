@@ -31,35 +31,37 @@ class CreateLoanRequest {
   final int? installmentMonths;
 
   Map<String, dynamic> toJson() {
-    final effectiveWalletId = sourceWalletId ?? '00000000-0000-0000-0000-000000000001';
-    final effectiveAccountId = accountId ?? '00000000-0000-0000-0000-000000000001';
-
     return {
       'type': type,
       'contactName': counterpartyName,
-      'counterpartyName': counterpartyName,
       'principalAmount': principalAmount,
       'affectsBalance': affectsBalance,
-      'walletId': effectiveWalletId,
-      'sourceWalletId': effectiveWalletId,
-      'accountId': effectiveAccountId,
+      if (sourceWalletId != null) 'walletId': sourceWalletId,
+      if (accountId != null) 'accountId': accountId,
       if (counterpartyUserId != null) 'counterpartyUserId': counterpartyUserId,
-      if (counterpartyPhone != null) ...{
-        'contactInfo': counterpartyPhone,
-        'counterpartyPhone': counterpartyPhone,
-      },
+      if (counterpartyPhone != null) 'contactInfo': counterpartyPhone,
       if (dueDate != null) 'dueDate': dueDate!.toIso8601String(),
       if (interestRate != null) ...{
         'isInterestBearing': interestRate! > 0,
         'interestRate': interestRate,
       },
-      if (interestPeriod != null) 'interestPeriod': interestPeriod,
-      if (notes != null) ...{
-        'note': notes,
-        'notes': notes,
-      },
-      if (installmentMonths != null) 'installmentMonths': installmentMonths,
+      if (interestPeriod != null)
+        'interestPeriod': _toApiInterestPeriod(interestPeriod!),
+      if (notes != null) 'note': notes,
     };
+  }
+}
+
+String _toApiInterestPeriod(String period) {
+  switch (period.toLowerCase()) {
+    case 'month':
+    case 'monthly':
+      return 'MONTHLY';
+    case 'year':
+    case 'yearly':
+      return 'YEARLY';
+    default:
+      return period;
   }
 }
 
@@ -84,19 +86,10 @@ class UpdateLoanRequest {
   Map<String, dynamic> toJson() => {
         if (counterpartyName != null) ...{
           'contactName': counterpartyName,
-          'counterpartyName': counterpartyName,
         },
-        if (counterpartyUserId != null)
-          'counterpartyUserId': counterpartyUserId,
-        if (counterpartyPhone != null) ...{
-          'contactInfo': counterpartyPhone,
-          'counterpartyPhone': counterpartyPhone,
-        },
+        if (counterpartyPhone != null) 'contactInfo': counterpartyPhone,
         if (dueDate != null) 'dueDate': dueDate!.toIso8601String(),
-        if (notes != null) ...{
-          'note': notes,
-          'notes': notes,
-        },
+        if (notes != null) 'note': notes,
         if (principalAmount != null) 'principalAmount': principalAmount,
       };
 }
@@ -107,30 +100,21 @@ class CreateLoanPaymentRequest {
     required this.amount,
     required this.paymentDate,
     required this.affectsBalance,
-    this.walletId,
-    this.accountId,
+    required this.accountId,
     this.notes,
   });
 
   final double amount;
   final DateTime paymentDate;
   final bool affectsBalance;
-  final String? walletId;
-  final String? accountId;
+  final String accountId;
   final String? notes;
 
-  Map<String, dynamic> toJson() {
-    final effectiveAccId = accountId ?? walletId ?? '00000000-0000-0000-0000-000000000001';
-    return {
-      'amount': amount,
-      'paymentDate': paymentDate.toIso8601String(),
-      'affectsBalance': affectsBalance,
-      'accountId': effectiveAccId,
-      'walletId': effectiveAccId,
-      if (notes != null) ...{
-        'note': notes,
-        'notes': notes,
-      },
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'amount': amount,
+        'paymentDate': paymentDate.toIso8601String(),
+        'affectsBalance': affectsBalance,
+        'accountId': accountId,
+        if (notes != null) 'note': notes,
+      };
 }
