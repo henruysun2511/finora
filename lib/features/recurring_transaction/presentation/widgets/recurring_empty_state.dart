@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../../app/theme/app_colors.dart';
 
 /// Trạng thái trống khi chưa có giao dịch định kỳ
@@ -34,7 +36,7 @@ class RecurringEmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Chưa có giao dịch định kỳ nào',
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: isDark
@@ -45,7 +47,7 @@ class RecurringEmptyState extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Tự động hóa các khoản chi tiêu lặp lại hàng tháng',
-            style: TextStyle(fontSize: 13, color: muted),
+            style: GoogleFonts.inter(fontSize: 13, color: muted),
           ),
         ],
       ),

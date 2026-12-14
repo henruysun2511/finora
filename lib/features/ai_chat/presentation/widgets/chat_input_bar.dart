@@ -6,6 +6,7 @@ import 'voice_recording_modal.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../transactions/presentation/screens/receipt_capture_screen.dart';
 
 class ChatInputBar extends StatefulWidget {
   final ValueChanged<String> onSend;
@@ -124,6 +125,32 @@ class ChatInputBarState extends State<ChatInputBar> {
         AppToast.error(this.context, 'Không thể chọn ảnh từ thiết bị: $e');
       }
     }
+  }
+
+  Future<void> _openReceiptCapture(BuildContext modalCtx) async {
+    Navigator.pop(modalCtx);
+    if (!mounted) return;
+
+    await Navigator.of(context, rootNavigator: true).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ReceiptCaptureScreen(
+          navigateToCreate: false,
+          onConfirmImage: (bytes, filename) async {
+            if (widget.onSendMedia != null) {
+              widget.onSendMedia!(
+                bytes,
+                filename,
+                promptHint: '',
+              );
+            } else {
+              widget.onSend(
+                'Tôi vừa tải lên ảnh hóa đơn $filename, hãy đọc giúp tôi.',
+              );
+            }
+          },
+        ),
+      ),
+    );
   }
 
   void _showScanModal(BuildContext context) {
@@ -252,14 +279,14 @@ class ChatInputBarState extends State<ChatInputBar> {
                     ),
                   ),
                   subtitle: Text(
-                    'Mở máy ảnh chụp trực tiếp hóa đơn giấy',
+                    'Mở màn hình chụp hóa đơn như nút +',
                     style: GoogleFonts.inter(
                       fontSize: 11.5,
                       color: isDark ? AppColors.darkMuted : AppColors.lightMuted,
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _pickAndUploadReceipt(ctx, ImageSource.camera),
+                  onTap: () => _openReceiptCapture(ctx),
                 ),
                 const Divider(height: 20),
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -81,16 +82,16 @@ class RecurringTransactionCard extends StatelessWidget {
                         children: [
                           Text(
                             item.name,
-                            style: TextStyle(
+                            style: GoogleFonts.inter(
                               color: foreground,
-                              fontSize: 16,
+                              fontSize: 15.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${item.frequency.displayName} · ${item.accountName ?? "Ví chính"}',
-                            style: TextStyle(color: muted, fontSize: 13),
+                            style: GoogleFonts.inter(color: muted, fontSize: 12.5),
                           ),
                         ],
                       ),
@@ -100,12 +101,12 @@ class RecurringTransactionCard extends StatelessWidget {
                       children: [
                         Text(
                           '${isExpense ? "-" : "+"}${CurrencyFormatter.format(item.amount)}',
-                          style: TextStyle(
+                          style: GoogleFonts.outfit(
                             color: isExpense
                                 ? AppColors.danger
                                 : AppColors.success,
                             fontWeight: FontWeight.w800,
-                            fontSize: 15,
+                            fontSize: 15.5,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -122,7 +123,7 @@ class RecurringTransactionCard extends StatelessWidget {
                           ),
                           child: Text(
                             item.isPaused ? 'Tạm dừng' : 'Đang chạy',
-                            style: TextStyle(
+                            style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: item.isPaused ? muted : AppColors.primary,
@@ -140,7 +141,7 @@ class RecurringTransactionCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Đến hạn: ${_formatDate(item.nextRunDate)}',
-                      style: TextStyle(color: muted, fontSize: 12),
+                      style: GoogleFonts.inter(color: muted, fontSize: 12),
                     ),
                     const Spacer(),
                     PopupMenuButton<String>(
@@ -153,25 +154,33 @@ class RecurringTransactionCard extends StatelessWidget {
                         if (val == 'delete') onDelete();
                       },
                       itemBuilder: (_) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'edit',
                           child: Row(
                             children: [
-                              Icon(Icons.edit_outlined, size: 18),
-                              SizedBox(width: 8),
-                              Text('Chỉnh sửa'),
+                              const Icon(Icons.edit_outlined, size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Chỉnh sửa',
+                                style: GoogleFonts.inter(fontSize: 13.5),
+                              ),
                             ],
                           ),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete_outline_rounded,
+                              const Icon(Icons.delete_outline_rounded,
                                   size: 18, color: AppColors.danger),
-                              SizedBox(width: 8),
-                              Text('Xóa',
-                                  style: TextStyle(color: AppColors.danger)),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Xóa',
+                                style: GoogleFonts.inter(
+                                  fontSize: 13.5,
+                                  color: AppColors.danger,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -192,7 +201,10 @@ class RecurringTransactionCard extends StatelessWidget {
                       ),
                       label: Text(
                         item.isPaused ? 'Tiếp tục' : 'Tạm dừng',
-                        style: const TextStyle(fontSize: 12),
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -202,16 +214,22 @@ class RecurringTransactionCard extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.bolt_rounded, size: 14),
-                          SizedBox(width: 2),
+                          const Icon(Icons.bolt_rounded, size: 14),
+                          const SizedBox(width: 2),
                           Flexible(
-                              child: Text('Chạy',
-                                  style: TextStyle(fontSize: 12),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis)),
+                            child: Text(
+                              'Chạy',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     ),

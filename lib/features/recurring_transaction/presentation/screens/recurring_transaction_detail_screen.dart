@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:finora_mb/features/transactions/domain/models/transaction_enums.dart';
@@ -71,14 +72,15 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                 itemBuilder: (ctx) {
                   final item = detailAsync.value!;
                   return [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'edit',
                       child: Row(
                         children: [
-                          Icon(Icons.edit_outlined, size: 20),
-                          SizedBox(width: 10),
+                          const Icon(Icons.edit_outlined, size: 20),
+                          const SizedBox(width: 10),
                           Flexible(
                               child: Text('Chỉnh sửa',
+                                  style: GoogleFonts.inter(fontSize: 14),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis)),
                         ],
@@ -98,36 +100,41 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                           Flexible(
                               child: Text(
                                   item.isPaused ? 'Tiếp tục' : 'Tạm dừng',
+                                  style: GoogleFonts.inter(fontSize: 14),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis)),
                         ],
                       ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'execute',
                       child: Row(
                         children: [
-                          Icon(Icons.bolt_rounded,
+                          const Icon(Icons.bolt_rounded,
                               size: 20, color: AppColors.primary),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Flexible(
                               child: Text('Chạy ngay',
+                                  style: GoogleFonts.inter(fontSize: 14),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis)),
                         ],
                       ),
                     ),
                     const PopupMenuDivider(),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline_rounded,
+                          const Icon(Icons.delete_outline_rounded,
                               size: 20, color: AppColors.danger),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Flexible(
                               child: Text('Xóa quy tắc',
-                                  style: TextStyle(color: AppColors.danger),
+                                  style: GoogleFonts.inter(
+                                    fontSize: 14,
+                                    color: AppColors.danger,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis)),
                         ],
@@ -148,12 +155,19 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                 const Icon(Icons.error_outline_rounded,
                     size: 48, color: AppColors.danger),
                 const SizedBox(height: 12),
-                Text('Lỗi tải dữ liệu: $err', textAlign: TextAlign.center),
+                Text(
+                  'Lỗi tải dữ liệu: $err',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(fontSize: 13.5),
+                ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () =>
                       ref.invalidate(recurringTransactionDetailProvider(id)),
-                  child: const Text('Thử lại'),
+                  child: Text(
+                    'Thử lại',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -212,7 +226,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                                 item.isPaused
                                     ? 'Đang tạm dừng'
                                     : 'Đang hoạt động',
-                                style: TextStyle(
+                                style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color:
@@ -236,7 +250,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                           ),
                           child: Text(
                             item.frequency.displayName,
-                            style: TextStyle(
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: fg,
@@ -248,8 +262,8 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     Text(
                       item.name,
-                      style: TextStyle(
-                        fontSize: 20,
+                      style: GoogleFonts.inter(
+                        fontSize: 19,
                         fontWeight: FontWeight.w800,
                         color: fg,
                       ),
@@ -258,7 +272,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       '$amountPrefix${CurrencyFormatter.format(item.amount)}',
-                      style: TextStyle(
+                      style: GoogleFonts.outfit(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
                         color: amountColor,
@@ -359,7 +373,10 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                               const SizedBox(height: 8),
                               Text(
                                 'Chưa có lượt thực thi nào',
-                                style: TextStyle(color: muted, fontSize: 13),
+                                style: GoogleFonts.inter(
+                                  color: muted,
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
                           ),
@@ -393,7 +410,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         _formatDateTime(history.date),
-                                        style: TextStyle(
+                                        style: GoogleFonts.inter(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 14,
                                           color: fg,
@@ -401,7 +418,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                                       ),
                                       Text(
                                         'Mã: ${history.transactionId.substring(0, 8)}...',
-                                        style: TextStyle(
+                                        style: GoogleFonts.inter(
                                           fontSize: 12,
                                           color: muted,
                                         ),
@@ -411,7 +428,7 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                                 ),
                                 Text(
                                   CurrencyFormatter.format(history.amount),
-                                  style: TextStyle(
+                                  style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.w700,
                                     color: amountColor,
                                     fontSize: 14,
@@ -455,7 +472,10 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                             ? Icons.play_arrow_rounded
                             : Icons.pause_rounded,
                       ),
-                      label: Text(item.isPaused ? 'Tiếp tục' : 'Tạm dừng'),
+                      label: Text(
+                        item.isPaused ? 'Tiếp tục' : 'Tạm dừng',
+                        style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -472,7 +492,10 @@ class RecurringTransactionDetailScreen extends ConsumerWidget {
                         ),
                       ),
                       icon: const Icon(Icons.bolt_rounded),
-                      label: const Text('Chạy ngay'),
+                      label: Text(
+                        'Chạy ngay',
+                        style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ],
@@ -567,7 +590,7 @@ class _StatBox extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(fontSize: 11, color: muted),
+                  style: GoogleFonts.inter(fontSize: 11, color: muted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -577,9 +600,9 @@ class _StatBox extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            style: TextStyle(
+            style: GoogleFonts.outfit(
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: fg,
             ),
           ),
@@ -616,7 +639,7 @@ class _InfoRow extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: muted),
+            style: GoogleFonts.inter(fontSize: 13, color: muted),
           ),
         ),
         const SizedBox(width: 8),
@@ -626,7 +649,7 @@ class _InfoRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: fg,

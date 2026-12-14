@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Finora cần quyền truy cập máy ảnh để chụp ảnh hóa đơn và chứng từ giao dịch.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Finora cần quyền truy cập thư viện ảnh để đính kèm ảnh hóa đơn vào giao dịch.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

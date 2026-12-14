@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/recurring_enums.dart';
@@ -107,7 +108,7 @@ class RecurringFilterChips extends StatelessWidget {
           Flexible(
               child: Text(
             label,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               color: selected
                   ? Colors.white
                   : (isDark

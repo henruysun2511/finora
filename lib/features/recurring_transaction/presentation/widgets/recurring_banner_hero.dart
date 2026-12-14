@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../../core/utils/currency_formatter.dart';
 
 /// Huy hiệu đếm số lượng định kỳ trong banner hero
@@ -35,7 +37,7 @@ class RecurringCountBadge extends StatelessWidget {
           Flexible(
               child: Text(
             '$count $label',
-            style: const TextStyle(
+            style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -69,9 +71,9 @@ class RecurringBannerHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'CHI PHÍ ĐỊNH KỲ ƯỚC TÍNH / THÁNG',
-          style: TextStyle(
+          style: GoogleFonts.inter(
             color: Colors.white70,
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -81,7 +83,7 @@ class RecurringBannerHero extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           CurrencyFormatter.formatVnd(monthlyExpense),
-          style: const TextStyle(
+          style: GoogleFonts.outfit(
             color: Colors.white,
             fontSize: 28,
             fontWeight: FontWeight.w900,
@@ -92,7 +94,7 @@ class RecurringBannerHero extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Thu nhập định kỳ: +${CurrencyFormatter.format(monthlyIncome)}/tháng',
-            style: const TextStyle(
+            style: GoogleFonts.inter(
               color: Colors.white70,
               fontSize: 12,
               fontWeight: FontWeight.w500,

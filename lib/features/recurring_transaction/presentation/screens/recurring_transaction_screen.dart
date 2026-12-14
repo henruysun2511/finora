@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -151,13 +152,20 @@ class RecurringTransactionsScreen extends ConsumerWidget {
                       const Icon(Icons.error_outline_rounded,
                           size: 48, color: AppColors.danger),
                       const SizedBox(height: 12),
-                      Text('Lỗi tải dữ liệu: $e', textAlign: TextAlign.center),
+                      Text(
+                        'Lỗi tải dữ liệu: $e',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(fontSize: 13.5),
+                      ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () => ref
                             .read(recurringTransactionListProvider.notifier)
                             .refresh(),
-                        child: const Text('Thử lại'),
+                        child: Text(
+                          'Thử lại',
+                          style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),

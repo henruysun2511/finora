@@ -13,17 +13,20 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../widgets/web_camera_helper.dart';
 
 /// Màn hình chụp ảnh hóa đơn chuyên biệt (Camera HUD & Cloudinary Upload)
 /// Lấy cảm hứng từ scan-receipt.html của Finora UI Design System
 class ReceiptCaptureScreen extends ConsumerStatefulWidget {
   final bool autoCapture;
   final bool navigateToCreate;
+  final Future<void> Function(Uint8List bytes, String filename)? onConfirmImage;
 
   const ReceiptCaptureScreen({
     super.key,
     this.autoCapture = false,
     this.navigateToCreate = true,
+    this.onConfirmImage,
   });
 
   @override
@@ -32,6 +35,11 @@ class ReceiptCaptureScreen extends ConsumerStatefulWidget {
 }
 
 class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
+  final WebCameraController _webCamera = WebCameraController();
+  bool _isInitializingWebCamera = false;
+  bool _isWebCameraReady = false;
+  String? _webCameraError;
+
   Uint8List? _capturedBytes;
   String? _capturedName;
   bool _isUploading = false;
@@ -39,6 +47,35 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
   bool _isFlashOn = false;
   bool _isFrontCamera = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb && _webCamera.isSupported) {
+      _initWebCamera();
+    }
+  }
+
+  @override
+  void dispose() {
+    _webCamera.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initWebCamera() async {
+    if (!kIsWeb || !_webCamera.isSupported) return;
+    setState(() {
+      _isInitializingWebCamera = true;
+      _webCameraError = null;
+    });
+    final ready = await _webCamera.start(useFrontCamera: _isFrontCamera);
+    if (!mounted) return;
+    setState(() {
+      _isInitializingWebCamera = false;
+      _isWebCameraReady = ready;
+      _webCameraError = ready ? null : _webCamera.errorMessage;
+    });
+  }
 
   void _toggleFlash() {
     setState(() {
@@ -57,14 +94,40 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     setState(() {
       _isFrontCamera = !_isFrontCamera;
     });
-    _pickImage(ImageSource.camera);
+    if (kIsWeb && _webCamera.isSupported) {
+      _initWebCamera();
+    } else {
+      _pickImage(ImageSource.camera);
+    }
+  }
+
+  Future<void> _handleCapturePressed() async {
+    if (kIsWeb && _webCamera.isSupported) {
+      if (_isWebCameraReady) {
+        final bytes = await _webCamera.captureJpeg();
+        if (!mounted) return;
+        if (bytes != null && bytes.isNotEmpty) {
+          setState(() {
+            _capturedBytes = bytes;
+            _capturedName =
+                'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
+          });
+          return;
+        }
+      }
+      // Fallback đồng bộ ngay trong user gesture nếu trình duyệt chặn/không có webcam
+      await _pickImage(ImageSource.gallery);
+      return;
+    }
+
+    await _pickImage(ImageSource.camera);
   }
 
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
       XFile? file;
-      try {
+      if (kIsWeb) {
         file = await picker.pickImage(
           source: source,
           preferredCameraDevice:
@@ -73,22 +136,33 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
           maxHeight: 1920,
           imageQuality: 88,
         );
-      } catch (innerErr) {
-        // Fallback trên môi trường Web hoặc máy tính không hỗ trợ camera media stream
-        if (source == ImageSource.camera) {
+      } else {
+        try {
           file = await picker.pickImage(
-            source: ImageSource.gallery,
+            source: source,
+            preferredCameraDevice:
+                _isFrontCamera ? CameraDevice.front : CameraDevice.rear,
             maxWidth: 1920,
             maxHeight: 1920,
             imageQuality: 88,
           );
-        } else {
-          rethrow;
+        } catch (innerErr) {
+          if (source == ImageSource.camera) {
+            file = await picker.pickImage(
+              source: ImageSource.gallery,
+              maxWidth: 1920,
+              maxHeight: 1920,
+              imageQuality: 88,
+            );
+          } else {
+            rethrow;
+          }
         }
       }
 
       if (file != null) {
         final bytes = await file.readAsBytes();
+        if (!mounted) return;
         setState(() {
           _capturedBytes = bytes;
           _capturedName = file!.name.isNotEmpty
@@ -127,6 +201,32 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
   Future<void> _handleUploadAndSave() async {
     if (_capturedBytes == null) return;
 
+    final filename = _capturedName ??
+        'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+    if (widget.onConfirmImage != null) {
+      setState(() {
+        _isUploading = true;
+        _uploadStatus = 'Đang gửi ảnh hóa đơn cho Nora AI...';
+      });
+      try {
+        await widget.onConfirmImage!(_capturedBytes!, filename);
+        if (mounted) {
+          Navigator.of(context).pop(true);
+        }
+      } catch (err) {
+        if (mounted) {
+          setState(() => _isUploading = false);
+          AppToast.show(
+            context,
+            message: AppToast.extractErrorMessage(err),
+            type: ToastType.error,
+          );
+        }
+      }
+      return;
+    }
+
     setState(() {
       _isUploading = true;
       _uploadStatus = 'Đang tải ảnh lên máy chủ Cloudinary...';
@@ -134,8 +234,6 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
     try {
       final dio = ref.read(dioProvider);
-      final filename = _capturedName ??
-          'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       final formData = FormData.fromMap({
         'file': MultipartFile.fromBytes(
@@ -403,6 +501,26 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
               )
+            else if (kIsWeb && _isWebCameraReady)
+              Stack(
+                fit: StackFit.expand,
+                children: [
+                  IgnorePointer(child: _webCamera.buildPreview()),
+                  Center(
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.9),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
             else
               Container(
                 color: const Color(0xFF0F172A),
@@ -410,57 +528,109 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   alignment: Alignment.center,
                   children: [
                     // Hướng dẫn căn chỉnh
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (kIsWeb && _isInitializingWebCamera) ...[
+                            const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                color: AppColors.primary,
+                              ),
                             ),
-                          ),
-                          child: const Icon(
-                            Icons.camera_alt_rounded,
-                            size: 32,
-                            color: Colors.white70,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          'Căn chỉnh hóa đơn trong khung',
-                          style: GoogleFonts.inter(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white70,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Chụp rõ nét chứng từ để lưu trữ',
-                          style: GoogleFonts.inter(
-                            fontSize: 11.5,
-                            color: Colors.white38,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // Tâm ngắm focus chuẩn Locket
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primary,
-                          width: 2,
-                        ),
+                            const SizedBox(height: 14),
+                            Text(
+                              'Đang mở máy ảnh trình duyệt...',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ] else ...[
+                            Container(
+                              width: 68,
+                              height: 68,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.08),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_rounded,
+                                size: 32,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              _webCameraError ?? 'Căn chỉnh hóa đơn trong khung',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _webCameraError != null
+                                  ? 'Bạn có thể bấm nút chụp để chọn ảnh từ máy hoặc thử cấp lại quyền camera'
+                                  : 'Chụp rõ nét chứng từ để lưu trữ',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 11.5,
+                                color: Colors.white38,
+                              ),
+                            ),
+                            if (kIsWeb && _webCameraError != null) ...[
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: _initWebCamera,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.35),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.refresh_rounded, size: 16),
+                                label: Text(
+                                  'Thử mở lại camera',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
                       ),
                     ),
+
+                    if (!kIsWeb || (!_isInitializingWebCamera && _webCameraError == null))
+                      // Tâm ngắm focus chuẩn Locket
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 2,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -568,7 +738,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
         // 2. NÚT CHỤP SHUTTER LOCKET: MÀU XANH HỆ THỐNG (Vòng tròn ngoài + Nút tròn trong)
         GestureDetector(
-          onTap: () => _pickImage(ImageSource.camera),
+          onTap: _handleCapturePressed,
           child: Container(
             width: 88,
             height: 88,
@@ -734,7 +904,15 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   _capturedBytes = null;
                   _capturedName = null;
                 });
-                _pickImage(ImageSource.camera);
+                if (kIsWeb && _webCamera.isSupported) {
+                  if (_isWebCameraReady) {
+                    _webCamera.resume();
+                  } else {
+                    _initWebCamera();
+                  }
+                } else {
+                  _pickImage(ImageSource.camera);
+                }
               },
               borderRadius: BorderRadius.circular(99),
               child: Container(

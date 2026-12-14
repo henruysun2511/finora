@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:finora_mb/features/transactions/domain/models/transaction_enums.dart';
@@ -223,12 +224,19 @@ class _RecurringTransactionFormScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Không thể tải tài khoản: $e', textAlign: TextAlign.center),
+              Text(
+                'Không thể tải tài khoản: $e',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(fontSize: 13.5),
+              ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: () => ref.invalidate(_accountsForFormProvider),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Thử lại'),
+                label: Text(
+                  'Thử lại',
+                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -239,12 +247,19 @@ class _RecurringTransactionFormScreenState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Không thể tải danh mục: $e', textAlign: TextAlign.center),
+                Text(
+                  'Không thể tải danh mục: $e',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(fontSize: 13.5),
+                ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: () => ref.invalidate(_categoriesForFormProvider),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Thử lại'),
+                  label: Text(
+                    'Thử lại',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -299,7 +314,7 @@ class _RecurringTransactionFormScreenState
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _nameController,
-                    style: TextStyle(color: fg),
+                    style: GoogleFonts.inter(color: fg, fontSize: 14.5),
                     decoration: _inputDecoration(
                       'VD: Netflix hàng tháng, Tiền thuê nhà, Tiền lương',
                       isDark: isDark,
@@ -317,10 +332,10 @@ class _RecurringTransactionFormScreenState
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    style: TextStyle(
+                    style: GoogleFonts.outfit(
                       color: fg,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
                     ),
                     decoration: _inputDecoration(
                       '0',
@@ -337,7 +352,7 @@ class _RecurringTransactionFormScreenState
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: _selectedAccountId,
-                    style: TextStyle(color: fg, fontSize: 14),
+                    style: GoogleFonts.inter(color: fg, fontSize: 14),
                     dropdownColor: surface,
                     decoration: _inputDecoration(
                       null,
@@ -348,7 +363,10 @@ class _RecurringTransactionFormScreenState
                     items: accounts.map((acc) {
                       return DropdownMenuItem(
                         value: acc['id'],
-                        child: Text(acc['name'] ?? 'Không tên'),
+                        child: Text(
+                          acc['name'] ?? 'Không tên',
+                          style: GoogleFonts.inter(color: fg, fontSize: 14),
+                        ),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -366,7 +384,7 @@ class _RecurringTransactionFormScreenState
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: _selectedCategoryId,
-                    style: TextStyle(color: fg, fontSize: 14),
+                    style: GoogleFonts.inter(color: fg, fontSize: 14),
                     dropdownColor: surface,
                     decoration: _inputDecoration(
                       null,
@@ -376,7 +394,10 @@ class _RecurringTransactionFormScreenState
                     items: categories.map((cat) {
                       return DropdownMenuItem(
                         value: cat['id'],
-                        child: Text(cat['name'] ?? 'Không tên'),
+                        child: Text(
+                          cat['name'] ?? 'Không tên',
+                          style: GoogleFonts.inter(color: fg, fontSize: 14),
+                        ),
                       );
                     }).toList(),
                     onChanged: (val) =>
@@ -430,8 +451,8 @@ class _RecurringTransactionFormScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Ngày bắt đầu',
-                                    style:
-                                        TextStyle(fontSize: 11, color: muted)),
+                                    style: GoogleFonts.inter(
+                                        fontSize: 11, color: muted)),
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
@@ -442,7 +463,7 @@ class _RecurringTransactionFormScreenState
                                         child: Text(
                                       DateFormat('dd/MM/yyyy')
                                           .format(_startDate),
-                                      style: TextStyle(
+                                      style: GoogleFonts.inter(
                                         color: fg,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13,
@@ -485,7 +506,7 @@ class _RecurringTransactionFormScreenState
                                       child: Text('Ngày kết thúc',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
+                                          style: GoogleFonts.inter(
                                               fontSize: 11, color: muted)),
                                     ),
                                     const SizedBox(width: 8),
@@ -510,7 +531,7 @@ class _RecurringTransactionFormScreenState
                                           ? 'Vô thời hạn'
                                           : DateFormat('dd/MM/yyyy')
                                               .format(_endDate!),
-                                      style: TextStyle(
+                                      style: GoogleFonts.inter(
                                         color: _endDate == null ? muted : fg,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 13,
@@ -539,7 +560,7 @@ class _RecurringTransactionFormScreenState
                             contentPadding: EdgeInsets.zero,
                             title: Text(
                               'Thực thi ngay lần đầu',
-                              style: TextStyle(
+                              style: GoogleFonts.inter(
                                 color: fg,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -547,7 +568,8 @@ class _RecurringTransactionFormScreenState
                             ),
                             subtitle: Text(
                               'Ghi nhận giao dịch đầu tiên vào sổ ngay khi lưu',
-                              style: TextStyle(color: muted, fontSize: 12),
+                              style:
+                                  GoogleFonts.inter(color: muted, fontSize: 12),
                             ),
                             value: _executeImmediately,
                             onChanged: (val) =>
@@ -558,7 +580,7 @@ class _RecurringTransactionFormScreenState
                             contentPadding: EdgeInsets.zero,
                             title: Text(
                               'Tạm dừng quy tắc',
-                              style: TextStyle(
+                              style: GoogleFonts.inter(
                                 color: fg,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -566,7 +588,8 @@ class _RecurringTransactionFormScreenState
                             ),
                             subtitle: Text(
                               'Quy tắc sẽ tạm ngưng tự động kích hoạt',
-                              style: TextStyle(color: muted, fontSize: 12),
+                              style:
+                                  GoogleFonts.inter(color: muted, fontSize: 12),
                             ),
                             value: _isPaused,
                             onChanged: (val) => setState(() => _isPaused = val),
@@ -604,8 +627,8 @@ class _RecurringTransactionFormScreenState
                           : (_isEdit
                               ? 'Lưu thay đổi'
                               : 'Kích hoạt quy tắc định kỳ'),
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: GoogleFonts.inter(
+                        fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -647,7 +670,7 @@ class _RecurringTransactionFormScreenState
           Flexible(
               child: Text(
             label,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               color: selected
                   ? Colors.white
                   : (isDark
@@ -692,12 +715,20 @@ class _RecurringTransactionFormScreenState
     );
     final surface = isDark ? AppColors.darkSurface : Colors.white;
 
+    final muted = isDark ? AppColors.darkMuted : AppColors.lightMuted;
+
     return InputDecoration(
       hintText: hint,
+      hintStyle: GoogleFonts.inter(color: muted, fontSize: 13.5),
       filled: true,
       fillColor: surface,
       prefixIcon: prefixIcon,
       suffixText: suffixText,
+      suffixStyle: GoogleFonts.outfit(
+        color: muted,
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+      ),
       border: border,
       enabledBorder: border,
       focusedBorder: border.copyWith(
@@ -717,7 +748,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: TextStyle(
+      style: GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: muted,
