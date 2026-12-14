@@ -52,6 +52,18 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
     return e?.toString() ?? 'Đã có lỗi xảy ra';
   }
 
+  String _formatBlockedUsersError(Object error) {
+    if (error is DioException && error.response?.statusCode == 404) {
+      return 'Backend chưa có API GET /friends/blocked. Hãy triển khai backend mới '
+          'và chạy migration 1799300000000-SeedFriendsPermissions.';
+    }
+    if (error is DioException && error.response?.statusCode == 403) {
+      return 'Backend từ chối quyền xem danh sách chặn. Hãy chạy migration '
+          '1799300000000-SeedFriendsPermissions rồi đăng nhập lại.';
+    }
+    return _formatError(error);
+  }
+
   // ── Actions ───────────────────────────────────────────────────────────────────
 
   Future<void> _confirmUnfriend(BuildContext ctx, Friend friend) async {
@@ -90,7 +102,17 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
     );
     if (confirmed && ctx.mounted) {
       try {
-        await ref.read(friendsListProvider.notifier).blockUser(friend.userId);
+        await ref.read(friendsListProvider.notifier).blockUser(
+              UserSearchResult(
+                userId: friend.userId,
+                fullName: friend.fullName,
+                username: friend.username,
+                avatar: friend.avatar,
+                email: friend.email,
+                friendshipStatus: friend.status,
+                friendshipId: friend.friendshipId,
+              ),
+            );
         if (ctx.mounted) {
           AppToast.success(ctx, 'Đã chặn ${friend.displayName}');
         }
@@ -98,6 +120,75 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
         if (ctx.mounted) {
           AppToast.error(ctx, 'Chặn người dùng thất bại: ${_formatError(e)}');
         }
+      }
+    }
+  }
+
+  Future<void> _confirmBlockSearch(
+    BuildContext ctx,
+    UserSearchResult user,
+  ) async {
+    final confirmed = await showConfirmDialog(
+      ctx,
+      title: 'Chặn người dùng',
+      message:
+          'Bạn có chắc muốn chặn ${user.displayName}?\nSau khi chặn, người này sẽ không thể gửi tin nhắn hoặc kết nối với bạn.',
+      confirmText: 'Chặn',
+      icon: Icons.block_rounded,
+    );
+    if (confirmed && ctx.mounted) {
+      try {
+        await ref.read(friendsListProvider.notifier).blockUser(user);
+        if (ctx.mounted) {
+          AppToast.success(ctx, 'Đã chặn ${user.displayName}');
+        }
+      } catch (e) {
+        if (ctx.mounted) {
+          AppToast.error(ctx, 'Chặn người dùng thất bại: ${_formatError(e)}');
+        }
+      }
+    }
+  }
+
+  Future<void> _confirmUnblock(
+    BuildContext ctx,
+    UserSearchResult user,
+  ) async {
+    final confirmed = await showConfirmDialog(
+      ctx,
+      title: 'Gỡ chặn',
+      message: 'Bạn có chắc muốn gỡ chặn ${user.displayName}?',
+      confirmText: 'Gỡ chặn',
+      icon: Icons.lock_open_rounded,
+    );
+    if (confirmed && ctx.mounted) {
+      try {
+        await ref.read(friendsListProvider.notifier).unblockUser(user.userId);
+        if (ctx.mounted) {
+          AppToast.success(ctx, 'Đã gỡ chặn ${user.displayName}');
+        }
+      } catch (e) {
+        if (ctx.mounted) {
+          AppToast.error(ctx, 'Gỡ chặn thất bại: ${_formatError(e)}');
+        }
+      }
+    }
+  }
+
+  Future<void> _loadBlockedUsers(
+    BuildContext ctx, {
+    bool force = false,
+  }) async {
+    try {
+      await ref
+          .read(friendsListProvider.notifier)
+          .loadBlockedUsers(force: force);
+    } catch (e) {
+      if (ctx.mounted) {
+        AppToast.error(
+          ctx,
+          'Không tải được danh sách chặn: ${_formatBlockedUsersError(e)}',
+        );
       }
     }
   }
@@ -175,10 +266,10 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     final friendsAsync = ref.watch(friendsListProvider);
-    final pendingCount = friendsAsync.value?.pendingRequests.length ?? 0;
+    final pendingCount = friendsAsync.valueOrNull?.pendingRequests.length ?? 0;
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         backgroundColor: bg,
         appBar: PageHeader.subPage(
@@ -198,6 +289,11 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                 border: Border(bottom: BorderSide(color: border, width: 1)),
               ),
               child: TabBar(
+                onTap: (index) {
+                  if (index == 3) {
+                    _loadBlockedUsers(context);
+                  }
+                },
                 labelColor: AppColors.primary,
                 unselectedLabelColor: muted,
                 indicatorColor: AppColors.primary,
@@ -238,6 +334,7 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                     ),
                   ),
                   const Tab(text: 'Tìm bạn'),
+                  const Tab(text: 'Đã chặn'),
                 ],
               ),
             ),
@@ -254,6 +351,7 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                   state.sentRequests, foreground, muted),
               _buildSearchTab(
                   context, state, surface, bg, foreground, muted, border),
+              _buildBlockedTab(context, state, foreground, muted),
             ],
           ),
         ),
@@ -411,7 +509,8 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                 FriendsEmptyState(
                   icon: Icons.mail_outline_rounded,
                   title: 'Không có lời mời nào',
-                  description: 'Lời mời kết bạn nhận được và đã gửi sẽ hiển thị ở đây.',
+                  description:
+                      'Lời mời kết bạn nhận được và đã gửi sẽ hiển thị ở đây.',
                 ),
               ],
             )
@@ -584,6 +683,7 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                         return UserSearchCard(
                           user: user,
                           onSendRequest: () => _sendRequest(context, user),
+                          onBlock: () => _confirmBlockSearch(context, user),
                           onAcceptRequest: () => _acceptRequest(
                             context,
                             FriendRequest(
@@ -600,6 +700,98 @@ class _FriendsListScreenState extends ConsumerState<FriendsListScreen> {
                     ),
         ),
       ],
+    );
+  }
+
+  Widget _buildBlockedTab(
+    BuildContext context,
+    FriendsListState state,
+    Color foreground,
+    Color muted,
+  ) {
+    final blockedUsers = state.blockedUsers;
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () => _loadBlockedUsers(context, force: true),
+      child: state.isLoadingBlockedUsers
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [
+                SizedBox(height: 100),
+                Center(child: CircularProgressIndicator()),
+              ],
+            )
+          : !state.blockedUsersLoaded
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    const SizedBox(height: 80),
+                    FriendsEmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      title: 'Chưa tải được danh sách chặn',
+                      description:
+                          'Hãy cập nhật backend, sau đó thử tải lại danh sách.',
+                      actionLabel: 'Thử lại',
+                      onAction: () => _loadBlockedUsers(context, force: true),
+                    ),
+                  ],
+                )
+              : blockedUsers.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(height: 80),
+                        FriendsEmptyState(
+                          icon: Icons.block_rounded,
+                          title: 'Chưa chặn ai',
+                          description:
+                              'Những người bạn chặn sẽ xuất hiện trong danh sách này.',
+                        ),
+                      ],
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(top: 8, bottom: 32),
+                      itemCount: blockedUsers.length,
+                      itemBuilder: (ctx, index) {
+                        final user = blockedUsers[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 4),
+                          child: Card(
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor:
+                                    AppColors.danger.withValues(alpha: 0.1),
+                                child: Text(
+                                  user.initials,
+                                  style: const TextStyle(
+                                    color: AppColors.danger,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                user.displayName,
+                                style: TextStyle(
+                                  color: foreground,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                user.email ?? '@${user.username}',
+                                style: TextStyle(color: muted, fontSize: 12),
+                              ),
+                              trailing: TextButton(
+                                onPressed: () => _confirmUnblock(ctx, user),
+                                child: const Text('Gỡ chặn'),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
     );
   }
 

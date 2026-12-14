@@ -16,6 +16,18 @@ class FriendsApiService {
         .toList();
   }
 
+  /// GET /friends/blocked - Lấy danh sách người dùng đã chặn
+  Future<List<UserSearchResultDto>> getBlockedUsers() async {
+    final res = await _dio.get(ApiConstants.blockedFriends);
+    final data = res.data['data'];
+    final List items = data is List
+        ? data
+        : (data is Map ? (data['items'] ?? data['data'] ?? []) : []);
+    return items
+        .map((e) => UserSearchResultDto.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   /// GET /friends/requests?type=received - Lấy danh sách lời mời kết bạn nhận được
   Future<List<FriendRequestResponseDto>> getFriendRequests() async {
     final res = await _dio.get(
@@ -99,5 +111,10 @@ class FriendsApiService {
       '/friends/$targetUserId/status',
       data: {'status': 'BLOCKED'},
     );
+  }
+
+  /// DELETE /friends/blocked/:targetUserId - Gỡ chặn người dùng
+  Future<void> unblockUser(String targetUserId) async {
+    await _dio.delete(ApiConstants.unblockFriend(targetUserId));
   }
 }

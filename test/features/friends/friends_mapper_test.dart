@@ -65,5 +65,20 @@ void main() {
       expect(result.friendshipStatus, FriendshipStatus.sentRequest);
       expect(result.initials, 'HC');
     });
+
+    test('giữ trạng thái người dùng hiện tại đã chặn đối phương', () {
+      const dto = UserSearchResultDto(
+        userId: 'u-blocked',
+        fullName: 'Nguyễn Văn D',
+        username: 'nguyenvand',
+        relationStatus: 'BLOCKED',
+        isBlockedByMe: true,
+      );
+
+      final result = mapper.toDomainSearchResult(dto);
+
+      expect(result.friendshipStatus, FriendshipStatus.blocked);
+      expect(result.isBlockedByMe, isTrue);
+    });
   });
 }

@@ -171,6 +171,7 @@ class ApiConstants {
 
   // ─── 14. Friends (/friends) ─────────────────────────────────────────────────
   static const String friends = '/friends';
+  static const String blockedFriends = '/friends/blocked';
   static const String searchFriends = '/friends/search';
   static const String friendRequests = '/friends/requests';
   static const String sentFriendRequests = '/friends/requests/sent';
@@ -179,6 +180,7 @@ class ApiConstants {
   static String rejectFriendRequest(String friendshipId) =>
       '/friends/reject/$friendshipId';
   static String removeFriend(String friendshipId) => '/friends/$friendshipId';
+  static String unblockFriend(String userId) => '/friends/blocked/$userId';
 
   // ─── 15. Financial Feed (/feed) ─────────────────────────────────────────────
   static const String feed = '/feed';

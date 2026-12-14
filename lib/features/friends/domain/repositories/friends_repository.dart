@@ -6,6 +6,9 @@ abstract class FriendsRepository {
   /// Lấy danh sách bạn bè đã kết nối
   Future<List<Friend>> getFriends();
 
+  /// Lấy danh sách người dùng đã chặn
+  Future<List<UserSearchResult>> getBlockedUsers();
+
   /// Lấy danh sách lời mời kết bạn nhận được
   Future<List<FriendRequest>> getFriendRequests();
 
@@ -29,4 +32,7 @@ abstract class FriendsRepository {
 
   /// Chặn người dùng
   Future<void> blockUser(String targetUserId);
+
+  /// Gỡ chặn người dùng
+  Future<void> unblockUser(String targetUserId);
 }

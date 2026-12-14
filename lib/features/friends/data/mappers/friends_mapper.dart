@@ -42,6 +42,7 @@ class FriendsMapper {
       email: dto.email,
       friendshipStatus: _parseStatus(dto.relationStatus),
       friendshipId: dto.friendshipId,
+      isBlockedByMe: dto.isBlockedByMe,
     );
   }
 

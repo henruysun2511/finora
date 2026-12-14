@@ -9,6 +9,7 @@ class UserSearchResult {
     this.email,
     required this.friendshipStatus,
     this.friendshipId,
+    this.isBlockedByMe = false,
   });
 
   final String userId;
@@ -18,6 +19,7 @@ class UserSearchResult {
   final String? email;
   final FriendshipStatus friendshipStatus;
   final String? friendshipId;
+  final bool isBlockedByMe;
 
   String get displayName => fullName.isNotEmpty ? fullName : username;
 

@@ -18,6 +18,12 @@ class FriendsRepositoryImpl implements FriendsRepository {
   }
 
   @override
+  Future<List<UserSearchResult>> getBlockedUsers() async {
+    final dtos = await _api.getBlockedUsers();
+    return dtos.map(mapper.toDomainSearchResult).toList();
+  }
+
+  @override
   Future<List<FriendRequest>> getFriendRequests() async {
     final dtos = await _api.getFriendRequests();
     return dtos.map(mapper.toDomainRequest).toList();
@@ -59,5 +65,10 @@ class FriendsRepositoryImpl implements FriendsRepository {
   @override
   Future<void> blockUser(String targetUserId) async {
     await _api.blockUser(targetUserId);
+  }
+
+  @override
+  Future<void> unblockUser(String targetUserId) async {
+    await _api.unblockUser(targetUserId);
   }
 }
