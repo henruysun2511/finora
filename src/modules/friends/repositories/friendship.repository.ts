@@ -62,6 +62,17 @@ export class FriendshipRepository {
       .getMany();
   }
 
+  findBlockedByUserId(userId: string): Promise<Friendship[]> {
+    return this.repo
+      .createQueryBuilder('f')
+      .leftJoinAndSelect('f.addressee', 'addressee')
+      .where('f.deletedAt IS NULL')
+      .andWhere('f.status = :status', { status: FriendshipStatus.BLOCKED })
+      .andWhere('f.requesterId = :userId', { userId })
+      .orderBy('f.updatedAt', 'DESC')
+      .getMany();
+  }
+
   /**
    * Lấy danh sách bạn bè đã ACCEPTED của một user (phân trang chuẩn).
    */

@@ -104,6 +104,9 @@ export class FriendsService {
         avatar: user.avatar ?? null,
         relationStatus,
         friendshipId: relation?.id ?? null,
+        isBlockedByMe:
+          relation?.status === FriendshipStatus.BLOCKED &&
+          relation.requesterId === currentUserId,
       };
     });
   }
@@ -319,6 +322,35 @@ export class FriendsService {
       friendship.addresseeId = targetUserId;
     }
     return this.friendshipRepo.save(friendship);
+  }
+
+  async getBlockedUsers(userId: string): Promise<SearchUserResultDto[]> {
+    const friendships = await this.friendshipRepo.findBlockedByUserId(userId);
+
+    return friendships.map((friendship) => ({
+      id: friendship.addressee?.id ?? friendship.addresseeId,
+      username: friendship.addressee?.username,
+      fullName: friendship.addressee?.fullName ?? '',
+      email: friendship.addressee?.email ?? '',
+      avatar: friendship.addressee?.avatar ?? null,
+      relationStatus: FriendRelationStatus.BLOCKED,
+      friendshipId: friendship.id,
+      isBlockedByMe: true,
+    }));
+  }
+
+  async unblockUser(userId: string, targetUserId: string) {
+    const friendship = await this.friendshipRepo.findBetweenUsers(userId, targetUserId);
+    if (
+      !friendship ||
+      friendship.status !== FriendshipStatus.BLOCKED ||
+      friendship.requesterId !== userId
+    ) {
+      throw new FriendshipNotFoundException();
+    }
+
+    await this.friendshipRepo.remove(friendship);
+    return { success: true };
   }
 
   // ── 9. KIỂM TRA TRẠNG THÁI QUAN HỆ ────────────────────────────────────────
