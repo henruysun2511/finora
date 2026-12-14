@@ -51,5 +51,5 @@ jobs:
           appId: ${{ secrets.FIREBASE_APP_ID }}
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS }}
           groups: Finora-tester
-          releaseNotes: ${{ github.event.inputs.release_notes || format('Auto build #{0} từ commit {1}', github.run_number, github.sha) }}
+          releaseNotes: "${{ github.event.inputs.release_notes || format('Auto build {0} - commit {1}', github.run_number, github.sha) }}"
           file: build/app/outputs/flutter-apk/app-release.apk
