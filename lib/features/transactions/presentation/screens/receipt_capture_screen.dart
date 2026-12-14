@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:camera/camera.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
   bool _isWebCameraReady = false;
   String? _webCameraError;
 
+  CameraController? _mobileCameraController;
+  List<CameraDescription> _mobileCameras = [];
+  bool _isInitializingMobileCamera = false;
+  bool _isMobileCameraReady = false;
+  bool _isTakingPicture = false;
+  String? _mobileCameraError;
+
   Uint8List? _capturedBytes;
   String? _capturedName;
   bool _isUploading = false;
@@ -53,13 +61,84 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     super.initState();
     if (kIsWeb && _webCamera.isSupported) {
       _initWebCamera();
+    } else if (!kIsWeb) {
+      _initMobileCamera();
     }
   }
 
   @override
   void dispose() {
     _webCamera.dispose();
+    _mobileCameraController?.dispose();
     super.dispose();
+  }
+
+  Future<void> _initMobileCamera() async {
+    if (kIsWeb) return;
+    setState(() {
+      _isInitializingMobileCamera = true;
+      _mobileCameraError = null;
+    });
+
+    try {
+      if (_mobileCameras.isEmpty) {
+        _mobileCameras = await availableCameras();
+      }
+      if (_mobileCameras.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _isInitializingMobileCamera = false;
+          _isMobileCameraReady = false;
+          _mobileCameraError = 'Không tìm thấy camera trên thiết bị';
+        });
+        return;
+      }
+
+      final targetLens = _isFrontCamera
+          ? CameraLensDirection.front
+          : CameraLensDirection.back;
+      final selectedCamera = _mobileCameras.firstWhere(
+        (c) => c.lensDirection == targetLens,
+        orElse: () => _mobileCameras.first,
+      );
+
+      final prevController = _mobileCameraController;
+      _mobileCameraController = null;
+      await prevController?.dispose();
+
+      final controller = CameraController(
+        selectedCamera,
+        ResolutionPreset.high,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg,
+      );
+
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+
+      try {
+        await controller.setFlashMode(
+          _isFlashOn ? FlashMode.torch : FlashMode.off,
+        );
+      } catch (_) {}
+
+      setState(() {
+        _mobileCameraController = controller;
+        _isInitializingMobileCamera = false;
+        _isMobileCameraReady = true;
+        _mobileCameraError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isInitializingMobileCamera = false;
+        _isMobileCameraReady = false;
+        _mobileCameraError = 'Chưa mở được camera trực tiếp';
+      });
+    }
   }
 
   Future<void> _initWebCamera() async {
@@ -77,10 +156,18 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     });
   }
 
-  void _toggleFlash() {
+  Future<void> _toggleFlash() async {
     setState(() {
       _isFlashOn = !_isFlashOn;
     });
+    if (!kIsWeb && _isMobileCameraReady && _mobileCameraController != null) {
+      try {
+        await _mobileCameraController!.setFlashMode(
+          _isFlashOn ? FlashMode.torch : FlashMode.off,
+        );
+      } catch (_) {}
+    }
+    if (!mounted) return;
     AppToast.show(
       context,
       message: _isFlashOn
@@ -96,6 +183,8 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     });
     if (kIsWeb && _webCamera.isSupported) {
       _initWebCamera();
+    } else if (!kIsWeb) {
+      _initMobileCamera();
     } else {
       _pickImage(ImageSource.camera);
     }
@@ -118,6 +207,30 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       // Fallback đồng bộ ngay trong user gesture nếu trình duyệt chặn/không có webcam
       await _pickImage(ImageSource.gallery);
       return;
+    }
+
+    if (!kIsWeb &&
+        _isMobileCameraReady &&
+        _mobileCameraController != null &&
+        _mobileCameraController!.value.isInitialized) {
+      if (_isTakingPicture) return;
+      setState(() => _isTakingPicture = true);
+      try {
+        final xfile = await _mobileCameraController!.takePicture();
+        final bytes = await xfile.readAsBytes();
+        if (!mounted) return;
+        setState(() {
+          _isTakingPicture = false;
+          _capturedBytes = bytes;
+          _capturedName =
+              'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        });
+        return;
+      } catch (_) {
+        if (mounted) {
+          setState(() => _isTakingPicture = false);
+        }
+      }
     }
 
     await _pickImage(ImageSource.camera);
@@ -521,6 +634,38 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   ),
                 ],
               )
+            else if (!kIsWeb &&
+                _isMobileCameraReady &&
+                _mobileCameraController != null &&
+                _mobileCameraController!.value.isInitialized)
+              Stack(
+                fit: StackFit.expand,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _mobileCameraController!.value.previewSize?.height ??
+                          boxSize,
+                      height: _mobileCameraController!.value.previewSize?.width ??
+                          boxSize,
+                      child: CameraPreview(_mobileCameraController!),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.9),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
             else
               Container(
                 color: const Color(0xFF0F172A),
@@ -533,7 +678,8 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (kIsWeb && _isInitializingWebCamera) ...[
+                          if ((kIsWeb && _isInitializingWebCamera) ||
+                              (!kIsWeb && _isInitializingMobileCamera)) ...[
                             const SizedBox(
                               width: 40,
                               height: 40,
@@ -544,7 +690,9 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              'Đang mở máy ảnh trình duyệt...',
+                              kIsWeb
+                                  ? 'Đang mở máy ảnh trình duyệt...'
+                                  : 'Đang mở máy ảnh...',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 13.5,
@@ -571,7 +719,8 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              _webCameraError ?? 'Căn chỉnh hóa đơn trong khung',
+                              (kIsWeb ? _webCameraError : _mobileCameraError) ??
+                                  'Căn chỉnh hóa đơn trong khung',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 13.5,
@@ -581,8 +730,9 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _webCameraError != null
-                                  ? 'Bạn có thể bấm nút chụp để chọn ảnh từ máy hoặc thử cấp lại quyền camera'
+                              (kIsWeb ? _webCameraError : _mobileCameraError) !=
+                                      null
+                                  ? 'Bạn có thể bấm nút chụp để mở máy ảnh hệ thống hoặc thử cấp lại quyền camera'
                                   : 'Chụp rõ nét chứng từ để lưu trữ',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
@@ -590,10 +740,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                                 color: Colors.white38,
                               ),
                             ),
-                            if (kIsWeb && _webCameraError != null) ...[
+                            if ((kIsWeb && _webCameraError != null) ||
+                                (!kIsWeb && _mobileCameraError != null)) ...[
                               const SizedBox(height: 12),
                               OutlinedButton.icon(
-                                onPressed: _initWebCamera,
+                                onPressed: kIsWeb
+                                    ? _initWebCamera
+                                    : _initMobileCamera,
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   side: BorderSide(
@@ -909,6 +1062,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                     _webCamera.resume();
                   } else {
                     _initWebCamera();
+                  }
+                } else if (!kIsWeb) {
+                  if (!_isMobileCameraReady) {
+                    _initMobileCamera();
                   }
                 } else {
                   _pickImage(ImageSource.camera);
