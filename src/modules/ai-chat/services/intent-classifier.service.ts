@@ -107,6 +107,15 @@ export class IntentClassifierService {
         const intent = normalizeIntentLabel(label);
 
         if (intent && Number.isFinite(confidence)) {
+          // Nếu câu đã có số tiền rõ ràng (rule = ADD_TRANSACTION) mà model lại nhận nhầm
+          // sang CHITCHAT / OUT_OF_SCOPE / INTENT_UNCLEAR -> ưu tiên ADD_TRANSACTION để tạo phiếu nháp
+          if (
+            rule.intent === AiIntent.ADD_TRANSACTION &&
+            intent !== AiIntent.ADD_TRANSACTION &&
+            intent !== AiIntent.QUERY_SPENDING
+          ) {
+            return rule;
+          }
           if (confidence >= cfg.intentThreshold) {
             return {
               intent,
