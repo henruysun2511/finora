@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finora · Bộ Sưu Tập AI Mascot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../../_shared/base.css" />
+  <link rel="stylesheet" href="../../_shared/components.css" />
+  <script src="../../_shared/icons.js"></script>
+
+  <style>
+    /* ============================================================
+       Finora Authentic Light Theme Tokens & Universal Reset
+       ============================================================ */
+    :root {
+      --primary: oklch(0.55 0.18 250);
+      --secondary: oklch(0.78 0.16 65);
+      --orange: oklch(0.70 0.19 45);
+      --violet: oklch(0.55 0.20 285);
+      --teal: oklch(0.63 0.13 190);
+      --pink: oklch(0.64 0.20 350);
+      --background: oklch(0.99 0.01 230);
+      --foreground: oklch(0.25 0.06 240);
+      --muted-fore: oklch(0.55 0.02 240);
+      --accent: oklch(0.55 0.18 250 / 0.12);
+      --border: oklch(0.92 0.01 240);
+      --dash-bg: oklch(0.97 0.01 240);
+      --ink: oklch(0.28 0.05 240);
+      --ink-soft: oklch(0.60 0.02 240);
+      --ink-faint: oklch(0.75 0.02 240);
+      --success: oklch(0.68 0.18 155);
+      --danger: oklch(0.62 0.22 25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    *::-webkit-scrollbar,
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+    }
+
+    /* Top Sticky App Header */
+    .showcase-hdr {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .top-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 12px;
+    }
+
+    .top-action-bar .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--dash-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--foreground);
+      text-decoration: none;
+      transition: background 0.15s, transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .back-btn:active {
+      transform: scale(0.92);
+    }
+
+    .hdr-title-col h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: var(--foreground);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .hdr-title-col p {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .count-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Filter Pills */
+    .filter-wrap {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--dash-bg);
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px oklch(0.55 0.18 250 / 0.25);
+    }
+
+    /* Current Active Mascot Callout Banner */
+    .active-mascot-bar {
+      margin: 12px 16px 4px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .active-mascot-bar .txt {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+
+    .active-mascot-bar .txt b {
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .active-mascot-bar .tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Mascot List Container */
+    .mascot-list {
+      padding: 12px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* ============================================================
+       Horizontal Mascot Showcase Card
+       (Bên trái: Hình mascot | Bên phải: Toàn bộ thông tin chi tiết)
+       ============================================================ */
+    .showcase-card {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      background: #ffffff !important;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 16px;
+      align-items: center !important; /* Căn giữa theo chiều dọc */
+      text-align: left !important;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .showcase-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .showcase-card.selected {
+      border-color: var(--card-color, var(--primary));
+      box-shadow: 0 4px 18px color-mix(in srgb, var(--card-color, var(--primary)) 22%, transparent);
+    }
+
+    .showcase-card.selected::after {
+      content: '✓ ĐANG CHỌN';
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--card-color, var(--primary));
+      background: color-mix(in srgb, var(--card-color, var(--primary)) 12%, transparent);
+      padding: 3px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Left Column: Avatar & Range Tier Badge (Căn giữa theo chiều dọc) */
+    .sc-left {
+      width: 96px;
+      min-width: 96px;
+      max-width: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sc-avatar-frame {
+      width: 96px;
+      height: 116px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 35%, var(--card-blob, #edf2f7), #ffffff 75%);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sc-avatar-frame svg {
+      width: 82px;
+      height: 100px;
+      max-width: 90%;
+      max-height: 90%;
+      overflow: visible;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    /* Mascot SVG Character Features (Eyes, Pupil, Highlight, Blush) */
+    .eye {
+      fill: #ffffff !important;
+    }
+
+    .pupil {
+      fill: #2d3748 !important;
+    }
+
+    .highlight {
+      fill: #ffffff !important;
+    }
+
+    .blush {
+      fill: #ff8a80 !important;
+      opacity: 0.4;
+    }
+
+    .sc-tier-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 999px;
+      text-align: center;
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--card-color, #718096);
+      color: #ffffff;
+      line-height: 1.25;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Column: Detailed Info */
+    .sc-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .sc-header-line {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 42px; /* space for selected badge */
+    }
+
+    .sc-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--foreground);
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .sc-role {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--card-color, var(--primary));
+      letter-spacing: -0.1px;
+    }
+
+    /* Info Fields (Tính cách, Quan điểm, Tư vấn) */
+    .sc-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      margin-top: 1px;
+    }
+
+    .sc-field-item {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .sc-field-lbl {
+      font-weight: 800;
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .sc-field-val {
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* Famous Characteristic Quote */
+    .sc-quote-box {
+      background: color-mix(in srgb, var(--card-color, #0072d5) 8%, #f8fafc);
+      border-left: 3px solid var(--card-color, #0072d5);
+      border-radius: 0 10px 10px 0;
+      padding: 6px 9px;
+      margin-top: 2px;
+      font-size: 11px;
+      font-style: italic;
+      line-height: 1.4;
+      color: #1e293b;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .sc-quote-box .q-ic {
+      font-size: 12px;
+      line-height: 1;
+      opacity: 0.7;
+      flex-shrink: 0;
+      color: var(--card-color, #0072d5);
+    }
+
+
+
+    /* Toast Notification */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+
+  <!-- Mascot Data & SVGs -->
+  <script src="../../_shared/mascots-data.js"></script>
+  <script src="./ronaldo.js"></script>
+  <script src="./messi.js"></script>
+  <script src="./huysun.js"></script>
+</head>
+
+<body>
+
+  <!-- Top App Header -->
+  <div class="showcase-hdr">
+    <!-- Status bar -->
+    <div class="sbar">
+      <span>9:41</span>
+      <div class="icons">
+        <svg class="ic" style="width:14px;height:14px;"><use href="#icon-wifi"/></svg>
+        <svg class="ic" style="width:14px;height:14px;"><use href="#icon-battery"/></svg>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="top-action-bar">
+      <div class="left">
+        <a href="../../screens/home/dashboard.html" class="back-btn" title="Về Dashboard">
+          <svg class="ic"><use href="#icon-chevron-left"/></svg>
+        </a>
+        <div class="hdr-title-col">
+          <h1>AI Mascot Showcase</h1>
+          <p>Trợ lý ảo tài chính cá nhân hóa</p>
+        </div>
+      </div>
+      <span class="count-badge" id="totalCountBadge">10 Mascots</span>
+    </div>
+
+    <!-- Filter Category Pills -->
+    <div class="filter-wrap">
+      <button class="filter-pill active" onclick="setCategory('all', this)">✦ Tất cả (10)</button>
+      <button class="filter-pill" onclick="setCategory('tier', this)">7 Tầng Tài Chính</button>
+      <button class="filter-pill" onclick="setCategory('special', this)">Huyền Thoại &amp; Đặc Biệt (3)</button>
+    </div>
+  </div>
+
+  <!-- Active Mascot Callout Banner -->
+  <div class="active-mascot-bar" id="activeMascotBanner">
+    <div class="txt">
+      Đang đồng hành: <b id="currentSelectedName">Nora (Huấn Luyện Viên Đời Sống)</b>
+    </div>
+    <span class="tag">Mặc định</span>
+  </div>
+
+  <!-- Mascot List (Mỗi dòng là 1 Card Mascot: Bên trái hình, Bên phải thông tin) -->
+  <div class="mascot-list" id="mascotList">
+    <!-- Populated dynamically via JS with exact data from ai-mascot -->
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-msg" id="toastMsg">
+    <span style="color:#10b981;">✓</span>
+    <span id="toastText">Đã chọn mascot thành công!</span>
+  </div>
+
+  <script>
+    // Complete Dataset integrating static-ui/ai-mascot/index.html & Special Mascots
+    var MASCOTS_DATA = [
+      // 1. Ash: Extremely Poor / Debt
+      {
+        id: 'ash',
+        category: 'tier',
+        name: 'Ash',
+        role: 'Kẻ Sinh Tồn',
+        range: 'Nợ · dưới 0 ₫',
+        tier: 'Debt (< 0 ₫)',
+        color: '#718096',
+        blobColor: '#edf2f7',
+        accent: '#4a5568',
+        personality: 'Hay hoảng loạn, cẩn trọng thái quá, theo chủ nghĩa "thắt lưng buộc bụng" tuyệt đối.',
+        finance: 'Mọi khoản chi tiêu đều là mối đe dọa. Ưu tiên số 1 là trả nợ dứt điểm.',
+        advice: 'Khuyên ngăn mọi khoản chi tiêu không thiết yếu. Thường xuyên cảnh tỉnh bạn.',
+        quote: 'Khoan đã!! Ly trà sữa này bằng cả 3 bữa mì tôm của chúng ta đấy! Bỏ xuống, bỏ xuống ngay!'
+      },
+      // 2. Penny: Frugal / Saver
+      {
+        id: 'penny',
+        category: 'tier',
+        name: 'Penny',
+        role: 'Kế Toán Săn Sale',
+        range: '0 – 1.000.000 ₫',
+        tier: 'Struggling (0 – 1M ₫)',
+        color: '#dd6b20',
+        blobColor: '#fefcbf',
+        accent: '#dd6b20',
+        personality: 'Tỉ mỉ, chi li, nữ hoàng săn mã giảm giá, ám ảnh với việc tối ưu từng nghìn lẻ.',
+        finance: '"Tích tiểu thành đại", không lãng phí dù chỉ một đồng xu.',
+        advice: 'Luôn nhắc nhở về các mã freeship, voucher, phân tích xem món đồ có thực sự đáng tiền không.',
+        quote: 'Đợi đã, nếu áp mã này vào thứ 6 thì rẻ hơn được 15k! Đừng mua vội!'
+      },
+      // 3. Sage: Getting By / Growth
+      {
+        id: 'sage',
+        category: 'tier',
+        name: 'Sage',
+        role: 'Người Làm Vườn Nhẫn Nại',
+        range: '1M – 5.000.000 ₫',
+        tier: 'Getting By (1M – 5M ₫)',
+        color: '#38a169',
+        blobColor: '#e6fffa',
+        accent: '#38a169',
+        personality: 'Ấm áp, tích cực, kiên nhẫn. Coi tài chính như một cái cây cần được tưới nước mỗi ngày.',
+        finance: 'Xây dựng thói quen tốt quan trọng hơn là cắt giảm cực đoan.',
+        advice: 'Cân bằng giữa tiết kiệm và tự thưởng. Rất thích khen ngợi khi bạn đạt cột mốc nhỏ.',
+        quote: 'Quỹ dự phòng của chúng ta đang nhú mầm rất đẹp rồi. Cuối tuần này tự thưởng nhẹ nhàng nhé!'
+      },
+      // 4. Nora: Comfortable / Main AI
+      {
+        id: 'nora',
+        category: 'tier',
+        name: 'Nora',
+        role: 'Huấn Luyện Viên Đời Sống',
+        range: '5M – 20.000.000 ₫',
+        tier: 'Comfortable (5M – 20M ₫)',
+        color: '#0072d5',
+        blobColor: '#ebf4ff',
+        accent: '#0055a9',
+        personality: 'Điềm tĩnh, logic, chuyên nghiệp nhưng vẫn rất thân thiện (chuẩn AI hiện đại).',
+        finance: 'Quản lý tài chính theo các quy tắc rõ ràng (50/30/20). Cân bằng chất lượng cuộc sống.',
+        advice: 'Phân tích dữ liệu, đưa ra lời khuyên dựa trên biểu đồ. Cho phép bạn tiêu tiền trong kế hoạch.',
+        quote: 'Khoản chi 500k này vẫn nằm trong quỹ "Giải trí" của tháng. Bạn hoàn toàn có thể chi trả!'
+      },
+      // 5. Jade: Wealthy / Smart
+      {
+        id: 'jade',
+        category: 'tier',
+        name: 'Jade',
+        role: 'Chiến Lược Gia Đầu Tư',
+        range: '20M – 100.000.000 ₫',
+        tier: 'Wealthy (20M – 100M ₫)',
+        color: '#059669',
+        blobColor: '#f0fdf4',
+        accent: '#276749',
+        personality: 'Sắc sảo, thực tế, ghét việc tiền nằm im một chỗ.',
+        finance: 'Tiền là công cụ. Phải dùng tiền đẻ ra tiền, và dùng tiền để mua lại thời gian.',
+        advice: 'Gợi ý các quỹ đầu tư, gửi tiết kiệm sinh lời. Khuyến khích chi tiền cho dịch vụ tiện ích.',
+        quote: 'Số tiền này để không trong thẻ ATM làm gì? Chuyển ngay 10 triệu vào quỹ tích lũy sinh lời đi.'
+      },
+      // 6. Ruby: Rich / Luxury
+      {
+        id: 'ruby',
+        category: 'tier',
+        name: 'Ruby',
+        role: 'Quý Cô Hưởng Thụ',
+        range: '100M – 500.000.000 ₫',
+        tier: 'Rich (100M – 500M ₫)',
+        color: '#ec4899',
+        blobColor: '#fdf2f8',
+        accent: '#9b2c2c',
+        personality: 'Sang chảnh, tinh tế, thích đồ "Auth" và trải nghiệm cao cấp.',
+        finance: 'Cuộc đời quá ngắn để dùng đồ rẻ tiền. Đầu tư vào bản thân là khoản đầu tư tốt nhất.',
+        advice: 'Cổ vũ bạn chọn những món đồ chất lượng cao, tối ưu hóa phong cách sống.',
+        quote: 'Quẹt thẻ mua hẳn đồ Auth đi cưng, bạn dư sức mà. Chất lượng mới là mãi mãi!'
+      },
+      // 7. Bellingham: Tycoon / Billionaire
+      {
+        id: 'bellingham',
+        category: 'tier',
+        name: 'Bellingham',
+        role: 'Chủ Tịch Tài Phiệt',
+        range: '≥ 500.000.000 ₫',
+        tier: 'Tycoon (500M+ ₫)',
+        color: '#b7791f',
+        blobColor: '#fefce8',
+        accent: '#1a202c',
+        personality: 'Tự mãn, vĩ mô, suy nghĩ kiểu "tỷ phú". Tiền là điểm số của một trò chơi lớn.',
+        finance: 'Tiền lẻ không quan trọng, đa dạng hóa danh mục đầu tư mới là chân ái.',
+        advice: 'Bỏ qua hoàn toàn các phân tích chi tiêu lặt vặt. Luôn hướng tới việc sở hữu tài sản lớn.',
+        quote: 'Ly cà phê 100k? Thích thì mua luôn cái chuỗi cà phê đó đi, cấn trừ vào quỹ đầu tư mạo hiểm.'
+      },
+      // 8. Ronaldo: Legendary Sports Star
+      {
+        id: 'ronaldo',
+        category: 'special',
+        name: 'Ronaldo CR7',
+        role: 'Siêu Sao Kỷ Luật',
+        range: '≥ 1.000.000.000 ₫',
+        tier: 'Legendary (1B+ ₫)',
+        color: '#8a1c14',
+        blobColor: '#fee2e2',
+        accent: '#1e6f3e',
+        personality: 'Nhiệt huyết, kỷ luật thép, khao khát chiến thắng và phá vỡ mọi giới hạn tài chính.',
+        finance: 'Vô địch tài chính, mỗi khoản đầu tư đều hướng tới đỉnh cao số 1.',
+        advice: 'Không bao giờ thỏa mãn với hiện tại. Luôn đặt mục tiêu cao hơn và Siuuu tới đích!',
+        quote: 'Siuuuuu! 1 tỷ đó Messi ơi, đếm mỏi tay! Kỷ lục sinh ra là để bị phá vỡ!'
+      },
+      // 9. Messi: Legendary Football Maestro
+      {
+        id: 'messi',
+        category: 'special',
+        name: 'Messi M10',
+        role: 'Nhạc Trưởng Thiên Tài',
+        range: '≥ 1.000.000.000 ₫',
+        tier: 'Legendary (1B+ ₫)',
+        color: '#1c4e80',
+        blobColor: '#e0f2fe',
+        accent: '#54a0de',
+        personality: 'Trầm tĩnh, ma thuật, biến những điều phức tạp nhất của tài chính thành nghệ thuật tinh tế.',
+        finance: 'Quản lý dòng tiền mượt mà như pha đi bóng solo qua 5 hậu vệ.',
+        advice: 'Giữ vững bình tĩnh, điềm đạm tích lũy và tỏa sáng đúng khoảnh khắc.',
+        quote: 'Bình tĩnh nào, tài chính vững vàng như cầm cúp vàng World Cup trên tay.'
+      },
+      // 10. Huy Sun: Developer / Creator
+      {
+        id: 'huysun',
+        category: 'special',
+        name: 'Huy Sun',
+        role: 'Thần Đèn Công Nghệ',
+        range: 'Infinity · Bug-Free',
+        tier: 'Special Dev',
+        color: '#1a2b4c',
+        blobColor: '#e0e7ff',
+        accent: '#3182ce',
+        personality: 'Bảnh trai, tóc side part bồng bềnh, siêu dễ thương, thông minh và thân thiện.',
+        finance: 'Tự động hóa mọi dòng tiền, tối ưu thuật toán chi tiêu không một dòng bug.',
+        advice: 'Code không bug, đời không lo! Luôn refactor và tối ưu tài chính cá nhân.',
+        quote: 'Chạy test xanh hết rồi, giờ chill với tách cà phê và xem tài khoản sinh lời thôi!'
+      }
+    ];
+
+    // Helper: Retrieve Mascot SVG safely
+    function getMascotSVG(id) {
+      if (window.FinoraMascots && window.FinoraMascots.MASCOTS && window.FinoraMascots.MASCOTS[id]) {
+        return window.FinoraMascots.MASCOTS[id].svg;
+      }
+      if (id === 'ronaldo' && window.FinoraMascotRonaldo) return window.FinoraMascotRonaldo.svg;
+      if (id === 'messi' && window.FinoraMascotMessi) return window.FinoraMascotMessi.svg;
+      if (id === 'huysun' && window.FinoraMascotHuysun) return window.FinoraMascotHuysun.svg;
+      return '<svg viewBox="0 0 200 240"><circle cx="100" cy="120" r="50" fill="#cbd5e1"/></svg>';
+    }
+
+    var currentCategory = 'all';
+    var selectedMascotId = sessionStorage.getItem('finora_selected_mascot') || 'nora';
+
+    function renderMascotList() {
+      var container = document.getElementById('mascotList');
+      var filtered = MASCOTS_DATA.filter(function(m) {
+        if (currentCategory === 'all') return true;
+        return m.category === currentCategory;
+      });
+
+      var badge = document.getElementById('totalCountBadge');
+      if (badge) {
+        badge.textContent = filtered.length + ' Mascots';
+      }
+
+      var html = '';
+      filtered.forEach(function(m) {
+        var isSelected = (m.id === selectedMascotId);
+        var svgCode = getMascotSVG(m.id);
+
+        html += '<div class="showcase-card' + (isSelected ? ' selected' : '') + '" id="card-' + m.id + '" ' +
+          'onclick="selectCompanion(\'' + m.id + '\', \'' + m.name + '\')" ' +
+          'style="--card-color:' + m.color + '; --card-blob:' + m.blobColor + '; --card-accent:' + m.accent + ';">' +
+
+          '<!-- Bên trái: Hình Mascot (Căn giữa theo chiều dọc) -->' +
+          '<div class="sc-left">' +
+            '<div class="sc-avatar-frame">' +
+              svgCode +
+            '</div>' +
+            '<div class="sc-tier-badge">' + m.range + '</div>' +
+          '</div>' +
+
+          '<!-- Bên phải: Các thông tin chi tiết từ index ai-mascot -->' +
+          '<div class="sc-right">' +
+            '<div class="sc-header-line">' +
+              '<h2 class="sc-name">' + m.name + '</h2>' +
+              '<div class="sc-role">' + m.role + '</div>' +
+            '</div>' +
+
+            '<div class="sc-fields">' +
+              '<div class="sc-field-item">' +
+                '<span class="sc-field-lbl">Tính cách:</span>' +
+                '<span class="sc-field-val">' + m.personality + '</span>' +
+              '</div>' +
+              '<div class="sc-field-item">' +
+                '<span class="sc-field-lbl">Quan điểm:</span>' +
+                '<span class="sc-field-val">' + m.finance + '</span>' +
+              '</div>' +
+              '<div class="sc-field-item">' +
+                '<span class="sc-field-lbl">Tư vấn:</span>' +
+                '<span class="sc-field-val">' + m.advice + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="sc-quote-box">' +
+              '<span class="q-ic">❝</span>' +
+              '<span>' + m.quote + '</span>' +
+            '</div>' +
+          '</div>' +
+
+        '</div>';
+      });
+
+      container.innerHTML = html;
+      updateActiveBanner();
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-pill').forEach(function(b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderMascotList();
+    }
+
+    function selectCompanion(id, name) {
+      selectedMascotId = id;
+      try {
+        sessionStorage.setItem('finora_selected_mascot', id);
+        sessionStorage.setItem('finora_selected_mascot_name', name);
+      } catch(e) {}
+
+      // Update UI cards
+      document.querySelectorAll('.showcase-card').forEach(function(card) {
+        card.classList.remove('selected');
+      });
+
+      var targetCard = document.getElementById('card-' + id);
+      if (targetCard) {
+        targetCard.classList.add('selected');
+      }
+
+      updateActiveBanner();
+      showToast('Đã chọn ' + name + ' làm người đồng hành tài chính!');
+    }
+
+    function updateActiveBanner() {
+      var found = MASCOTS_DATA.find(function(m) { return m.id === selectedMascotId; }) || MASCOTS_DATA[3];
+      var nameEl = document.getElementById('currentSelectedName');
+      if (nameEl) nameEl.textContent = found.name + ' (' + found.role + ')';
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('toastMsg');
+      var txt = document.getElementById('toastText');
+      if (txt) txt.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', function() {
+      renderMascotList();
+    });
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      renderMascotList();
+    }
+  </script>
+
+</body>
+
+</html>
