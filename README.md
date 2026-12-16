@@ -31,8 +31,6 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 - [✨ Tính năng](#features)
 - [🛠️ Công nghệ sử dụng](#technology)
 - [🏗️ Kiến trúc hệ thống](#architecture)
-- [🗄️ Mô hình dữ liệu (ERD)](#data-model)
-
 - [📁 Cấu trúc dự án](#structure)
 - [🚀 Cài đặt & Chạy dự án](#installation)
 - [⚙️ Biến môi trường](#environment)
@@ -51,7 +49,6 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 - [🛡️ Bảng quản trị](#admin)
 - [🧪 Kiểm thử phần mềm](#testing)
 - [📏 Đánh giá mô hình AI](#ai-evaluation)
-
 - [🐳 Docker & CI/CD](#devops)
 - [⚠️ Hạn chế và hướng phát triển](#limitations)
 - [🖼️ Hướng dẫn bổ sung ảnh giao diện](#screenshots)
@@ -111,17 +108,17 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 
 ```mermaid
 flowchart TD
-    M[Flutter Mobile App] -->|REST API| B[NestJS Backend Server]
-    W[Next.js Admin Portal] -->|REST API| B
-    B --> T[TypeORM]
-    T --> P[(PostgreSQL)]
-    B --> R[(Redis)]
-    B --> C[Cloudinary]
-    B --> G[AI Model Gateway]
-    G --> S[External Model Service]
-    B --> L[Gemini / OpenAI]
-    B --> E[SMTP / Exchange Rate API]
-    B --> WS[Socket.IO Gateways]
+    M["Flutter Mobile App"] -->|REST API| B["NestJS Backend Server"]
+    W["Next.js Admin Portal"] -->|REST API| B
+    B --> T["TypeORM"]
+    T --> P[("PostgreSQL")]
+    B --> R[("Redis")]
+    B --> C["Cloudinary"]
+    B --> G["AI Model Gateway"]
+    G --> S["External Model Service"]
+    B --> L["Gemini / OpenAI"]
+    B --> E["SMTP / Exchange Rate API"]
+    B --> WS["Socket.IO Gateways"]
 ```
 
 Mobile được tổ chức theo feature với các lớp `data`, `domain` và `presentation`. Backend chia module nghiệp vụ độc lập, xử lý qua Controller, Service và Repository. TypeORM thuộc tầng Backend Server; PostgreSQL là hệ quản trị cơ sở dữ liệu.
@@ -144,74 +141,6 @@ HTTP Response ← Response Interceptor ← DTO / Mapper ← Service
 | Infrastructure | PostgreSQL, Redis, Cloudinary, SMTP và tích hợp dịch vụ ngoài |
 
 Backend đăng ký JWT Auth Guard và Permissions Guard toàn cục; ValidationPipe bật whitelist, forbidNonWhitelisted và transform. HttpExceptionFilter, TypeOrmExceptionFilter và ResponseInterceptor chuẩn hóa lỗi và kết quả API.
-
----
-
-<a id="data-model"></a>
-## 🗄️ Mô hình dữ liệu (ERD)
-
-Sơ đồ rút gọn dưới đây mô tả quan hệ thực tế được khai báo trong các TypeORM entity; không thay thế ERD vật lý đầy đủ hoặc danh sách migration.
-
-#### Dữ liệu tài chính
-
-~~~mermaid
-erDiagram
-    USERS ||--o{ WALLETS : owns
-    USERS ||--o{ WALLET_MEMBERS : participates
-    WALLETS ||--o{ WALLET_MEMBERS : contains
-    WALLETS ||--o{ ACCOUNTS : contains
-    ACCOUNTS ||--o{ TRANSACTIONS : records
-    CATEGORIES ||--o{ TRANSACTIONS : classifies
-    ACCOUNTS ||--o{ RECEIPTS : stores
-    RECEIPTS o|--o{ TRANSACTIONS : documents
-    ACCOUNTS ||--o{ TRANSFERS : source
-    ACCOUNTS ||--o{ TRANSFERS : destination
-    WALLETS ||--o{ BUDGETS : defines
-    CATEGORIES ||--o{ BUDGETS : limits
-    BUDGETS ||--o{ BUDGET_PERIODS : tracks
-    WALLETS ||--o{ LOANS : manages
-    ACCOUNTS ||--o{ LOANS : associates
-    LOANS ||--o{ LOAN_PAYMENTS : receives
-    TRANSACTIONS ||--o| EXPENSE_SPLITS : originates
-    EXPENSE_SPLITS ||--o{ SPLIT_PARTICIPANTS : allocates
-    USERS ||--o{ SPLIT_PARTICIPANTS : responds
-    LOANS o|--o{ SPLIT_PARTICIPANTS : links
-~~~
-
-#### Dữ liệu AI
-
-~~~mermaid
-erDiagram
-    USERS ||--o{ CHAT_MESSAGES : sends
-    WALLETS ||--o{ CHAT_MESSAGES : scopes
-    USERS ||--o{ PENDING_ACTIONS : owns
-    WALLETS ||--o{ PENDING_ACTIONS : scopes
-    PENDING_ACTIONS {
-      uuid id PK
-      uuid user_id FK
-      uuid wallet_id FK
-      uuid chat_message_id
-      uuid transaction_id
-      jsonb tool_input
-      jsonb preview_payload
-      string status
-      timestamptz expires_at
-    }
-~~~
-
-Pending action lưu ID tin nhắn và giao dịch liên quan; các trường này không được vẽ như khóa ngoại cưỡng chế vì entity hiện chỉ khai báo cột UUID tùy chọn.
-
-| Nhóm dữ liệu | Entity / bảng tiêu biểu |
-|---|---|
-| Tài chính | Wallet, WalletMember, Account, Transaction, Transfer, Receipt |
-| Ngân sách | Budget, BudgetPeriod |
-| Sổ nợ | Loan, LoanPayment |
-| Chia tiền | ExpenseSplit, SplitParticipant |
-| AI | ChatMessage, PendingAction, AssetTier |
-| Hệ thống | User, UserRole, Role, Permission, RolePermission, Token, Setting, AuditLog |
-| Cộng đồng | Friendship, DirectMessage, MessageReaction, PostReaction, Notification |
-
-Nguồn: [Các module và entity backend](https://github.com/henruysun2511/finora_backend/tree/main/src/modules).
 
 ---
 
@@ -455,15 +384,13 @@ Backend cung cấp WebSocket namespace `/wallets` để phát sự kiện thay �
 
 Lời mời có ba trạng thái `pending`, `accepted`, `rejected`. Entity WalletMember có ràng buộc unique theo cặp walletId và userId. Các thao tác đọc/ghi phải được kiểm tra ở backend, không dựa riêng vào việc ẩn nút trên giao diện.
 
-~~~mermaid
+```mermaid
 flowchart LR
-    A[Chủ ví mời thành viên] --> B[Pending]
-    B -->|Đồng ý| C[Accepted]
-    B -->|Từ chối| D[Rejected]
-    C --> E[Kiểm tra quyền đọc hoặc ghi]
-~~~
-
-Nguồn: [WalletMember](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/wallets/entities/wallet-member.entity.ts), [WalletMemberRole](https://github.com/henruysun2511/finora_backend/blob/main/src/common/enums/wallet-member-role.enum.ts).
+    A["Chủ ví mời thành viên"] --> B["Pending"]
+    B -->|Đồng ý| C["Accepted"]
+    B -->|Từ chối| D["Rejected"]
+    C --> E["Kiểm tra quyền đọc hoặc ghi"]
+```
 
 ---
 
@@ -486,13 +413,13 @@ Backend xác thực PIN nếu được bật, kiểm tra quyền đối với ha
 
 ```mermaid
 flowchart TD
-    A[Chọn tài khoản nguồn và đích] --> B[Xem trước tỷ giá và số tiền nhận]
-    B --> C[Xác nhận và kiểm tra PIN nếu bật]
-    C --> D[Kiểm tra quyền, số dư và tỷ giá]
-    D --> E[Database transaction]
-    E --> F[Cập nhật số dư hai tài khoản và lưu chuyển tiền]
-    F --> G[Commit và phản hồi]
-    E -. Lỗi .-> H[Rollback]
+    A["Chọn tài khoản nguồn và đích"] --> B["Xem trước tỷ giá và số tiền nhận"]
+    B --> C["Xác nhận và kiểm tra PIN nếu bật"]
+    C --> D["Kiểm tra quyền, số dư và tỷ giá"]
+    D --> E["Database transaction"]
+    E --> F["Cập nhật số dư hai tài khoản và lưu chuyển tiền"]
+    F --> G["Commit và phản hồi"]
+    E -->|Lỗi| H["Rollback"]
 ```
 
 <div align="center">
@@ -507,7 +434,7 @@ Với ví dụ minh họa chuyển 300.000 VND giữa hai tài khoản cùng ti�
 
 Với chuyển tiền khác tiền tệ, giá trị nhận phải lấy từ kết quả quy đổi của backend; khi số tiền nhận dự kiến thay đổi, API yêu cầu xem lại trước khi chuyển. Các khoản phí (nếu có) phải được xét riêng theo cấu hình giao dịch.
 
-~~~mermaid
+```mermaid
 sequenceDiagram
     participant U as Flutter
     participant S as TransfersService
@@ -530,9 +457,7 @@ sequenceDiagram
         S->>D: ROLLBACK
         S-->>U: Thông báo lỗi
     end
-~~~
-
-Nguồn: [TransfersService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/transfers/transfers.service.ts).
+```
 
 ---
 
@@ -623,8 +548,6 @@ Ví dụ một hóa đơn 100.000 VND chia đều cho 3 người: mỗi người
 
 Lưu ý: enum SplitType có nhãn percentage, nhưng service tạo phiên hiện chỉ có nhánh chia đều và nhánh nhập số tiền tùy chỉnh; README không khẳng định đã có thuật toán chia theo phần trăm độc lập.
 
-Nguồn: [SplitExpensesService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/split-expenses/split-expenses.service.ts).
-
 ---
 
 <a id="mascot"></a>
@@ -667,8 +590,6 @@ Trong đó totalDebt lấy từ getUserTotalBorrowedDebt. Đây là công thức
 3. Chọn lời chào từ tập quotes của tier.
 4. Khi đồng bộ tiến hóa, so sánh tier hiện tại với tier đã lưu; lần đầu lưu mốc, các lần sau xử lý thay đổi cấp nếu có.
 
-Nguồn: [MascotsService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/mascots/mascots.service.ts).
-
 ---
 
 <a id="ai"></a>
@@ -710,15 +631,15 @@ Query Planner phân tích yêu cầu truy vấn, backend thực thi các truy v�
 
 ```mermaid
 flowchart TD
-    A[Text / Audio / Receipt] --> B[STT / OCR nếu cần]
-    B --> C[Intent Classification]
-    C -->|Add transaction| D[Entity extraction và draft]
-    D --> E[Pending Action]
-    E --> F{Người dùng xác nhận?}
-    F -->|Có| G[Kiểm tra và tạo giao dịch]
-    F -->|Từ chối| H[Đánh dấu từ chối]
-    C -->|Query spending| I[Query Planner và truy vấn nghiệp vụ]
-    C -->|Other| J[Phản hồi phù hợp hoặc yêu cầu làm rõ]
+    A["Text / Audio / Receipt"] --> B["STT / OCR nếu cần"]
+    B --> C["Intent Classification"]
+    C -->|Add transaction| D["Entity extraction và draft"]
+    D --> E["Pending Action"]
+    E --> F{"Người dùng xác nhận?"}
+    F -->|Có| G["Kiểm tra và tạo giao dịch"]
+    F -->|Từ chối| H["Đánh dấu từ chối"]
+    C -->|Query spending| I["Query Planner và truy vấn nghiệp vụ"]
+    C -->|Other| J["Phản hồi phù hợp hoặc yêu cầu làm rõ"]
 ```
 
 Khi xác nhận, backend khóa bản ghi pending action và thực hiện trong một transaction, kiểm tra trạng thái và thời hạn trước khi gọi TransactionsService. Điều này hạn chế việc tạo giao dịch trùng khi người dùng xác nhận đồng thời; lỗi nghiệp vụ có thể rollback để người dùng sửa và thử lại.
@@ -762,16 +683,16 @@ Model được ưu tiên khi gateway khả dụng và kết quả đáp ứng co
 
 ### Phân loại danh mục ba lớp
 
-~~~mermaid
+```mermaid
 flowchart TD
-    A[Danh mục thực tế trong ví] --> B{Người dùng nói rõ tên?}
-    B -->|Có| C[Chọn danh mục phù hợp]
-    B -->|Không| D{Model đủ confidence và ánh xạ được?}
+    A["Danh mục thực tế trong ví"] --> B{"Người dùng nói rõ tên?"}
+    B -->|Có| C["Chọn danh mục phù hợp"]
+    B -->|Không| D{"Model đủ confidence và ánh xạ được?"}
     D -->|Có| C
-    D -->|Không| E{Rule keyword khớp?}
+    D -->|Không| E{"Rule keyword khớp?"}
     E -->|Có danh mục| C
-    E -->|Không có danh mục| F[Gợi ý tên hoặc để người dùng chọn]
-~~~
+    E -->|Không có danh mục| F["Gợi ý tên hoặc để người dùng chọn"]
+```
 
 Không khớp với danh mục thực tế không đồng nghĩa tự tạo danh mục. Người dùng vẫn là người quyết định dữ liệu cuối cùng.
 
@@ -797,18 +718,16 @@ Query Planner kiểm tra tên hàm thuộc tập cho phép thay vì thực thi S
 
 ### Vòng đời Pending Action
 
-~~~mermaid
+```mermaid
 stateDiagram-v2
     [*] --> PENDING
     PENDING --> CONFIRMED: Xác nhận hợp lệ
     PENDING --> REJECTED: Từ chối
     PENDING --> EXPIRED: Hết hạn
     PENDING --> PENDING: Lỗi nghiệp vụ và rollback
-~~~
+```
 
 Pending action lưu toolInput, previewPayload, userId, walletId và expiresAt. Khi xác nhận, kiểm tra quyền, trạng thái, hạn hiệu lực và dữ liệu đã chỉnh sửa; sử dụng row lock trước khi tạo giao dịch. Cách xử lý này giảm nguy cơ ghi trùng do nhấn xác nhận nhiều lần, nhưng không thay thế kiểm thử concurrency thực tế.
-
-Nguồn: [AI Chat services](https://github.com/henruysun2511/finora_backend/tree/main/src/modules/ai-chat/services), [AI Model Config](https://github.com/henruysun2511/finora_backend/blob/main/src/config/ai-model.config.ts), [PendingAction entity](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/ai-chat/entities/pending-action.entity.ts).
 
 ---
 
@@ -838,8 +757,6 @@ Dashboard tổng hợp số liệu dòng tiền, cơ cấu danh mục, sức kh�
 Dashboard còn đánh giá nhóm Needs, Wants, Savings theo tỷ trọng chi tiêu dựa trên phân loại danh mục và mốc 50/30/20. Đây là chỉ báo theo cách triển khai hiện tại, không phải phép đánh giá chuẩn dựa trên thu nhập khả dụng.
 
 Financial Insights phân biệt các trạng thái như không có ngân sách, vượt ngân sách, chi quá nhanh, đúng tiến độ và tiết kiệm tốt; nội dung sinh ra phụ thuộc dữ liệu người dùng.
-
-Nguồn: [DashboardsService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/dashboards/dashboards.service.ts), [InsightGeneratorService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/financial-insights/services/insight-generator.service.ts).
 
 ---
 
@@ -885,8 +802,6 @@ FINORA hỗ trợ quản lý bạn bè, bảng tin, hội thoại, phản ứng 
 | /messages | message:reaction_updated | Server → Room | Thay đổi phản ứng |
 
 Bảng mô tả contract của gateway đã kiểm tra, không xác nhận mức độ tích hợp realtime của từng Flutter screen.
-
-Nguồn: [WalletGateway](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/wallets/gateways/wallet.gateway.ts), [MessagesGateway](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/messages/gateways/messages.gateway.ts).
 
 ---
 
@@ -969,8 +884,6 @@ Các nhóm test Jest và Flutter Test đã có trong repository. Bảng sau là 
 
 Các kịch bản trên là đề xuất cho kiểm thử tích hợp, E2E và phi chức năng. Không công bố pass rate, coverage hoặc SLA khi chưa có báo cáo thực nghiệm.
 
-Nguồn: [Backend tests](https://github.com/henruysun2511/finora_backend/tree/main/test), [Mobile tests](https://github.com/henruysun2511/finora/tree/main/test).
-
 ---
 
 <a id="ai-evaluation"></a>
@@ -997,10 +910,10 @@ Công thức: Accuracy = số dự đoán đúng / tổng số mẫu; F1 = 2 × 
 
 AiMetricsService hỗ trợ theo dõi lượt hội thoại qua AsyncLocalStorage, ghi nhận intent/confidence, nhánh xử lý, fallback, model gateway calls và Gemini calls; kết quả ghi JSON Lines khi bật:
 
-~~~env
+```env
 AI_METRICS_ENABLED=true
 AI_METRICS_DIR=./metrics
-~~~
+```
 
 Chỉ bật tại môi trường phù hợp và rà soát dữ liệu log trước khi chia sẻ công khai.
 
@@ -1017,8 +930,6 @@ Chỉ bật tại môi trường phù hợp và rà soát dữ liệu log trư�
   <img src="docs/images/ai-evaluation.png" alt="Kết quả đánh giá AI thực tế" width="85%">
 </div>
 -->
-
-Nguồn: [AiMetricsService](https://github.com/henruysun2511/finora_backend/blob/main/src/modules/ai-chat/services/ai-metrics.service.ts).
 
 ---
 
@@ -1072,7 +983,7 @@ npm run build
 
 Ảnh giao diện thật chưa được đính kèm trong lần cập nhật tài liệu. Các thẻ HTML img của bản gốc được giữ nguyên để có thể bổ sung trực tiếp tại docs/images/ mà không sửa lại đường dẫn.
 
-~~~text
+```text
 docs/
 └── images/
     ├── overview.png
@@ -1081,7 +992,7 @@ docs/
     ├── ai-pending-action.png
     ├── admin-dashboard.png
     └── ... (xem đường dẫn tại từng mục)
-~~~
+```
 
 Ảnh mobile nên có cùng tỷ lệ và kích thước; ảnh admin dùng ảnh ngang. Sử dụng dữ liệu demo, ẩn token, số điện thoại, email và thông tin tài chính thật. Các ảnh kết quả test và đánh giá AI được comment cho đến khi có số liệu thực tế.
 
