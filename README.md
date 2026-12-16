@@ -21,7 +21,7 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 
 <!-- TODO: Thêm ảnh giới thiệu tổng quan tại đường dẫn bên dưới. -->
 <div align="center">
-  <img src="docs/images/overview.png" alt="FINORA — Tổng quan ứng dụng" width="85%">
+  <img src="finora_ui/images/overview.png" alt="FINORA — Tổng quan ứng dụng" width="85%">
 </div>
 
 ---
@@ -244,6 +244,7 @@ finora_ai/
 finora_ui/
 ├── ai-mascot/               # Mascot showcase & assets
 ├── device-preview/          # Prototype tương tác trên khung thiết bị
+├── images/                  # Ảnh chụp màn hình minh họa README
 ├── logo/                    # Logo SVG thương hiệu
 ├── ui-sample-1..4/          # Các phiên bản giao diện mẫu HTML/CSS
 └── widget-ui/               # Showcase color system & core widgets
@@ -397,9 +398,9 @@ Backend sử dụng JWT Auth Guard và Permissions Guard. Mobile định tuyến
 
 <!-- TODO: ảnh màn hình xác thực và onboarding -->
 <div align="center">
-  <img src="docs/images/login.png" alt="Đăng nhập" width="29%">
-  <img src="docs/images/onboarding-wallet.png" alt="Thiết lập ví ban đầu" width="29%">
-  <img src="docs/images/onboarding-mascot.png" alt="Onboarding Mascot" width="29%">
+  <img src="finora_ui/images/login.png" alt="Đăng nhập" width="29%">
+  <img src="finora_ui/images/onboarding-wallet.png" alt="Thiết lập ví ban đầu" width="29%">
+  <img src="finora_ui/images/onboarding-mascot.png" alt="Onboarding Mascot" width="29%">
 </div>
 
 ---
@@ -412,9 +413,9 @@ FINORA phân biệt ví như một phạm vi quản lý tài chính và các tà
 Backend cung cấp WebSocket namespace `/wallets` để phát sự kiện thay đổi số dư, thành viên và cảnh báo ngân sách.
 
 <div align="center">
-  <img src="docs/images/wallets.png" alt="Danh sách ví" width="29%">
-  <img src="docs/images/wallet-detail.png" alt="Chi tiết ví" width="29%">
-  <img src="docs/images/shared-wallet.png" alt="Ví chung" width="29%">
+  <img src="finora_ui/images/wallets.png" alt="Danh sách ví" width="29%">
+  <img src="finora_ui/images/wallet-detail.png" alt="Chi tiết ví" width="29%">
+  <img src="finora_ui/images/shared-wallet.png" alt="Ví chung" width="29%">
 </div>
 
 ### Phân quyền ví chung (Wallet Membership)
@@ -445,9 +446,9 @@ flowchart LR
 Người dùng ghi nhận giao dịch theo tài khoản và danh mục, tra cứu lịch sử, lọc dữ liệu và xem chi tiết. Backend kiểm tra quyền truy cập trước khi xử lý dữ liệu nghiệp vụ. Giao dịch có thể được tạo trực tiếp hoặc thông qua bản nháp do AI đề xuất.
 
 <div align="center">
-  <img src="docs/images/transactions.png" alt="Lịch sử giao dịch" width="29%">
-  <img src="docs/images/create-transaction.png" alt="Tạo giao dịch" width="29%">
-  <img src="docs/images/transaction-detail.png" alt="Chi tiết giao dịch" width="29%">
+  <img src="finora_ui/images/transactions.png" alt="Lịch sử giao dịch" width="29%">
+  <img src="finora_ui/images/create-transaction.png" alt="Tạo giao dịch" width="29%">
+  <img src="finora_ui/images/transaction-detail.png" alt="Chi tiết giao dịch" width="29%">
 </div>
 
 ### Chuyển tiền đa tiền tệ
@@ -466,9 +467,9 @@ flowchart TD
 ```
 
 <div align="center">
-  <img src="docs/images/transfer.png" alt="Chuyển tiền" width="29%">
-  <img src="docs/images/transfer-history.png" alt="Lịch sử chuyển tiền" width="29%">
-  <img src="docs/images/exchange-rates.png" alt="Tỷ giá ngoại tệ" width="29%">
+  <img src="finora_ui/images/transfer.png" alt="Chuyển tiền" width="29%">
+  <img src="finora_ui/images/transfer-history.png" alt="Lịch sử chuyển tiền" width="29%">
+  <img src="finora_ui/images/exchange-rates.png" alt="Tỷ giá ngoại tệ" width="29%">
 </div>
 
 ### Tính nhất quán dữ liệu khi chuyển tiền
@@ -510,8 +511,8 @@ sequenceDiagram
 Giao dịch định kỳ hỗ trợ cấu hình các khoản thu/chi lặp lại. Backend sử dụng Nest Schedule; scheduler chạy hàng ngày vào nửa đêm để xử lý các giao dịch đến hạn. Người dùng theo dõi cấu hình và chi tiết giao dịch định kỳ từ ứng dụng.
 
 <div align="center">
-  <img src="docs/images/recurring-transactions.png" alt="Danh sách giao dịch định kỳ" width="29%">
-  <img src="docs/images/recurring-form.png" alt="Thiết lập giao dịch định kỳ" width="29%">
+  <img src="finora_ui/images/recurring-transactions.png" alt="Danh sách giao dịch định kỳ" width="29%">
+  <img src="finora_ui/images/recurring-form.png" alt="Thiết lập giao dịch định kỳ" width="29%">
 </div>
 
 ---
@@ -528,9 +529,9 @@ Ngân sách được gắn với ví, danh mục và chu kỳ. Hệ thống duy 
 | Tỷ lệ sử dụng | Chi tiêu / hạn mức hiệu lực × 100% (nếu hạn mức dương) |
 
 <div align="center">
-  <img src="docs/images/budgets.png" alt="Danh sách ngân sách" width="29%">
-  <img src="docs/images/budget-detail.png" alt="Tiến độ và chi tiết ngân sách" width="29%">
-  <img src="docs/images/budget-form.png" alt="Tạo ngân sách" width="29%">
+  <img src="finora_ui/images/budgets.png" alt="Danh sách ngân sách" width="29%">
+  <img src="finora_ui/images/budget-detail.png" alt="Tiến độ và chi tiết ngân sách" width="29%">
+  <img src="finora_ui/images/budget-form.png" alt="Tạo ngân sách" width="29%">
 </div>
 
 ---
@@ -543,9 +544,9 @@ Hệ thống hỗ trợ cho vay (`LENT`), đi vay (`BORROWED`) và trả góp (`
 Các khoản quá hạn được cập nhật khi truy vấn. Hệ thống không cho sửa khoản đã tất toán, hạn chế thay đổi gốc sau khi có thanh toán và chặn xóa khoản đã phát sinh thanh toán. Khoản trả góp không tự thay đổi số dư tiền mặt tại thời điểm khởi tạo theo nhánh xử lý hiện có.
 
 <div align="center">
-  <img src="docs/images/loans.png" alt="Sổ nợ" width="29%">
-  <img src="docs/images/loan-form.png" alt="Tạo khoản vay" width="29%">
-  <img src="docs/images/loan-detail.png" alt="Chi tiết khoản vay và thanh toán" width="29%">
+  <img src="finora_ui/images/loans.png" alt="Sổ nợ" width="29%">
+  <img src="finora_ui/images/loan-form.png" alt="Tạo khoản vay" width="29%">
+  <img src="finora_ui/images/loan-detail.png" alt="Chi tiết khoản vay và thanh toán" width="29%">
 </div>
 
 ---
@@ -576,9 +577,9 @@ stateDiagram-v2
 ```
 
 <div align="center">
-  <img src="docs/images/split-create.png" alt="Tạo phiên chia tiền" width="29%">
-  <img src="docs/images/split-detail.png" alt="Chi tiết và phản hồi chia tiền" width="29%">
-  <img src="docs/images/split-confirm.png" alt="Chốt phiên chia tiền" width="29%">
+  <img src="finora_ui/images/split-create.png" alt="Tạo phiên chia tiền" width="29%">
+  <img src="finora_ui/images/split-detail.png" alt="Chi tiết và phản hồi chia tiền" width="29%">
+  <img src="finora_ui/images/split-confirm.png" alt="Chốt phiên chia tiền" width="29%">
 </div>
 
 ### Phương pháp phân bổ và đồng thuận
@@ -613,11 +614,11 @@ Backend xác định linh vật phù hợp từ tài sản ròng tính theo dữ
 Các ngưỡng là dữ liệu khởi tạo, không phải cấu hình cố định cho mọi môi trường.
 
 <div align="center">
-  <img src="docs/images/mascot-lineup.png" alt="Bảy cấp linh vật mặc định" width="85%">
+  <img src="finora_ui/images/mascot-lineup.png" alt="Bảy cấp linh vật mặc định" width="85%">
 </div>
 <div align="center">
-  <img src="docs/images/mascot-evolution.png" alt="Tiến hóa linh vật" width="29%">
-  <img src="docs/images/mascot-settings.png" alt="Cấu hình AI Mascot" width="29%">
+  <img src="finora_ui/images/mascot-evolution.png" alt="Tiến hóa linh vật" width="29%">
+  <img src="finora_ui/images/mascot-settings.png" alt="Cấu hình AI Mascot" width="29%">
 </div>
 
 ### Cơ chế xác định và tiến hóa
@@ -645,8 +646,8 @@ AI Chat tích hợp lịch sử hội thoại theo ví, bối cảnh tài chính
 Ví dụ minh họa: *"Sáng nay ăn phở 45 nghìn, cà phê 30 nghìn."* Hệ thống phân loại ý định, trích xuất dữ liệu, đối chiếu tài khoản/danh mục của ví và tạo bản nháp giao dịch. Người dùng xem, sửa, xác nhận hoặc từ chối đề xuất.
 
 <div align="center">
-  <img src="docs/images/ai-text.png" alt="Nhập giao dịch bằng văn bản" width="29%">
-  <img src="docs/images/ai-pending-action.png" alt="Xem và xác nhận bản nháp giao dịch" width="29%">
+  <img src="finora_ui/images/ai-text.png" alt="Nhập giao dịch bằng văn bản" width="29%">
+  <img src="finora_ui/images/ai-pending-action.png" alt="Xem và xác nhận bản nháp giao dịch" width="29%">
 </div>
 
 ### Nhập bằng giọng nói và ảnh hóa đơn
@@ -656,9 +657,9 @@ Ví dụ minh họa: *"Sáng nay ăn phở 45 nghìn, cà phê 30 nghìn."* Hệ
 - Media được tích hợp với Cloudinary. STT/OCR phụ thuộc cấu hình và khả dụng của dịch vụ model bên ngoài.
 
 <div align="center">
-  <img src="docs/images/ai-voice.png" alt="Nhập giao dịch bằng giọng nói" width="29%">
-  <img src="docs/images/receipt-capture.png" alt="Chụp hoặc chọn ảnh hóa đơn" width="29%">
-  <img src="docs/images/ai-ocr.png" alt="Kết quả trích xuất hóa đơn" width="29%">
+  <img src="finora_ui/images/ai-voice.png" alt="Nhập giao dịch bằng giọng nói" width="29%">
+  <img src="finora_ui/images/receipt-capture.png" alt="Chụp hoặc chọn ảnh hóa đơn" width="29%">
+  <img src="finora_ui/images/ai-ocr.png" alt="Kết quả trích xuất hóa đơn" width="29%">
 </div>
 
 ### Truy vấn chi tiêu và tư vấn
@@ -666,8 +667,8 @@ Ví dụ minh họa: *"Sáng nay ăn phở 45 nghìn, cà phê 30 nghìn."* Hệ
 Query Planner phân tích yêu cầu truy vấn, backend thực thi các truy vấn được hỗ trợ trong phạm vi người dùng/ví và tạo phản hồi từ dữ liệu tài chính. Người dùng có thể xem nội dung phân tích và biểu đồ được hỗ trợ. Các ý định ngoài phạm vi hoặc chưa rõ được xử lý riêng.
 
 <div align="center">
-  <img src="docs/images/ai-query.png" alt="Truy vấn chi tiêu" width="29%">
-  <img src="docs/images/ai-chart.png" alt="Biểu đồ trong hội thoại AI" width="29%">
+  <img src="finora_ui/images/ai-query.png" alt="Truy vấn chi tiêu" width="29%">
+  <img src="finora_ui/images/ai-chart.png" alt="Biểu đồ trong hội thoại AI" width="29%">
 </div>
 
 ### Luồng xử lý và cơ chế xác nhận
@@ -780,9 +781,7 @@ Pending action lưu toolInput, previewPayload, userId, walletId và expiresAt. K
 Dashboard tổng hợp số liệu dòng tiền, cơ cấu danh mục, sức khỏe ngân sách, nợ, lịch và tài sản ròng qua các endpoint nghiệp vụ. Module Financial Insights hỗ trợ phân tích và tư vấn theo dữ liệu tài chính.
 
 <div align="center">
-  <img src="docs/images/dashboard.png" alt="Dashboard tài chính" width="29%">
-  <img src="docs/images/cashflow-report.png" alt="Báo cáo dòng tiền" width="29%">
-  <img src="docs/images/category-report.png" alt="Báo cáo theo danh mục" width="29%">
+  <img src="finora_ui/images/dashboard.png" alt="Dashboard tài chính" width="29%">
 </div>
 
 ### Chỉ số và phương pháp phân tích
@@ -815,13 +814,13 @@ FINORA hỗ trợ quản lý bạn bè, bảng tin, hội thoại, phản ứng 
 | `/messages` | `message:received`, `message:recalled`, `message:reaction_updated` |
 
 <div align="center">
-  <img src="docs/images/feed.png" alt="Bảng tin" width="29%">
-  <img src="docs/images/friends.png" alt="Bạn bè" width="29%">
-  <img src="docs/images/messages.png" alt="Hội thoại" width="29%">
+  <img src="finora_ui/images/feed.png" alt="Bảng tin" width="29%">
+  <img src="finora_ui/images/friends.png" alt="Bạn bè" width="29%">
+  <img src="finora_ui/images/messages.png" alt="Hội thoại" width="29%">
 </div>
 <div align="center">
-  <img src="docs/images/chat-detail.png" alt="Chi tiết tin nhắn" width="29%">
-  <img src="docs/images/notifications.png" alt="Thông báo" width="29%">
+  <img src="finora_ui/images/chat-detail.png" alt="Trả lời ảnh trong hội thoại" width="29%">
+  <img src="finora_ui/images/notifications.png" alt="Thông báo" width="29%">
 </div>
 
 ### Danh sách sự kiện Socket.IO
@@ -862,15 +861,15 @@ Web Admin Portal được phát triển bằng Next.js, cung cấp các trang qu
 | `/admin/audit-logs` | Nhật ký hoạt động |
 
 <div align="center">
-  <img src="docs/images/admin-dashboard.png" alt="Admin Dashboard" width="90%">
+  <img src="finora_ui/images/admin-dashboard.png" alt="Admin Dashboard" width="90%">
 </div>
 <div align="center">
-  <img src="docs/images/admin-users.png" alt="Quản lý người dùng" width="48%">
-  <img src="docs/images/admin-categories.png" alt="Quản lý danh mục" width="48%">
+  <img src="finora_ui/images/admin-users.png" alt="Quản lý người dùng" width="48%">
+  <img src="finora_ui/images/admin-categories.png" alt="Quản lý danh mục" width="48%">
 </div>
 <div align="center">
-  <img src="docs/images/admin-mascots.png" alt="Quản lý Mascot" width="48%">
-  <img src="docs/images/admin-audit-logs.png" alt="Audit Logs" width="48%">
+  <img src="finora_ui/images/admin-mascots.png" alt="Quản lý Mascot" width="48%">
+  <img src="finora_ui/images/admin-audit-logs.png" alt="Audit Logs" width="48%">
 </div>
 
 ---
