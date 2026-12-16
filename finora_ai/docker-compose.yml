@@ -1,0 +1,12 @@
+services:
+  ai-service:
+    build: .
+    container_name: finora-ai-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./.cache/huggingface:/root/.cache/huggingface
+    env_file:
+      - .env
+    restart: unless-stopped

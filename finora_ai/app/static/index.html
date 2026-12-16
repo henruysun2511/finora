@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Expense Studio - Test Lab</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354a;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: #6366f1;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.15);
+      --emerald: #10b981;
+      --emerald-light: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --rose-light: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-light: rgba(245, 158, 11, 0.15);
+      --cyan: #06b6d4;
+      --radius: 14px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    .api-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .api-link:hover {
+      color: var(--text-main);
+      background: var(--bg-card);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tabs Bar */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 180px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Tab Content Panes */
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layout for Panels */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+      .tabs-nav {
+        justify-content: flex-start;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #fff;
+    }
+    .btn-rose:hover {
+      background: #e11d48;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Camera & Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 30px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(30, 41, 59, 0.4);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .dropzone-icon {
+      font-size: 40px;
+    }
+
+    .preview-box {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      position: relative;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-box img, .preview-box video {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+    }
+
+    /* OCR Result Receipt View */
+    .receipt-container {
+      background: #fff;
+      color: #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .receipt-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .receipt-header p {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .receipt-table th {
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 4px;
+      color: #475569;
+    }
+
+    .receipt-table td {
+      padding: 6px 4px;
+      border-bottom: 1px dashed #f1f5f9;
+    }
+
+    .receipt-summary {
+      border-top: 2px dashed #cbd5e1;
+      padding-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .receipt-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    .receipt-bank {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.76rem;
+      color: #334155;
+    }
+
+    /* Json viewer */
+    .json-code {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      max-height: 380px;
+      border: 1px solid var(--border-color);
+      white-space: pre-wrap;
+    }
+
+    /* Voice Tab */
+    .voice-visualizer {
+      height: 90px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .wave-bar {
+      width: 4px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: height 0.1s ease;
+    }
+
+    .wave-bar.active {
+      animation: wave 0.8s infinite ease-in-out alternate;
+    }
+
+    @keyframes wave {
+      0% { height: 10px; background: var(--primary); }
+      50% { height: 50px; background: #a855f7; }
+      100% { height: 75px; background: #ec4899; }
+    }
+
+    /* Persona Chat */
+    .persona-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .persona-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .persona-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .persona-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+    }
+
+    .persona-avatar {
+      font-size: 28px;
+    }
+
+    .persona-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .persona-tagline {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    /* Chat Messages Box */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 480px;
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chat-bubble.user .chat-meta {
+      color: rgba(255, 255, 255, 0.8);
+      justify-content: flex-end;
+    }
+
+    .chat-input-bar {
+      padding: 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .quick-chip {
+      white-space: nowrap;
+      font-size: 0.74rem;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quick-chip:hover {
+      color: #fff;
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Details Toggle */
+    .tab-subtoggle {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-btn {
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      background: var(--bg-card);
+      color: #fff;
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <h1>AI Expense Studio</h1>
+        <p>Interactive Test Lab • OCR, Voice & Persona LLM</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <div class="status-badge" id="backendStatus">
+        <span class="status-dot"></span>
+        <span id="backendStatusText">Backend Online</span>
+      </div>
+      <a href="/docs" target="_blank" class="api-link">
+        <span>Swagger API</span> ↗
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-ocr')">
+        <span>📸</span> Nhận Diện Hóa Đơn (OCR)
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-voice')">
+        <span>🎙️</span> Voice Bóc Tách Chi Tiêu
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-persona')">
+        <span>🤖</span> Chat LLM Đa Cá Tính
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-sms')">
+        <span>📩</span> Phân Tích SMS Ngân Hàng
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: OCR HÓA ĐƠN ==================== -->
+    <section id="tab-ocr" class="tab-pane active">
+      <div class="grid-2col">
+        <!-- Input Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>📷</span> Nguồn Hình Ảnh Hóa Đơn</div>
+              <div class="card-subtitle">Chụp trực tiếp từ Webcam hoặc kéo thả/chọn ảnh</div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-secondary btn-sm" id="btnToggleCamera" onclick="toggleCamera()">
+                <span>🎥</span> Bật Camera
+              </button>
+            </div>
+          </div>
+
+          <!-- Video live feed (hidden initially) -->
+          <div id="cameraContainer" style="display: none; margin-bottom: 14px;">
+            <div class="preview-box">
+              <video id="webcamVideo" autoplay playsinline></video>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button class="btn btn-rose btn-sm" style="flex:1;" onclick="takePhoto()">
+                <span>📸</span> Chụp Ảnh Hóa Đơn
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="stopCamera()">
+                Đóng
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div class="dropzone" id="ocrDropzone" onclick="document.getElementById('ocrFileInput').click()">
+            <div class="dropzone-icon">🧾</div>
+            <div>
+              <strong>Kéo thả ảnh hóa đơn vào đây</strong>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+                Hỗ trợ JPG, PNG, WEBP • Hoặc bấm để tải từ máy tính
+              </div>
+            </div>
+            <input type="file" id="ocrFileInput" accept="image/*" style="display: none;" onchange="handleOcrFileSelect(event)">
+          </div>
+
+          <!-- Preview & Action -->
+          <div id="ocrPreviewContainer" style="display: none; margin-top: 16px;">
+            <div class="preview-box" style="margin-bottom: 12px;">
+              <img id="ocrPreviewImg" src="" alt="Preview">
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-primary" id="btnProcessOcr" style="flex: 1;" onclick="processOcrReceipt()">
+                <span>⚡</span> Bóc Tách Hóa Đơn (PaddleOCR + Gemini)
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="clearOcrSelection()">
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Result Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>📋</span> Kết Quả Nhận Diện & Bóc Tách</div>
+              <div class="card-subtitle">Trích xuất cấu trúc tự động bởi Gemini AI</div>
+            </div>
+            <div class="tab-subtoggle" id="ocrViewToggle" style="display: none;">
+              <button class="sub-btn active" onclick="switchOcrView('bill')">Phiếu Hóa Đơn</button>
+              <button class="sub-btn" onclick="switchOcrView('json')">JSON Data</button>
+            </div>
+          </div>
+
+          <!-- Loading state -->
+          <div id="ocrLoading" style="display: none; text-align: center; padding: 40px 0;">
+            <div class="spinner" style="width: 32px; height: 32px; margin: 0 auto 16px; border-width: 3px;"></div>
+            <div style="font-weight: 600;" id="ocrLoadingStatus">Đang xử lý PaddleOCR & Gemini...</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">Vui lòng đợi vài giây trong khi AI nhận diện chữ và phân tích cấu trúc</div>
+          </div>
+
+          <!-- Empty placeholder -->
+          <div id="ocrPlaceholder" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.6;">🧾</div>
+            <p>Chưa có dữ liệu hóa đơn nào được bóc tách.</p>
+            <p style="font-size: 0.78rem; margin-top: 4px;">Hãy chụp ảnh hoặc chọn ảnh hóa đơn để bắt đầu kiểm tra!</p>
+          </div>
+
+          <!-- Result: Formatted Bill View -->
+          <div id="ocrBillResult" style="display: none;">
+            <div class="receipt-container">
+              <div class="receipt-header">
+                <h3 id="receiptMerchant">TÊN CỬA HÀNG</h3>
+                <p id="receiptAddress">Địa chỉ...</p>
+                <p id="receiptCustomer" style="margin-top: 4px; font-weight: 600;"></p>
+              </div>
+
+              <table class="receipt-table">
+                <thead>
+                  <tr>
+                    <th>Mặt hàng</th>
+                    <th style="text-align: center;">SL</th>
+                    <th style="text-align: right;">Đơn giá</th>
+                    <th style="text-align: right;">T.Tiền</th>
+                  </tr>
+                </thead>
+                <tbody id="receiptItemsBody">
+                  <!-- Injected rows -->
+                </tbody>
+              </table>
+
+              <div class="receipt-summary">
+                <div class="receipt-row" id="receiptSubtotalRow">
+                  <span>Tạm tính:</span>
+                  <span id="receiptSubtotal">0 đ</span>
+                </div>
+                <div class="receipt-row" id="receiptTaxRow">
+                  <span>Thuế (VAT):</span>
+                  <span id="receiptTax">0 đ</span>
+                </div>
+                <div class="receipt-row receipt-total">
+                  <span>TỔNG CỘNG:</span>
+                  <span id="receiptTotal" style="color: #6366f1;">0 đ</span>
+                </div>
+              </div>
+
+              <div class="receipt-bank" id="receiptBankBox" style="display: none;">
+                <strong>💳 Chuyển khoản ngân hàng:</strong><br>
+                Ngân hàng: <span id="receiptBankName">-</span><br>
+                Chủ TK: <span id="receiptBankAccountName">-</span><br>
+                Số TK: <span id="receiptBankAccountNum" style="font-weight: 700;">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result: Raw JSON View -->
+          <div id="ocrJsonResult" style="display: none;">
+            <pre class="json-code" id="ocrJsonCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOICE BÓC TÁCH ==================== -->
+    <section id="tab-voice" class="tab-pane">
+      <div class="grid-2col">
+        <!-- Voice Input Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>🎙️</span> Ghi Âm Giọng Nói Chi Tiêu</div>
+              <div class="card-subtitle">Gemini Audio tự động hiểu tiếng lóng (cành, củ, lít) và ngoại tệ</div>
+            </div>
+          </div>
+
+          <!-- Audio Wave Visualizer -->
+          <div class="voice-visualizer" id="voiceVisualizer">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+
+          <!-- Timer & Status -->
+          <div style="text-align: center; margin: 16px 0;">
+            <div id="recordTimer" style="font-size: 1.8rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text-main);">00:00</div>
+            <div id="recordStatus" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Sẵn sàng ghi âm</div>
+          </div>
+
+          <!-- Record Control Buttons -->
+          <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+            <button class="btn btn-rose" id="btnStartRecord" onclick="startVoiceRecording()">
+              <span>🔴</span> Bắt Đầu Ghi Âm
+            </button>
+            <button class="btn btn-secondary" id="btnStopRecord" style="display: none;" onclick="stopVoiceRecording()">
+              <span>⏹️</span> Dừng Ghi Âm
+            </button>
+          </div>
+
+          <!-- Audio playback -->
+          <div id="audioPlaybackBox" style="display: none; margin-bottom: 20px; text-align: center;">
+            <audio id="recordedAudioPlayer" controls style="width: 100%; border-radius: 8px;"></audio>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="btnSubmitVoice" onclick="submitVoiceReceipt()">
+              <span>⚡</span> Bóc Tách Hóa Đơn Từ Bản Ghi Âm
+            </button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+          <!-- Or Upload file -->
+          <div>
+            <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 8px;">Hoặc tải lên file ghi âm có sẵn:</div>
+            <input type="file" id="voiceFileInput" class="input-field" accept="audio/*" onchange="handleVoiceFileUpload(event)">
+          </div>
+
+          <!-- Prompt tips -->
+          <div style="margin-top: 16px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 10px; padding: 12px;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: #818cf8; margin-bottom: 4px;">💡 Mẫu câu nói test nhanh:</div>
+            <ul style="font-size: 0.74rem; color: var(--text-muted); padding-left: 18px; line-height: 1.6;">
+              <li><em>"Hôm nay ăn phở bò hết 50 cành với cốc trà đá 5k"</em></li>
+              <li><em>"Mua cái áo sơ mi 200 đô và đôi tất 30 nghìn"</em></li>
+              <li><em>"Đi đổ xăng xe máy hết một lít với thay dầu nhớt 120k"</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Voice Result Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>📊</span> Kết Quả Phân Tích Giọng Nói</div>
+              <div class="card-subtitle">Hóa đơn có cấu trúc trích xuất từ âm thanh</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnCopyVoiceJson" style="display: none;" onclick="copyJson('voiceJsonCode')">
+              Copy JSON
+            </button>
+          </div>
+
+          <!-- Loading state -->
+          <div id="voiceLoading" style="display: none; text-align: center; padding: 40px 0;">
+            <div class="spinner" style="width: 32px; height: 32px; margin: 0 auto 16px; border-width: 3px;"></div>
+            <div style="font-weight: 600;">Gemini đang phân tích âm thanh & từ lóng...</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">Đang bóc tách số tiền, danh sách món và chuẩn hóa ngoại tệ</div>
+          </div>
+
+          <!-- Empty placeholder -->
+          <div id="voicePlaceholder" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.6;">🎙️</div>
+            <p>Chưa có dữ liệu âm thanh nào được phân tích.</p>
+            <p style="font-size: 0.78rem; margin-top: 4px;">Bấm ghi âm hoặc tải file âm thanh lên để xem AI bóc tách.</p>
+          </div>
+
+          <!-- Voice Structured Result -->
+          <div id="voiceResultBox" style="display: none;">
+            <div style="background: var(--bg-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Tổng chi tiêu nhận diện</div>
+              <div id="voiceTotalAmount" style="font-size: 1.8rem; font-weight: 800; color: #10b981; margin: 4px 0;">0 VND</div>
+              <div id="voiceCurrency" style="font-size: 0.78rem; color: var(--text-muted);">Đơn vị: VND</div>
+            </div>
+
+            <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;">Các khoản chi bóc tách:</div>
+            <div id="voiceItemsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+              <!-- Dynamic item badges -->
+            </div>
+
+            <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;">Raw JSON Output:</div>
+            <pre class="json-code" id="voiceJsonCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CHAT LLM PERSONA ==================== -->
+    <section id="tab-persona" class="tab-pane">
+      <div class="grid-2col">
+        <!-- Settings & Context -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>🎭</span> Chọn Tính Cách (Persona)</div>
+              <div class="card-subtitle">AI sẽ phản ứng theo đúng tính cách và bối cảnh ví của bạn</div>
+            </div>
+          </div>
+
+          <!-- Persona Cards -->
+          <div class="persona-selector" id="personaCardsContainer">
+            <!-- Dynamic persona cards -->
+          </div>
+
+          <!-- Custom Prompt Box (shown only when custom persona selected) -->
+          <div id="customPersonaBox" style="display: none; margin-bottom: 16px;">
+            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px;">System Prompt Tự Chọn:</label>
+            <textarea id="customPromptInput" class="textarea-field" rows="3" placeholder="Nhập tính cách AI bạn muốn, ví dụ: Bạn là một cố vấn tài chính người ngoài hành tinh..."></textarea>
+          </div>
+
+          <!-- Context Settings -->
+          <div style="background: var(--bg-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border-color); margin-top: 10px;">
+            <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+              <span>💰</span> Bối Cảnh Tài Chính Người Dùng
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label style="font-size: 0.76rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Số dư ví hiện tại (VND):</label>
+                <input type="number" id="contextBalance" class="input-field" value="85000" step="5000" placeholder="VD: 50000">
+              </div>
+              <div>
+                <label style="font-size: 0.76rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Ngân sách tháng (VND):</label>
+                <input type="number" id="contextBudget" class="input-field" value="3000000" step="100000" placeholder="VD: 3000000">
+              </div>
+            </div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 8px;">
+              💡 <em>Mẹo: Đổi số dư còn 20,000 VND và hỏi mua đồ để nghe AI "mắng" hoặc khuyên bảo!</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="card" style="padding: 16px; display: flex; flex-direction: column;">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="activePersonaAvatar" style="font-size: 28px;">👵</span>
+              <div>
+                <div class="card-title" id="activePersonaName">Mẹ Nghiêm Khắc</div>
+                <div class="card-subtitle" id="activePersonaTagline">Tiết kiệm là quốc sách!</div>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="clearChatHistory()">
+              <span>🔄</span> Xóa Hội Thoại
+            </button>
+          </div>
+
+          <!-- Chat messages box -->
+          <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+              <!-- Initial Welcome message -->
+              <div class="chat-bubble assistant">
+                <div class="chat-meta">
+                  <span id="welcomeAvatar">👵</span>
+                  <span id="welcomeName">Mẹ Nghiêm Khắc</span>
+                </div>
+                <div id="welcomeText">
+                  Chào con! Mẹ thấy số dư ví của con hiện tại còn 85,000 VND thôi đấy. Có chuyện gì cần mẹ khuyên hay tính mua sắm gì linh tinh nữa không?
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Prompts Chips -->
+            <div class="quick-chips">
+              <button class="quick-chip" onclick="sendQuickPrompt('Mẹ ơi con vừa order cốc trà sữa 70k full topping')">🧋 Vừa order trà sữa 70k...</button>
+              <button class="quick-chip" onclick="sendQuickPrompt('Tài khoản còn đúng 50k, làm sao sống qua tuần này?')">🍜 Còn 50k sống sao qua tuần?</button>
+              <button class="quick-chip" onclick="sendQuickPrompt('Tháng này lương 15 triệu thì nên phân bổ chi tiêu thế nào?')">📊 Lương 15 triệu nên phân bổ sao?</button>
+              <button class="quick-chip" onclick="sendQuickPrompt('Tao vừa mua đôi sneaker 3 củ để tự thưởng sinh nhật')">👟 Vừa mua sneaker 3 củ tự thưởng</button>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-bar">
+              <input type="text" id="chatInputText" class="input-field" placeholder="Nhập câu hỏi hoặc tâm sự về chi tiêu... (Nhấn Enter để gửi)" onkeydown="if(event.key==='Enter') sendChatMessage()">
+              <button class="btn btn-primary" id="btnSendChat" onclick="sendChatMessage()">
+                <span>Gửi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SMS PARSER ==================== -->
+    <section id="tab-sms" class="tab-pane">
+      <div class="grid-2col">
+        <!-- Input Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>📩</span> Phân Tích SMS Biến Động Số Dư</div>
+              <div class="card-subtitle">Trích xuất giao dịch từ tin nhắn SMS Banking</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              Dán nội dung tin nhắn SMS:
+            </label>
+            <textarea id="smsInputText" class="textarea-field" rows="5" placeholder="Dán tin nhắn SMS biến động số dư Vietcombank, Techcombank, MBBank... vào đây"></textarea>
+          </div>
+
+          <!-- Quick Samples -->
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">Chọn mẫu tin nhắn test nhanh:</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; font-size: 0.74rem;" onclick="setSmsSample(1)">
+                📌 VCB: -250,000VND vao 12:30 20/09/2026. SD: 4,520,000VND. ND: Thanh toan tien an trua Highland Coffee
+              </button>
+              <button class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; font-size: 0.74rem;" onclick="setSmsSample(2)">
+                📌 MB: TK 123456789 GD: +15,000,000VND 10/09/26 09:15. So du: 18,250,000VND. ND: CONG TY ABC TRA LUONG THANG 9
+              </button>
+              <button class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; font-size: 0.74rem;" onclick="setSmsSample(3)">
+                📌 TCB: TK 1903... GD: -1,200,000VND 15/09/26 18:40. ND: TIEN DIEN NUOC THANG 9/2026
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%;" id="btnParseSms" onclick="parseSmsNotification()">
+            <span>⚡</span> Trích Xuất Dữ Liệu Giao Dịch
+          </button>
+        </div>
+
+        <!-- Result Area -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>📑</span> Dữ Liệu Bóc Tách Được</div>
+              <div class="card-subtitle">Chuẩn hóa cấu trúc tài chính</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnCopySmsJson" style="display: none;" onclick="copyJson('smsJsonCode')">
+              Copy JSON
+            </button>
+          </div>
+
+          <div id="smsLoading" style="display: none; text-align: center; padding: 40px 0;">
+            <div class="spinner" style="width: 32px; height: 32px; margin: 0 auto 16px; border-width: 3px;"></div>
+            <div style="font-weight: 600;">Đang bóc tách thông tin SMS...</div>
+          </div>
+
+          <div id="smsPlaceholder" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <div style="font-size: 48px; margin-bottom: 12px; opacity: 0.6;">📩</div>
+            <p>Chưa có tin nhắn nào được bóc tách.</p>
+            <p style="font-size: 0.78rem; margin-top: 4px;">Dán SMS hoặc chọn mẫu thử bên trái để kiểm tra.</p>
+          </div>
+
+          <div id="smsResultBox" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Ngân Hàng</div>
+                <div id="smsResBank" style="font-weight: 700; font-size: 1rem; color: #38bdf8;">-</div>
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Loại Giao Dịch</div>
+                <div id="smsResType" style="font-weight: 700; font-size: 1rem;">-</div>
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Số Tiền</div>
+                <div id="smsResAmount" style="font-weight: 800; font-size: 1.15rem; color: #10b981;">0 đ</div>
+              </div>
+              <div style="background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Danh Mục Dự Đoán</div>
+                <div id="smsResCategory" style="font-weight: 700; font-size: 1rem; color: #f59e0b;">-</div>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-card); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 14px;">
+              <div style="font-size: 0.72rem; color: var(--text-muted);">Mô Tả Giao Dịch:</div>
+              <div id="smsResDesc" style="font-weight: 600; font-size: 0.9rem; margin-top: 2px;">-</div>
+              <div id="smsResBalance" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">Số dư sau GD: -</div>
+            </div>
+
+            <pre class="json-code" id="smsJsonCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Global States
+    let currentSelectedFile = null;
+    let cameraStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioBlob = null;
+    let recordTimerInterval = null;
+    let recordSeconds = 0;
+    let activePersona = "nora";
+    let personasList = [];
+    let chatHistory = [];
+
+    // Health Check on Load
+    window.addEventListener('DOMContentLoaded', async () => {
+      checkHealth();
+      loadPersonas();
+      setupDragDrop();
+    });
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('backendStatus').style.background = 'rgba(16, 185, 129, 0.15)';
+          document.getElementById('backendStatusText').textContent = 'Backend Online (v' + (data.version || '0.2.0') + ')';
+        }
+      } catch (err) {
+        document.getElementById('backendStatus').style.background = 'rgba(244, 63, 94, 0.15)';
+        document.getElementById('backendStatus').style.color = '#f43f5e';
+        document.getElementById('backendStatusText').textContent = 'Backend Disconnected';
+      }
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      
+      const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (activeBtn) activeBtn.classList.add('active');
+      
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add('active');
+
+      if (tabId !== 'tab-ocr' && cameraStream) {
+        stopCamera();
+      }
+    }
+
+    // ==================== OCR / CAMERA LOGIC ====================
+    async function toggleCamera() {
+      const container = document.getElementById('cameraContainer');
+      if (container.style.display === 'none') {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          const video = document.getElementById('webcamVideo');
+          video.srcObject = cameraStream;
+          container.style.display = 'block';
+          document.getElementById('ocrDropzone').style.display = 'none';
+        } catch (err) {
+          alert('Không thể truy cập Camera: ' + err.message);
+        }
+      } else {
+        stopCamera();
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraContainer').style.display = 'none';
+      document.getElementById('ocrDropzone').style.display = 'flex';
+    }
+
+    function takePhoto() {
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      canvas.toBlob((blob) => {
+        currentSelectedFile = new File([blob], "captured_receipt.jpg", { type: "image/jpeg" });
+        showOcrPreview(canvas.toDataURL('image/jpeg'));
+        stopCamera();
+      }, 'image/jpeg', 0.95);
+    }
+
+    function setupDragDrop() {
+      const dropzone = document.getElementById('ocrDropzone');
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dragover');
+        }, false);
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+        }, false);
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          handleImageFile(files[0]);
+        }
+      });
+    }
+
+    function handleOcrFileSelect(e) {
+      if (e.target.files.length > 0) {
+        handleImageFile(e.target.files[0]);
+      }
+    }
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Vui lòng chọn file hình ảnh (JPG, PNG, WEBP).');
+        return;
+      }
+      currentSelectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        showOcrPreview(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showOcrPreview(dataUrl) {
+      document.getElementById('ocrPreviewImg').src = dataUrl;
+      document.getElementById('ocrPreviewContainer').style.display = 'block';
+      document.getElementById('ocrDropzone').style.display = 'none';
+    }
+
+    function clearOcrSelection() {
+      currentSelectedFile = null;
+      document.getElementById('ocrFileInput').value = '';
+      document.getElementById('ocrPreviewContainer').style.display = 'none';
+      document.getElementById('ocrDropzone').style.display = 'flex';
+    }
+
+    async function processOcrReceipt() {
+      if (!currentSelectedFile) {
+        alert('Vui lòng chọn hoặc chụp một ảnh hóa đơn trước.');
+        return;
+      }
+
+      const btn = document.getElementById('btnProcessOcr');
+      const loading = document.getElementById('ocrLoading');
+      const placeholder = document.getElementById('ocrPlaceholder');
+      const billResult = document.getElementById('ocrBillResult');
+      const jsonResult = document.getElementById('ocrJsonResult');
+      const toggle = document.getElementById('ocrViewToggle');
+
+      btn.disabled = true;
+      placeholder.style.display = 'none';
+      billResult.style.display = 'none';
+      jsonResult.style.display = 'none';
+      loading.style.display = 'block';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', currentSelectedFile);
+
+        const res = await fetch('/api/v1/ocr/receipt', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Lỗi HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        renderOcrBill(data);
+        toggle.style.display = 'flex';
+        switchOcrView('bill');
+      } catch (err) {
+        alert('Lỗi bóc tách hóa đơn: ' + err.message);
+        placeholder.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        loading.style.display = 'none';
+      }
+    }
+
+    function renderOcrBill(data) {
+      document.getElementById('receiptMerchant').textContent = data.merchant_name || 'HÓA ĐƠN BÁN LẺ';
+      document.getElementById('receiptAddress').textContent = data.merchant_address || '';
+      document.getElementById('receiptCustomer').textContent = data.customer_name ? 'Khách hàng: ' + data.customer_name : '';
+
+      const itemsBody = document.getElementById('receiptItemsBody');
+      itemsBody.innerHTML = '';
+      if (data.items && data.items.length > 0) {
+        data.items.forEach(item => {
+          const tr = document.createElement('tr');
+          const qty = item.quantity !== null ? item.quantity : 1;
+          const unit = item.unit_price !== null ? formatCurrency(item.unit_price) : '-';
+          const tot = item.total !== null ? formatCurrency(item.total) : '-';
+          tr.innerHTML = `
+            <td style="font-weight: 500;">${escapeHtml(item.name || 'Mặt hàng')}</td>
+            <td style="text-align: center;">${qty}</td>
+            <td style="text-align: right;">${unit}</td>
+            <td style="text-align: right; font-weight: 600;">${tot}</td>
+          `;
+          itemsBody.appendChild(tr);
+        });
+      } else {
+        itemsBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #94a3b8;">Không phát hiện danh sách món</td></tr>`;
+      }
+
+      document.getElementById('receiptSubtotal').textContent = data.subtotal ? formatCurrency(data.subtotal) : '-';
+      document.getElementById('receiptTax').textContent = data.tax ? formatCurrency(data.tax) : '0 đ';
+      document.getElementById('receiptTotal').textContent = formatCurrency(data.total_amount || 0) + ' ' + (data.currency || 'VND');
+
+      // Bank info
+      const bankBox = document.getElementById('receiptBankBox');
+      if (data.bank_name || data.bank_account_number) {
+        bankBox.style.display = 'block';
+        document.getElementById('receiptBankName').textContent = data.bank_name || '-';
+        document.getElementById('receiptBankAccountName').textContent = data.bank_account_name || '-';
+        document.getElementById('receiptBankAccountNum').textContent = data.bank_account_number || '-';
+      } else {
+        bankBox.style.display = 'none';
+      }
+
+      // JSON
+      document.getElementById('ocrJsonCode').textContent = JSON.stringify(data, null, 2);
+    }
+
+    function switchOcrView(view) {
+      const bill = document.getElementById('ocrBillResult');
+      const json = document.getElementById('ocrJsonResult');
+      const btns = document.querySelectorAll('#ocrViewToggle .sub-btn');
+      btns.forEach(b => b.classList.remove('active'));
+
+      if (view === 'bill') {
+        bill.style.display = 'block';
+        json.style.display = 'none';
+        btns[0].classList.add('active');
+      } else {
+        bill.style.display = 'none';
+        json.style.display = 'block';
+        btns[1].classList.add('active');
+      }
+    }
+
+    // ==================== VOICE RECORDING LOGIC ====================
+    async function startVoiceRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordedAudioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+          const audioUrl = URL.createObjectURL(recordedAudioBlob);
+          const player = document.getElementById('recordedAudioPlayer');
+          player.src = audioUrl;
+          document.getElementById('audioPlaybackBox').style.display = 'block';
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        recordSeconds = 0;
+        document.getElementById('recordTimer').textContent = '00:00';
+        document.getElementById('recordStatus').textContent = '🔴 Đang ghi âm... Hãy nói chi tiêu của bạn';
+        document.getElementById('btnStartRecord').style.display = 'none';
+        document.getElementById('btnStopRecord').style.display = 'inline-flex';
+        document.getElementById('audioPlaybackBox').style.display = 'none';
+
+        // Animate wave bars
+        document.querySelectorAll('.wave-bar').forEach(b => b.classList.add('active'));
+
+        recordTimerInterval = setInterval(() => {
+          recordSeconds++;
+          const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+          const secs = String(recordSeconds % 60).padStart(2, '0');
+          document.getElementById('recordTimer').textContent = `${mins}:${secs}`;
+        }, 1000);
+
+      } catch (err) {
+        alert('Không thể truy cập Microphone: ' + err.message);
+      }
+    }
+
+    function stopVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      clearInterval(recordTimerInterval);
+      document.getElementById('btnStartRecord').style.display = 'inline-flex';
+      document.getElementById('btnStopRecord').style.display = 'none';
+      document.getElementById('recordStatus').textContent = 'Đã dừng ghi âm. Bấm "Bóc tách" bên dưới để kiểm tra.';
+      document.querySelectorAll('.wave-bar').forEach(b => b.classList.remove('active'));
+    }
+
+    function handleVoiceFileUpload(e) {
+      if (e.target.files.length > 0) {
+        recordedAudioBlob = e.target.files[0];
+        const audioUrl = URL.createObjectURL(recordedAudioBlob);
+        const player = document.getElementById('recordedAudioPlayer');
+        player.src = audioUrl;
+        document.getElementById('audioPlaybackBox').style.display = 'block';
+        document.getElementById('recordStatus').textContent = `Đã nạp file: ${recordedAudioBlob.name}`;
+      }
+    }
+
+    async function submitVoiceReceipt() {
+      if (!recordedAudioBlob) {
+        alert('Vui lòng ghi âm hoặc tải file âm thanh lên trước.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitVoice');
+      const loading = document.getElementById('voiceLoading');
+      const placeholder = document.getElementById('voicePlaceholder');
+      const resultBox = document.getElementById('voiceResultBox');
+      const copyBtn = document.getElementById('btnCopyVoiceJson');
+
+      btn.disabled = true;
+      placeholder.style.display = 'none';
+      resultBox.style.display = 'none';
+      copyBtn.style.display = 'none';
+      loading.style.display = 'block';
+
+      try {
+        const formData = new FormData();
+        const ext = recordedAudioBlob.name ? recordedAudioBlob.name.split('.').pop() : 'mp3';
+        formData.append('file', recordedAudioBlob, `voice_record.${ext}`);
+
+        const res = await fetch('/api/v1/voice/receipt', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Lỗi HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        renderVoiceResult(data);
+        resultBox.style.display = 'block';
+        copyBtn.style.display = 'inline-flex';
+      } catch (err) {
+        alert('Lỗi bóc tách hóa đơn giọng nói: ' + err.message);
+        placeholder.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        loading.style.display = 'none';
+      }
+    }
+
+    function renderVoiceResult(data) {
+      document.getElementById('voiceTotalAmount').textContent = formatCurrency(data.total_amount || 0) + ' ' + (data.currency || 'VND');
+      document.getElementById('voiceCurrency').textContent = `Đơn vị tiền tệ: ${data.currency || 'VND'} | Cửa hàng: ${data.merchant_name || 'Không xác định'}`;
+
+      const list = document.getElementById('voiceItemsList');
+      list.innerHTML = '';
+      if (data.items && data.items.length > 0) {
+        data.items.forEach(item => {
+          const div = document.createElement('div');
+          div.style.cssText = 'background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);';
+          div.innerHTML = `
+            <div>
+              <div style="font-weight: 600; font-size: 0.88rem;">${escapeHtml(item.name || 'Khoản chi')}</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted);">Số lượng: ${item.quantity || 1} × ${formatCurrency(item.unit_price || 0)}</div>
+            </div>
+            <div style="font-weight: 700; color: #34d399;">${formatCurrency(item.total || 0)}</div>
+          `;
+          list.appendChild(div);
+        });
+      } else {
+        list.innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem;">Không có chi tiết mặt hàng cụ thể</div>';
+      }
+
+      document.getElementById('voiceJsonCode').textContent = JSON.stringify(data, null, 2);
+    }
+
+    // ==================== PERSONA CHAT LOGIC ====================
+    async function loadPersonas() {
+      try {
+        const res = await fetch('/api/v1/assistant/personas');
+        if (res.ok) {
+          personasList = await res.json();
+          renderPersonaCards();
+        }
+      } catch (err) {
+        console.error('Không thể tải danh sách personas:', err);
+      }
+    }
+
+    function renderPersonaCards() {
+      const container = document.getElementById('personaCardsContainer');
+      container.innerHTML = '';
+
+      personasList.forEach(p => {
+        const card = document.createElement('div');
+        card.className = `persona-card ${p.id === activePersona ? 'active' : ''}`;
+        card.onclick = () => selectPersona(p.id);
+        card.innerHTML = `
+          <div class="persona-avatar">${p.avatar}</div>
+          <div class="persona-name">${escapeHtml(p.name)}</div>
+          <div class="persona-tagline">${escapeHtml(p.tagline)}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectPersona(personaId) {
+      activePersona = personaId;
+      renderPersonaCards();
+
+      const p = personasList.find(x => x.id === personaId);
+      if (!p) return;
+
+      document.getElementById('activePersonaAvatar').textContent = p.avatar;
+      document.getElementById('activePersonaName').textContent = p.name;
+      document.getElementById('activePersonaTagline').textContent = p.tagline;
+
+      const customBox = document.getElementById('customPersonaBox');
+      if (personaId === 'custom') {
+        customBox.style.display = 'block';
+      } else {
+        customBox.style.display = 'none';
+      }
+
+      // Add a transition greeting
+      addChatMessage('assistant', p.sample_quote || 'Xin chào! Tôi đã sẵn sàng tư vấn cho bạn.', p.avatar, p.name);
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatInputText');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      addChatMessage('user', text, '👤', 'Bạn');
+
+      const btn = document.getElementById('btnSendChat');
+      btn.disabled = true;
+
+      // Temporary typing indicator
+      const typingId = 'typing-' + Date.now();
+      const messagesBox = document.getElementById('chatMessages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'chat-bubble assistant';
+      typingDiv.innerHTML = `<span class="spinner" style="display:inline-block; vertical-align:middle; margin-right:6px;"></span> Đang suy nghĩ phản hồi...`;
+      messagesBox.appendChild(typingDiv);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+
+      try {
+        const balance = parseFloat(document.getElementById('contextBalance').value) || null;
+        const budget = parseFloat(document.getElementById('contextBudget').value) || null;
+        const customPrompt = document.getElementById('customPromptInput').value.trim() || null;
+
+        const payload = {
+          message: text,
+          persona: activePersona,
+          custom_system_prompt: customPrompt,
+          user_balance: balance,
+          monthly_budget: budget,
+          history: chatHistory.slice(-6)
+        };
+
+        const res = await fetch('/api/v1/assistant/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Lỗi HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        document.getElementById(typingId)?.remove();
+
+        const currentP = personasList.find(x => x.id === activePersona);
+        const avatar = currentP ? currentP.avatar : '🤖';
+        addChatMessage('assistant', data.reply, avatar, data.persona_name);
+
+        // Update history
+        chatHistory.push({ role: 'user', content: text });
+        chatHistory.push({ role: 'model', content: data.reply });
+
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        addChatMessage('assistant', '⚠️ Lỗi: ' + err.message, '❌', 'Hệ thống');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function sendQuickPrompt(promptText) {
+      document.getElementById('chatInputText').value = promptText;
+      sendChatMessage();
+    }
+
+    function addChatMessage(role, text, avatar, name) {
+      const messagesBox = document.getElementById('chatMessages');
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${role}`;
+      
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      bubble.innerHTML = `
+        <div class="chat-meta">
+          <span>${avatar}</span>
+          <span>${escapeHtml(name)}</span>
+          <span style="opacity: 0.6; margin-left: 4px;">• ${timeStr}</span>
+        </div>
+        <div style="white-space: pre-wrap;">${escapeHtml(text)}</div>
+      `;
+      messagesBox.appendChild(bubble);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function clearChatHistory() {
+      chatHistory = [];
+      const messagesBox = document.getElementById('chatMessages');
+      messagesBox.innerHTML = '';
+      const p = personasList.find(x => x.id === activePersona) || { avatar: '🤖', name: 'AI' };
+      addChatMessage('assistant', 'Cuộc trò chuyện đã được làm mới. Hãy nhập tin nhắn!', p.avatar, p.name);
+    }
+
+    // ==================== SMS PARSER LOGIC ====================
+    function setSmsSample(type) {
+      const area = document.getElementById('smsInputText');
+      if (type === 1) {
+        area.value = "VCB: -250,000VND vao 12:30 20/09/2026. SD: 4,520,000VND. ND: Thanh toan tien an trua Highland Coffee tai toa nha Landmark";
+      } else if (type === 2) {
+        area.value = "MB: TK 123456789 GD: +15,000,000VND 10/09/26 09:15. So du: 18,250,000VND. ND: CONG TY ABC TRA LUONG THANG 9/2026";
+      } else if (type === 3) {
+        area.value = "TCB: TK 1903889922 GD: -1,200,000VND 15/09/26 18:40. ND: TIEN DIEN NUOC THANG 9/2026";
+      }
+    }
+
+    async function parseSmsNotification() {
+      const text = document.getElementById('smsInputText').value.trim();
+      if (!text) {
+        alert('Vui lòng dán tin nhắn SMS hoặc chọn mẫu thử.');
+        return;
+      }
+
+      const btn = document.getElementById('btnParseSms');
+      const loading = document.getElementById('smsLoading');
+      const placeholder = document.getElementById('smsPlaceholder');
+      const resultBox = document.getElementById('smsResultBox');
+      const copyBtn = document.getElementById('btnCopySmsJson');
+
+      btn.disabled = true;
+      placeholder.style.display = 'none';
+      resultBox.style.display = 'none';
+      copyBtn.style.display = 'none';
+      loading.style.display = 'block';
+
+      try {
+        const res = await fetch('/api/v1/assistant/parse-sms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Lỗi HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        
+        document.getElementById('smsResBank').textContent = data.bank_name || 'Không rõ';
+        const typeEl = document.getElementById('smsResType');
+        if (data.transaction_type === 'expense') {
+          typeEl.textContent = 'Chi Tiêu (Expense)';
+          typeEl.style.color = '#f43f5e';
+        } else if (data.transaction_type === 'income') {
+          typeEl.textContent = 'Thu Nhập (Income)';
+          typeEl.style.color = '#10b981';
+        } else {
+          typeEl.textContent = data.transaction_type;
+          typeEl.style.color = '#f59e0b';
+        }
+
+        document.getElementById('smsResAmount').textContent = formatCurrency(data.amount || 0) + ' đ';
+        document.getElementById('smsResCategory').textContent = data.category || 'Khác';
+        document.getElementById('smsResDesc').textContent = data.description || '-';
+        document.getElementById('smsResBalance').textContent = 'Số dư sau GD: ' + (data.balance_after ? formatCurrency(data.balance_after) + ' đ' : 'Không có thông tin');
+
+        document.getElementById('smsJsonCode').textContent = JSON.stringify(data, null, 2);
+
+        resultBox.style.display = 'block';
+        copyBtn.style.display = 'inline-flex';
+      } catch (err) {
+        alert('Lỗi bóc tách SMS: ' + err.message);
+        placeholder.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        loading.style.display = 'none';
+      }
+    }
+
+    // ==================== UTILS ====================
+    function formatCurrency(num) {
+      if (num === null || num === undefined || isNaN(num)) return '0';
+      return Number(num).toLocaleString('vi-VN');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyJson(elementId) {
+      const code = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Đã copy JSON vào Clipboard!');
+      });
+    }
+  </script>
+</body>
+</html>
