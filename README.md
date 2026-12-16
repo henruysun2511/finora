@@ -94,12 +94,13 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 <a id="architecture"></a>
 ## 🏗️ Kiến trúc hệ thống
 
-| Repository | Vai trò |
-|---|---|
-| [finora](https://github.com/henruysun2511/finora) | Flutter client |
-| [finora_backend](https://github.com/henruysun2511/finora_backend) | NestJS Backend REST API |
-| [finora_web](https://github.com/henruysun2511/finora_web) | Next.js Admin Portal |
-| [finora_ui](https://github.com/henruysun2511/finora_ui) | Prototype giao diện |
+| Phân hệ | Thư mục trong Monorepo | Nguồn gốc lịch sử | Vai trò |
+|---|---|---|---|
+| Mobile | [`finora_mb/`](./finora_mb) | `henruysun2511/finora` | Flutter client (Android / iOS / Web) |
+| Backend | [`finora_be/`](./finora_be) | `henruysun2511/finora_backend` | NestJS Backend REST API & WebSocket |
+| Web Admin | [`finora_fe/`](./finora_fe) | `henruysun2511/finora_web` | Next.js Admin Portal |
+| AI Service | [`finora_ai/`](./finora_ai) | `thanhbinh2304/AI_ANDROID` | FastAPI STT (PhoWhisper) & OCR (PaddleOCR) |
+| UI Prototype | [`finora_ui/`](./finora_ui) | `henruysun2511/finora_ui` | Prototype giao diện Solarn |
 
 ```mermaid
 flowchart TD
@@ -142,10 +143,21 @@ Backend đăng ký JWT Auth Guard và Permissions Guard toàn cục; ValidationP
 <a id="structure"></a>
 ## 📁 Cấu trúc dự án
 
-### Mobile — Flutter
-
 ```text
 finora/
+├── .github/workflows/       # CI/CD monorepo (Mobile Firebase APK, Backend CI, AI CI)
+├── finora_mb/               # Flutter App (Mobile & Web)
+├── finora_be/               # NestJS Backend REST API & Socket.IO
+├── finora_fe/               # Next.js Admin Portal
+├── finora_ai/               # FastAPI AI Microservice (STT & OCR)
+├── finora_ui/               # HTML/CSS UI Prototype
+└── README.md                # Tài liệu tổng quan hệ thống
+```
+
+### Mobile — Flutter (`finora_mb/`)
+
+```text
+finora_mb/
 ├── assets/images/
 ├── docs/
 ├── lib/
@@ -175,10 +187,10 @@ finora/
 └── pubspec.yaml
 ```
 
-### Backend — NestJS
+### Backend — NestJS (`finora_be/`)
 
 ```text
-finora_backend/
+finora_be/
 ├── src/
 │   ├── config/
 │   ├── common/
@@ -202,10 +214,10 @@ finora_backend/
 └── package.json
 ```
 
-### Web Admin — Next.js
+### Web Admin — Next.js (`finora_fe/`)
 
 ```text
-finora_web/
+finora_fe/
 ├── src/app/
 │   ├── (auth)/login/
 │   └── admin/
@@ -217,18 +229,38 @@ finora_web/
 └── package.json
 ```
 
+### AI Service & UI Prototype (`finora_ai/`, `finora_ui/`)
+
+```text
+finora_ai/
+├── app/                     # FastAPI endpoints & pipelines (STT, OCR, LLM)
+├── tests/
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
+
+finora_ui/
+├── components/
+├── screens/
+└── index.html
+```
+
 ---
 
 <a id="installation"></a>
 ## 🚀 Cài đặt & Chạy dự án
 
-Yêu cầu: Git, Flutter SDK tương thích với dependencies, Android toolchain hoặc Chrome, Node.js (CI sử dụng 20.x/22.x), npm, PostgreSQL và Redis. Chuẩn bị thông tin tích hợp AI, media và SMTP nếu sử dụng các chức năng tương ứng.
-
-### 1. Backend
+Yêu cầu: Git, Flutter SDK tương thích với dependencies, Android toolchain hoặc Chrome, Node.js (CI sử dụng 20.x/22.x), npm, Python 3.10+ (cho AI Service), PostgreSQL và Redis. Chuẩn bị thông tin tích hợp AI, media và SMTP nếu sử dụng các chức năng tương ứng.
 
 ```bash
-git clone https://github.com/henruysun2511/finora_backend.git
-cd finora_backend
+git clone https://github.com/henruysun2511/finora.git
+cd finora
+```
+
+### 1. Backend (`finora_be`)
+
+```bash
+cd finora_be
 npm ci
 cp .env.example .env
 # Điền cấu hình thực tế trong .env trước khi chạy
@@ -246,13 +278,12 @@ npm run seed:mascot
 npm run seed:admin
 ```
 
-### 2. Mobile
+### 2. Mobile (`finora_mb`)
 
 ```bash
-git clone https://github.com/henruysun2511/finora.git
-cd finora
+cd finora_mb
 flutter doctor
-# Tạo file .env tại thư mục gốc (xem phần Biến môi trường)
+# Tạo file .env tại finora_mb/.env (xem phần Biến môi trường)
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter run
@@ -264,17 +295,24 @@ Chạy trên Chrome:
 flutter run -d chrome --web-port 8080
 ```
 
-### 3. Web Admin
+### 3. Web Admin (`finora_fe`)
 
 ```bash
-git clone https://github.com/henruysun2511/finora_web.git
-cd finora_web
+cd finora_fe
 npm ci
 # Tạo file .env.local (xem phần Biến môi trường)
 npm run dev
 ```
 
 Admin: `http://localhost:3001`.
+
+### 4. AI Service (`finora_ai`)
+
+```bash
+cd finora_ai
+pip install -r requirements.txt
+# Hoặc chạy qua Docker: docker compose up -d
+```
 
 > Windows PowerShell: dùng `Copy-Item .env.example .env` thay cho `cp` nếu cần. Các lệnh trên được đối chiếu với cấu hình repo nhưng chưa được chạy thử trong lần soạn tài liệu này.
 
@@ -296,7 +334,7 @@ Android Emulator: thay `localhost` bằng `10.0.2.2` khi backend chạy trên m�
 
 ### Backend — `.env`
 
-Sao chép [.env.example](https://github.com/henruysun2511/finora_backend/blob/main/.env.example) rồi điền các giá trị của môi trường triển khai.
+Sao chép [`finora_be/.env.example`](./finora_be/.env.example) rồi điền các giá trị của môi trường triển khai.
 
 | Nhóm | Biến tiêu biểu |
 |---|---|
