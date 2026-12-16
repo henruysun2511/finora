@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINORA · Hệ Thống Màu Sắc & Design Tokens (UI Design System)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       FINORA DESIGN SYSTEM TOKENS (SOLARN FINTECH SPECS)
+       ============================================================ */
+    :root {
+      /* Base Palettes */
+      --primary: #0072D5;
+      --primary-dark: #0058A8;
+      --primary-light: #EAF3FF;
+      --primary-glow: rgba(0, 114, 213, 0.28);
+      --primary-grad-start: #0072D5;
+      --primary-grad-end: #005BB5;
+
+      /* Hero Multi-Stop Balance Gradient */
+      --grad-balance: linear-gradient(135deg, #0064BE 0%, #004D9A 55%, #FA6E1D 100%);
+      --balance-start: #0064BE;
+      --balance-mid: #004D9A;
+      --balance-end: #FA6E1D;
+
+      /* Solarn Accents */
+      --secondary: #FC9F30;
+      --orange: #FA6E1D;
+      --violet: #6B55DF;
+      --teal: #00A19B;
+      --pink: #DF4B9D;
+
+      /* Semantic Status */
+      --success: #00B764;
+      --warning: #E6AD00;
+      --danger: #EE343B;
+
+      /* Light Mode Surfaces (Default) */
+      --bg-canvas: #EFF6FB;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #F6FAFD;
+      --text-main: #00243B;
+      --text-muted: #76828B;
+      --text-faint: #A3B0BA;
+      --border-color: #DFE6EB;
+      --border-subtle: #EBF0F4;
+      --shadow-sm: 0 2px 8px rgba(0, 36, 59, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 36, 59, 0.08);
+      --shadow-lg: 0 16px 40px rgba(0, 36, 59, 0.12);
+
+      /* Radii */
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 24px;
+      --r-xl: 32px;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode Surfaces */
+      --bg-canvas: #07141E;
+      --surface-card: #0E2232;
+      --surface-subtle: #122B3F;
+      --text-main: #F5FDFF;
+      --text-muted: #8899A6;
+      --text-faint: #4E6578;
+      --border-color: #1B3549;
+      --border-subtle: #142738;
+      --primary-light: rgba(0, 114, 213, 0.18);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.50);
+    }
+
+    /* Reset & Global */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    .brand-font {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    code,
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Container */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 80px 24px;
+    }
+
+    /* Top Navigation / App Header */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 28px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px var(--primary-glow);
+    }
+
+    .brand-logo-badge svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Actions Toolbar */
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .copy-mode-select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-sm);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .copy-mode-select select {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-sm);
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Hero Banner Spec */
+    .hero-spec-card {
+      background: linear-gradient(135deg, var(--balance-start) 0%, var(--balance-mid) 50%, var(--balance-end) 100%);
+      color: #FFFFFF;
+      border-radius: var(--r-xl);
+      padding: 36px 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 16px 36px rgba(0, 114, 213, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-spec-card::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-spec-card h2 {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .hero-spec-card p {
+      font-size: 15px;
+      font-weight: 400;
+      opacity: 0.92;
+      max-width: 800px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .hero-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Section Styling */
+    .section-wrap {
+      margin-bottom: 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .section-header h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-header .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Grid of Color Cards */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .swatch-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .swatch-visual {
+      height: 110px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+
+    .contrast-badge {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .contrast-badge.light-tag {
+      background: rgba(255, 255, 255, 0.85);
+      color: #00243B;
+    }
+
+    .swatch-body {
+      padding: 16px;
+    }
+
+    .token-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .token-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .meta-row span:first-child {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .meta-row span:last-child {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .swatch-role {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: var(--surface-subtle);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    /* Dual Surface Matrix Section */
+    .surface-matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 840px) {
+      .surface-matrix-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .matrix-column-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      background: var(--surface-card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .matrix-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .matrix-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .matrix-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .preview-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    /* Radii Tokens Visualization */
+    .radii-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .radii-item {
+      background: var(--surface-card);
+      border: 2px dashed var(--border-color);
+      padding: 24px 16px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .radii-box {
+      width: 72px;
+      height: 72px;
+      background: var(--primary-light);
+      border: 2px solid var(--primary);
+      margin: 0 auto 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Live Component Preview Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    .sandbox-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sandbox-card-header {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Mini Mobile UI Components inside Sandbox */
+    .mini-hero-balance {
+      background: var(--grad-balance);
+      color: #FFFFFF;
+      border-radius: var(--r-lg);
+      padding: 20px;
+      position: relative;
+    }
+
+    .mini-hero-balance .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      opacity: 0.85;
+      letter-spacing: 0.5px;
+    }
+
+    .mini-hero-balance .amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      margin: 4px 0 16px 0;
+    }
+
+    .mini-hero-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+
+    .mini-btn-white {
+      background: #FFFFFF;
+      color: var(--primary);
+    }
+
+    .mini-btn-trans {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    /* ChoiceChips Mock */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mock-chip {
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .mock-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      border: 1px solid var(--primary);
+    }
+
+    .mock-chip.inactive {
+      background: var(--surface-card);
+      color: var(--text-main);
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Mini Transaction Item */
+    .mini-tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tx-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .tx-icon-badge.food {
+      background: var(--orange);
+    }
+
+    .tx-icon-badge.salary {
+      background: var(--success);
+    }
+
+    .tx-icon-badge.ai {
+      background: var(--violet);
+    }
+
+    .tx-meta b {
+      display: block;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .tx-meta span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .tx-amount.income {
+      color: var(--success);
+    }
+
+    .tx-amount.expense {
+      color: var(--danger);
+    }
+
+    /* Mock FormCard & Switch */
+    .mock-form-card {
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      background: var(--surface-card);
+    }
+
+    .mock-form-header {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .mock-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .mock-switch-info b {
+      display: block;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .mock-switch-info span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mock-switch-toggle {
+      width: 44px;
+      height: 24px;
+      background: var(--primary);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .mock-switch-thumb {
+      width: 18px;
+      height: 18px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Cheatsheet Code Block */
+    .code-box {
+      background: #001726;
+      border: 1px solid #163248;
+      border-radius: var(--r-md);
+      padding: 20px;
+      color: #9CDCFE;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    .code-box .kw {
+      color: #569CD6;
+      font-weight: 700;
+    }
+
+    .code-box .cls {
+      color: #4EC9B0;
+      font-weight: 600;
+    }
+
+    .code-box .prop {
+      color: #9CDCFE;
+    }
+
+    .code-box .cmt {
+      color: #6A9955;
+      font-style: italic;
+    }
+
+    .code-box .hex {
+      color: #CE9178;
+    }
+
+    /* Toast Notification */
+    .toast-popup {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #00243B;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 9999;
+      pointer-events: none;
+      border: 1px solid var(--primary);
+    }
+
+    .toast-popup.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* ============================================================
+       COLOR TABLE COMPONENT STYLES
+       ============================================================ */
+    .color-table-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 48px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .search-box-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-sm);
+      padding: 10px 16px;
+      min-width: 280px;
+      flex: 1;
+      max-width: 440px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .search-box-wrap svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-muted);
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .search-box-wrap input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    .search-box-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .filter-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .table-counter-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-container-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-md);
+    }
+
+    .full-color-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .full-color-table thead {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .full-color-table th {
+      padding: 14px 16px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+
+    .full-color-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .full-color-table tbody tr:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .full-color-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .full-color-table td {
+      padding: 14px 16px;
+      vertical-align: middle;
+      color: var(--text-main);
+    }
+
+    .table-color-preview {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    [data-theme="dark"] .table-color-preview {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .cat-brand {
+      background: rgba(0, 114, 213, 0.12);
+      color: #0072D5;
+    }
+
+    .cat-grad {
+      background: rgba(107, 85, 223, 0.12);
+      color: #6B55DF;
+    }
+
+    .cat-accent {
+      background: rgba(250, 110, 29, 0.12);
+      color: #FA6E1D;
+    }
+
+    .cat-semantic {
+      background: rgba(0, 183, 100, 0.12);
+      color: #00B764;
+    }
+
+    .cat-surface-light {
+      background: #EFF6FB;
+      color: #00243B;
+      border: 1px solid #DFE6EB;
+    }
+
+    .cat-surface-dark {
+      background: #0E2232;
+      color: #F5FDFF;
+      border: 1px solid #1B3549;
+    }
+
+    .btn-quick-copy {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-quick-copy:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+
+    /* ============================================================
+       COMPACT COLOR CARDS GRID COMPONENT STYLES
+       ============================================================ */
+    .compact-cards-wrapper {
+      background: var(--surface-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .compact-color-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .compact-color-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .compact-card-color-strip {
+      height: 105px;
+      width: 100%;
+      position: relative;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 10px 12px;
+    }
+
+    [data-theme="dark"] .compact-card-color-strip {
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+
+
+    .compact-card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .compact-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .compact-token-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .compact-hex-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <header class="header-bar">
+      <div class="brand-group">
+        <div class="brand-logo-badge">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>
+            FINORA COLOR DESIGN SYSTEM
+            <span class="tag-pill">SOLARN v3.0</span>
+          </h1>
+          <p>Đặc tả hệ thống màu sắc và Token giao diện 1:1 cho ứng dụng Flutter (<code>finora_mb</code>)</p>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="copy-mode-select">
+          <span>Click để sao chép:</span>
+          <select id="copyFormatSelect">
+            <option value="flutter">AppColors.token</option>
+            <option value="hex">#HEX</option>
+            <option value="color">Color(0xFF...)</option>
+            <option value="css">var(--token)</option>
+            <option value="oklch">OKLCH</option>
+          </select>
+        </div>
+
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">
+          <span id="themeBtnIcon">🌙</span>
+          <span id="themeBtnText">Chế độ Tối</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Spec Card -->
+    <div class="hero-spec-card">
+      <h2>Nora Solarn FinTech Palette</h2>
+      <p>
+        Bảng màu FINORA được trích xuất chuẩn xác từ phong cách SOLARN FinTech Design Language.
+        Tất cả mã màu được chuyển đổi hoàn hảo từ không gian màu <b>OKLCH</b> sang <b>sRGB</b>, mang lại sắc độ trong
+        trẻo,
+        tương phản cao vượt chuẩn tiếp cận người dùng <b>WCAG 2.1 AA/AAA</b> trên màn hình di động OLED & Retina.
+      </p>
+      <div class="hero-badges-row">
+        <div class="hero-badge-item">🎯 Primary: #0072D5</div>
+        <div class="hero-badge-item">⚡ 24 Design Tokens</div>
+        <div class="hero-badge-item">🌓 Light & Dark Matrix</div>
+        <div class="hero-badge-item">📐 Heavy Radii (12px - 32px)</div>
+        <div class="hero-badge-item">🛡️ GEMINI.md Compliant</div>
+      </div>
+    </div>
+
+    <!-- 1. Primary & Brand Identity -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>1. Primary & Brand Identity (Nhận Diện Thương Hiệu)</h3>
+          <span class="section-desc">Màu xanh thương hiệu chủ đạo, xuất hiện ở các nút bấm chính, Tab chọn hoạt động và
+            nhận diện chung.</span>
+        </div>
+      </div>
+
+      <div class="swatch-grid">
+        <!-- primary -->
+        <div class="swatch-card"
+          onclick="copyToken('primary', '#0072D5', 'Color(0xFF0072D5)', 'var(--primary)', 'oklch(0.55 0.18 250)')">
+          <div class="swatch-visual" style="background-color: #0072D5;">
+            <span class="contrast-badge">AAA · On White</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.primary</div>
+            <div class="token-sub">Nora Solarn Blue</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#0072D5</span></div>
+            <div class="meta-row"><span>RGB:</span><span class="mono">rgb(0, 114, 213)</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.55 0.18 250</span></div>
+            <div class="swatch-role">Nút bấm chính (ElevatedButton), Chip/Tab đang chọn (Active), viền focus.</div>
+          </div>
+        </div>
+
+        <!-- primaryDark -->
+        <div class="swatch-card"
+          onclick="copyToken('primaryDark', '#0058A8', 'Color(0xFF0058A8)', 'var(--primary-dark)', 'oklch(0.45 0.16 250)')">
+          <div class="swatch-visual" style="background-color: #0058A8;">
+            <span class="contrast-badge">Deep Ocean</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.primaryDark</div>
+            <div class="token-sub">Solarn Deep Blue</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#0058A8</span></div>
+            <div class="meta-row"><span>RGB:</span><span class="mono">rgb(0, 88, 168)</span></div>
+            <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0xFF0058A8)</span></div>
+            <div class="swatch-role">Trạng thái Pressed, bước cuối của Gradient Primary AppBar, Hero Card.</div>
+          </div>
+        </div>
+
+        <!-- primaryLight -->
+        <div class="swatch-card"
+          onclick="copyToken('primaryLight', '#EAF3FF', 'Color(0xFFEAF3FF)', 'var(--primary-light)', 'rgba(0,114,213,0.12)')">
+          <div class="swatch-visual" style="background-color: #EAF3FF;">
+            <span class="contrast-badge light-tag">Subtle Tint</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.primaryLight</div>
+            <div class="token-sub">Ice Blue Surface Tint</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#EAF3FF</span></div>
+            <div class="meta-row"><span>Alpha:</span><span class="mono">~12% Opacity</span></div>
+            <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0xFFEAF3FF)</span></div>
+            <div class="swatch-role">Nền huy hiệu icon phụ, vùng chọn nhẹ, viền badge mềm mại.</div>
+          </div>
+        </div>
+
+        <!-- primaryGlow -->
+        <div class="swatch-card"
+          onclick="copyToken('primaryGlow', '#0072D5 (Alpha: 0x47)', 'Color(0x470072D5)', 'rgba(0,114,213,0.28)', 'oklch(...)')">
+          <div class="swatch-visual"
+            style="background-color: #EFF6FB; display: flex; align-items: center; justify-content: center;">
+            <div
+              style="width: 54px; height: 54px; border-radius: 50%; background: #0072D5; box-shadow: 0 0 28px rgba(0, 114, 213, 0.65);">
+            </div>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.primaryGlow</div>
+            <div class="token-sub">Neon Focus Glow</div>
+            <div class="meta-row"><span>HEX / Alpha:</span><span class="mono">0x470072D5 (28%)</span></div>
+            <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0x470072D5)</span></div>
+            <div class="meta-row"><span>Type:</span><span>BoxShadow Glow</span></div>
+            <div class="swatch-role">Bóng đổ hắt sáng của FAB, nút hành động chính và viền trường dữ liệu focus.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Hero Balance Multi-stop Gradients -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>2. Multi-Stop Hero Balance Gradients (Gradient Tài Sản)</h3>
+          <span class="section-desc">Bộ dải màu đa điểm cực kỳ ấn tượng dành riêng cho Banner Tổng số dư & Thẻ tài sản
+            Hero.</span>
+        </div>
+      </div>
+
+      <div
+        style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--r-md); padding: 24px; box-shadow: var(--shadow-sm);">
+        <div
+          style="height: 64px; border-radius: var(--r-sm); background: linear-gradient(90deg, #0064BE 0%, #004D9A 55%, #FA6E1D 100%); margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,100,190,0.25);">
+        </div>
+
+        <div class="swatch-grid">
+          <!-- balanceGradStart -->
+          <div class="swatch-card"
+            onclick="copyToken('balanceGradStart', '#0064BE', 'Color(0xFF0064BE)', '#0064BE', 'oklch(0.5 0.17 250)')">
+            <div class="swatch-visual" style="background-color: #0064BE;"><span class="contrast-badge">Start: 0%</span>
+            </div>
+            <div class="swatch-body">
+              <div class="token-name">balanceGradStart</div>
+              <div class="meta-row"><span>HEX:</span><span class="mono">#0064BE</span></div>
+              <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0xFF0064BE)</span></div>
+              <div class="swatch-role">Điểm bắt đầu (Top-Left) của thẻ tài sản.</div>
+            </div>
+          </div>
+
+          <!-- balanceGradMid -->
+          <div class="swatch-card"
+            onclick="copyToken('balanceGradMid', '#004D9A', 'Color(0xFF004D9A)', '#004D9A', 'oklch(0.42 0.15 250)')">
+            <div class="swatch-visual" style="background-color: #004D9A;"><span class="contrast-badge">Mid: 55%</span>
+            </div>
+            <div class="swatch-body">
+              <div class="token-name">balanceGradMid</div>
+              <div class="meta-row"><span>HEX:</span><span class="mono">#004D9A</span></div>
+              <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0xFF004D9A)</span></div>
+              <div class="swatch-role">Điểm chuyển tiếp trung tâm giúp dải màu sâu thẳm.</div>
+            </div>
+          </div>
+
+          <!-- balanceGradEnd -->
+          <div class="swatch-card"
+            onclick="copyToken('balanceGradEnd', '#FA6E1D', 'Color(0xFFFA6E1D)', '#FA6E1D', 'oklch(0.7 0.19 45)')">
+            <div class="swatch-visual" style="background-color: #FA6E1D;"><span class="contrast-badge">End: 100%</span>
+            </div>
+            <div class="swatch-body">
+              <div class="token-name">balanceGradEnd</div>
+              <div class="meta-row"><span>HEX:</span><span class="mono">#FA6E1D</span></div>
+              <div class="meta-row"><span>Flutter:</span><span class="mono">Color(0xFFFA6E1D)</span></div>
+              <div class="swatch-role">Điểm kết thúc (Bottom-Right) tạo điểm nhấn ấm áp hoàng hôn.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Solarn Accent Palette -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>3. Solarn Accent Palette (Bảng Màu Nhấn Danh Mục & Tính Năng)</h3>
+          <span class="section-desc">Phân loại danh mục thu chi, hũ tiết kiệm, trợ lý AI và tính năng phong cách
+            sống.</span>
+        </div>
+      </div>
+
+      <div class="swatch-grid">
+        <!-- secondary -->
+        <div class="swatch-card"
+          onclick="copyToken('secondary', '#FC9F30', 'Color(0xFFFC9F30)', 'var(--secondary)', 'oklch(0.78 0.16 65)')">
+          <div class="swatch-visual" style="background-color: #FC9F30;">
+            <span class="contrast-badge">Solarn Amber</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.secondary</div>
+            <div class="token-sub">Vàng Hổ Phách</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#FC9F30</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.78 0.16 65</span></div>
+            <div class="swatch-role">Hũ tích lũy, mục tiêu tiết kiệm, điểm thưởng Mascot, xếp hạng linh vật.</div>
+          </div>
+        </div>
+
+        <!-- orange -->
+        <div class="swatch-card"
+          onclick="copyToken('orange', '#FA6E1D', 'Color(0xFFFA6E1D)', 'var(--orange)', 'oklch(0.7 0.19 45)')">
+          <div class="swatch-visual" style="background-color: #FA6E1D;">
+            <span class="contrast-badge">Sunset Energy</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.orange</div>
+            <div class="token-sub">Cam Hoàng Hôn</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#FA6E1D</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.7 0.19 45</span></div>
+            <div class="swatch-role">Danh mục Ăn uống, mua sắm siêu thị, giao đồ ăn nhanh, năng lượng.</div>
+          </div>
+        </div>
+
+        <!-- violet -->
+        <div class="swatch-card"
+          onclick="copyToken('violet', '#6B55DF', 'Color(0xFF6B55DF)', 'var(--violet)', 'oklch(0.55 0.2 285)')">
+          <div class="swatch-visual" style="background-color: #6B55DF;">
+            <span class="contrast-badge">AI Intelligence</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.violet</div>
+            <div class="token-sub">Tím Trí Tuệ Nhân Tạo</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#6B55DF</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.55 0.2 285</span></div>
+            <div class="swatch-role">Trợ lý tài chính AI Mascot, tự động hóa tài chính, danh mục đầu tư.</div>
+          </div>
+        </div>
+
+        <!-- teal -->
+        <div class="swatch-card"
+          onclick="copyToken('teal', '#00A19B', 'Color(0xFF00A19B)', 'var(--teal)', 'oklch(0.63 0.13 190)')">
+          <div class="swatch-visual" style="background-color: #00A19B;">
+            <span class="contrast-badge">Teal Health</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.teal</div>
+            <div class="token-sub">Xanh Ngọc Tài Chính</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#00A19B</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.63 0.13 190</span></div>
+            <div class="swatch-role">Điểm sức khỏe tài chính, hóa đơn tiện ích (điện nước net), y tế & giáo dục.</div>
+          </div>
+        </div>
+
+        <!-- pink -->
+        <div class="swatch-card"
+          onclick="copyToken('pink', '#DF4B9D', 'Color(0xFFDF4B9D)', 'var(--pink)', 'oklch(0.64 0.2 350)')">
+          <div class="swatch-visual" style="background-color: #DF4B9D;">
+            <span class="contrast-badge">Vibrant Pink</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.pink</div>
+            <div class="token-sub">Hồng Cánh Sen</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#DF4B9D</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.64 0.2 350</span></div>
+            <div class="swatch-role">Giải trí, xem phim, làm đẹp spa, quà tặng & hoạt động thiện nguyện.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Semantic Status Colors -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>4. Semantic Status System (Màu Trạng Thái Tài Chính)</h3>
+          <span class="section-desc">Quy chuẩn dòng tiền vào (+) / ra (-), tiến độ ngân sách và cảnh báo rủi ro.</span>
+        </div>
+      </div>
+
+      <div class="swatch-grid">
+        <!-- success -->
+        <div class="swatch-card"
+          onclick="copyToken('success', '#00B764', 'Color(0xFF00B764)', 'var(--success)', 'oklch(0.68 0.18 155)')">
+          <div class="swatch-visual" style="background-color: #00B764;">
+            <span class="contrast-badge">Thu Nhập (+) · An Toàn</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.success</div>
+            <div class="token-sub">Emerald Mint Green</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#00B764</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.68 0.18 155</span></div>
+            <div class="swatch-role">Dòng tiền Thu nhập (+), ngân sách an toàn (&lt;80%), giao dịch thành công.</div>
+          </div>
+        </div>
+
+        <!-- warning -->
+        <div class="swatch-card"
+          onclick="copyToken('warning', '#E6AD00', 'Color(0xFFE6AD00)', 'var(--warning)', 'oklch(0.78 0.16 85)')">
+          <div class="swatch-visual" style="background-color: #E6AD00;">
+            <span class="contrast-badge">Cảnh Báo Chạm Ngưỡng</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.warning</div>
+            <div class="token-sub">Caution Yellow</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#E6AD00</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.78 0.16 85</span></div>
+            <div class="swatch-role">Ngân sách đạt 80% - 99%, khoản nợ sắp đến hạn trong 3 ngày, giao dịch chờ duyệt.
+            </div>
+          </div>
+        </div>
+
+        <!-- danger -->
+        <div class="swatch-card"
+          onclick="copyToken('danger', '#EE343B', 'Color(0xFFEE343B)', 'var(--danger)', 'oklch(0.62 0.22 25)')">
+          <div class="swatch-visual" style="background-color: #EE343B;">
+            <span class="contrast-badge">Chi Tiêu (-) · Quá Hạn</span>
+          </div>
+          <div class="swatch-body">
+            <div class="token-name">AppColors.danger</div>
+            <div class="token-sub">Coral Crimson Red</div>
+            <div class="meta-row"><span>HEX:</span><span class="mono">#EE343B</span></div>
+            <div class="meta-row"><span>OKLCH:</span><span class="mono">0.62 0.22 25</span></div>
+            <div class="swatch-role">Dòng tiền Chi tiêu (-), bội chi ngân sách (≥100%), nợ quá hạn, nút xóa dữ liệu.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Dual-Mode Surface Matrix -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>5. Dual Surface Matrix (Đối Chiếu Light Mode ⟷ Dark Mode)</h3>
+          <span class="section-desc">Cấu trúc phân lớp nền, thẻ card, màu chữ và viền đảm bảo hiển thị hoàn mỹ ở cả 2
+            giao diện.</span>
+        </div>
+      </div>
+
+      <div class="surface-matrix-grid">
+        <!-- Light Mode Column -->
+        <div class="matrix-column-card">
+          <div class="matrix-title">
+            <span>☀️</span> Light Mode Tokens (Giao diện sáng)
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Mẫu</th>
+                <th>Token Flutter</th>
+                <th>Mã HEX</th>
+                <th>Mục đích</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="preview-pill" style="background: #EFF6FB;"></span></td>
+                <td><b>lightBackground</b></td>
+                <td class="mono">#EFF6FB</td>
+                <td>Nền toàn màn hình (Scaffold)</td>
+              </tr>
+              <tr>
+                <td><span class="preview-pill" style="background: #FFFFFF;"></span></td>
+                <td><b>lightSurface</b></td>
+                <td class="mono">#FFFFFF</td>
+                <td>Nền Card, Dialog, FormCard</td>
+              </tr>
+              <tr>
+                <td><span class="preview-pill" style="background: #00243B;"></span></td>
+                <td><b>lightForeground</b></td>
+                <td class="mono">#00243B</td>
+                <td>Chữ chính (Deep Ink Navy)</td>
+              </tr>
+              <tr>
+                <td><span class="preview-pill" style="background: #76828B;"></span></td>
+                <td><b>lightMuted</b></td>
+                <td class="mono">#76828B</td>
+                <td>Chữ phụ, nhãn thứ cấp, icon mờ</td>
+              </tr>
+              <tr>
+                <td><span class="preview-pill" style="background: #A3B0BA;"></span></td>
+                <td><b>lightFaint</b></td>
+                <td class="mono">#A3B0BA</td>
+                <td>Divider mảnh, placeholder nhạt</td>
+              </tr>
+              <tr>
+                <td><span class="preview-pill" style="background: #DFE6EB;"></span></td>
+                <td><b>lightBorder</b></td>
+                <td class="mono">#DFE6EB</td>
+                <td>Đường viền thẻ Card & Input</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Dark Mode Column -->
+        <div class="matrix-column-card" style="background: #0E2232; border-color: #1B3549; color: #F5FDFF;">
+          <div class="matrix-title" style="color: #F5FDFF;">
+            <span>🌙</span> Dark Mode Tokens (Giao diện tối OLED)
+          </div>
+          <table class="matrix-table" style="color: #F5FDFF;">
+            <thead>
+              <tr style="border-bottom-color: #1B3549;">
+                <th style="color: #8899A6;">Mẫu</th>
+                <th style="color: #8899A6;">Token Flutter</th>
+                <th style="color: #8899A6;">Mã HEX</th>
+                <th style="color: #8899A6;">Mục đích</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill" style="background: #07141E; border-color: #1B3549;"></span></td>
+                <td><b>darkBackground</b></td>
+                <td class="mono">#07141E</td>
+                <td>Nền vũ trụ sâu thẳm tiết kiệm pin</td>
+              </tr>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill" style="background: #0E2232; border-color: #1B3549;"></span></td>
+                <td><b>darkSurface</b></td>
+                <td class="mono">#0E2232</td>
+                <td>Nền thẻ card nổi, Sheet & Form</td>
+              </tr>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill" style="background: #F5FDFF; border-color: #1B3549;"></span></td>
+                <td><b>darkForeground</b></td>
+                <td class="mono">#F5FDFF</td>
+                <td>Chữ chính trắng băng chống mỏi mắt</td>
+              </tr>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill" style="background: #8899A6; border-color: #1B3549;"></span></td>
+                <td><b>darkMuted</b></td>
+                <td class="mono">#8899A6</td>
+                <td>Chữ phụ, nhãn ngày tháng, icon</td>
+              </tr>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill" style="background: #1B3549; border-color: #264B67;"></span></td>
+                <td><b>darkBorder</b></td>
+                <td class="mono">#1B3549</td>
+                <td>Đường viền thẻ Card, ô nhập liệu</td>
+              </tr>
+              <tr style="border-bottom-color: #142738;">
+                <td><span class="preview-pill"
+                    style="background: rgba(0, 114, 213, 0.18); border-color: #1B3549;"></span></td>
+                <td><b>primaryLight (Dark)</b></td>
+                <td class="mono">18% Primary</td>
+                <td>Huy hiệu nền trong suốt trên nền tối</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 6. COMPONENT: COLOR TOKENS TABLE -->
+    <section class="section-wrap" id="colorTableSection">
+      <div class="section-header">
+        <div>
+          <h3>6. Bảng Tổng Hợp Danh Sách Màu Sắc (Color Tokens Table)</h3>
+          <span class="section-desc">Bảng tra cứu toàn diện 28 token màu của FINORA Mobile với bộ lọc thông minh và tính
+            năng sao chép 1-click.</span>
+        </div>
+      </div>
+
+      <div class="color-table-card">
+        <!-- Toolbar: Search & Group Filters -->
+        <div class="table-toolbar">
+          <div class="search-box-wrap">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input type="text" id="colorSearchInput"
+              placeholder="Tìm kiếm theo tên token, mã hex, RGB hoặc công dụng..." oninput="filterColorTable()">
+          </div>
+
+          <div class="filter-pills-row">
+            <div class="filter-pill active" data-cat="all" onclick="setTableFilter('all', this)">Tất cả (28)</div>
+            <div class="filter-pill" data-cat="brand" onclick="setTableFilter('brand', this)">Thương hiệu (6)</div>
+            <div class="filter-pill" data-cat="grad" onclick="setTableFilter('grad', this)">Hero Gradient (3)</div>
+            <div class="filter-pill" data-cat="accent" onclick="setTableFilter('accent', this)">Màu nhấn Accent (5)
+            </div>
+            <div class="filter-pill" data-cat="semantic" onclick="setTableFilter('semantic', this)">Trạng thái Semantic
+              (3)</div>
+            <div class="filter-pill" data-cat="surface-light" onclick="setTableFilter('surface-light', this)">Bề mặt
+              Sáng (6)</div>
+            <div class="filter-pill" data-cat="surface-dark" onclick="setTableFilter('surface-dark', this)">Bề mặt Tối
+              (5)</div>
+          </div>
+        </div>
+
+        <div class="table-counter-text">
+          <span id="tableCounter">Hiển thị 28 / 28 màu</span>
+          <span style="font-size: 12px; opacity: 0.75;">* Click vào hàng hoặc nút để sao chép nhanh</span>
+        </div>
+
+        <!-- Responsive Table Container -->
+        <div class="table-container-responsive">
+          <table class="full-color-table" id="colorMainTable">
+            <thead>
+              <tr>
+                <th style="width: 50px;">Mẫu</th>
+                <th>Token (AppColors)</th>
+                <th>Phân nhóm</th>
+                <th>Mã HEX</th>
+                <th>Mã Flutter</th>
+                <th>OKLCH / RGB</th>
+                <th>Ý nghĩa & Ngữ cảnh sử dụng</th>
+                <th style="text-align: center; width: 90px;">Sao chép</th>
+              </tr>
+            </thead>
+            <tbody id="colorTableBody">
+              <!-- Rendered via JS for high maintenance and searchability -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 7. COMPONENT: COMPACT COLOR CARDS GRID -->
+    <section class="section-wrap" id="compactCardsSection">
+      <div class="section-header">
+        <div>
+          <h3>7. Danh Sách Thẻ Màu Rút Gọn (Compact Color Swatches)</h3>
+          <span class="section-desc">Giao diện thẻ Swatch tinh giản (Pantone style): Hiển thị khối màu lớn cùng tên
+            Token và mã HEX, hỗ trợ copy 1-click.</span>
+        </div>
+      </div>
+
+      <div class="compact-cards-wrapper">
+        <!-- Compact Cards Grid rendered via JS for 100% data consistency -->
+        <div class="compact-grid" id="compactCardsGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 8. Shape & Radii Tokens -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>8. Shape & Heavy Radii Tokens (Hệ Thống Bo Góc Hình Học)</h3>
+          <span class="section-desc">Đặc trưng thẩm mỹ bo góc lớn của SOLARN Style mang lại cảm giác thân thiện, mềm
+            mại.</span>
+        </div>
+      </div>
+
+      <div class="radii-grid">
+        <div class="radii-item">
+          <div class="radii-box" style="border-radius: 12px;">12px</div>
+          <b style="font-size: 14px;">AppColors.radiusSm</b>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">ChoiceChip, Input field, Nút bấm nhỏ,
+            Badge</p>
+        </div>
+
+        <div class="radii-item">
+          <div class="radii-box" style="border-radius: 16px;">16px</div>
+          <b style="font-size: 14px;">AppColors.radiusMd</b>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Thẻ Card giao dịch, FormCard,
+            BottomSheet Item</p>
+        </div>
+
+        <div class="radii-item">
+          <div class="radii-box" style="border-radius: 24px;">24px</div>
+          <b style="font-size: 14px;">AppColors.radiusLg</b>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Hero Balance Card, Dialog cảnh báo,
+            Modal sheet</p>
+        </div>
+
+        <div class="radii-item">
+          <div class="radii-box" style="border-radius: 32px;">32px</div>
+          <b style="font-size: 14px;">AppColors.radiusXl</b>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">BannerHeader, Bottom Navigation Bar nổi
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Live Component Preview Sandbox -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>9. Live UI Component Sandbox (Xem Trước Giao Diện Thực Tế)</h3>
+          <span class="section-desc">Mô phỏng trực quan các Widget chuẩn theo đúng quy tắc thiết kế trong
+            GEMINI.md.</span>
+        </div>
+      </div>
+
+      <div class="sandbox-grid">
+        <!-- Component 1: Hero Balance Card -->
+        <div class="sandbox-card">
+          <div class="sandbox-card-header">
+            <span>HERO BALANCE CARD</span>
+            <span class="mono">Dashboard</span>
+          </div>
+          <div class="mini-hero-balance">
+            <div class="label">Tổng tài sản ròng khả dụng</div>
+            <div class="amount">128.450.000 ₫</div>
+            <div class="mini-hero-actions">
+              <button class="mini-btn mini-btn-white">+ Nạp tiền</button>
+              <button class="mini-btn mini-btn-trans">↗ Chuyển tiền</button>
+              <button class="mini-btn mini-btn-trans">⚲ Quét mã</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Component 2: ChoiceChips (GEMINI.md Rule 2) -->
+        <div class="sandbox-card">
+          <div class="sandbox-card-header">
+            <span>CHOICECHIP / TABS FILTER</span>
+            <span class="mono">GEMINI.md Rule 2</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+            Active nền <code>#0072D5</code> chữ trắng w700. Inactive nền Surface viền Border.
+          </p>
+          <div class="chip-row">
+            <div class="mock-chip active">✓ Hàng tháng</div>
+            <div class="mock-chip inactive">Hàng tuần</div>
+            <div class="mock-chip inactive">Định kỳ 15 ngày</div>
+            <div class="mock-chip inactive">Tùy chỉnh ngày</div>
+          </div>
+        </div>
+
+        <!-- Component 3: FormCard with Switch (GEMINI.md Rule 3) -->
+        <div class="sandbox-card">
+          <div class="sandbox-card-header">
+            <span>FORMCARD & SWITCH SETTINGS</span>
+            <span class="mono">GEMINI.md Rule 3</span>
+          </div>
+          <div class="mock-form-card">
+            <div class="mock-form-header">CÀI ĐẶT BỔ SUNG</div>
+            <div class="mock-switch-row">
+              <div class="mock-switch-info">
+                <b>Tự động cộng dồn số dư</b>
+                <span>Chuyển tiền dư chu kỳ trước sang kỳ mới</span>
+              </div>
+              <div class="mock-switch-toggle">
+                <div class="mock-switch-thumb"></div>
+              </div>
+            </div>
+            <div style="height: 1px; background: var(--border-subtle); margin: 8px 0;"></div>
+            <div class="mock-switch-row">
+              <div class="mock-switch-info">
+                <b>Trợ lý AI nhắc nhở</b>
+                <span>Thông báo khi vượt 80% ngân sách</span>
+              </div>
+              <div class="mock-switch-toggle">
+                <div class="mock-switch-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Component 4: Transaction Stream Items -->
+        <div class="sandbox-card">
+          <div class="sandbox-card-header">
+            <span>SEMANTIC TRANSACTIONS</span>
+            <span class="mono">Income vs Expense</span>
+          </div>
+          <div class="mini-tx-list">
+            <div class="mini-tx-item">
+              <div class="tx-left">
+                <div class="tx-icon-badge salary">↓</div>
+                <div class="tx-meta">
+                  <b>Tiền lương tháng 11</b>
+                  <span>Ví Tiền mặt · 10:30 Hôm nay</span>
+                </div>
+              </div>
+              <div class="tx-amount income">+25.000.000 ₫</div>
+            </div>
+
+            <div class="mini-tx-item">
+              <div class="tx-left">
+                <div class="tx-icon-badge food">☕</div>
+                <div class="tx-meta">
+                  <b>Highlands Coffee Landmark</b>
+                  <span>Ăn uống · Thẻ Visa Techcom</span>
+                </div>
+              </div>
+              <div class="tx-amount expense">-65.000 ₫</div>
+            </div>
+
+            <div class="mini-tx-item">
+              <div class="tx-left">
+                <div class="tx-icon-badge ai">✨</div>
+                <div class="tx-meta">
+                  <b>Phân tích tài chính AI</b>
+                  <span>Mascot Finora đưa lời khuyên</span>
+                </div>
+              </div>
+              <div class="tx-amount" style="color: var(--violet); font-size: 12px; font-weight: 700;">Xem tư vấn →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Developer Cheatsheet & Guidelines -->
+    <section class="section-wrap">
+      <div class="section-header">
+        <div>
+          <h3>10. Hướng Dẫn Lập Trình Flutter & Quy Chuẩn (GEMINI.md)</h3>
+          <span class="section-desc">Lưu ý bắt buộc dành cho đội ngũ phát triển Frontend Mobile (Antigravity &
+            Developers).</span>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <span class="cmt">// 1. Import AppColors trong bất kỳ file giao diện nào:</span>
+        <span class="kw">import</span> <span class="hex">'package:finora_mb/app/theme/app_colors.dart'</span>;
+
+        <span class="cmt">// 2. Dùng màu thương hiệu và màu trạng thái (Tuyệt đối KHÔNG hardcode mã Hex):</span>
+        <span class="kw">final</span> primaryBtnColor = <span class="cls">AppColors</span>.<span
+          class="prop">primary</span>; <span class="cmt">// #0072D5</span>
+        <span class="kw">final</span> incomeColor = <span class="cls">AppColors</span>.<span
+          class="prop">success</span>; <span class="cmt">// #00B764</span>
+        <span class="kw">final</span> expenseColor = <span class="cls">AppColors</span>.<span
+          class="prop">danger</span>; <span class="cmt">// #EE343B</span>
+        <span class="kw">final</span> aiAccentColor = <span class="cls">AppColors</span>.<span
+          class="prop">violet</span>; <span class="cmt">// #6B55DF</span>
+
+        <span class="cmt">// 3. Xử lý màu sắc linh hoạt thích ứng cả Light & Dark Mode:</span>
+        <span class="kw">final</span> isDark = <span class="cls">Theme</span>.<span
+          class="prop">of</span>(context).brightness == <span class="cls">Brightness</span>.dark;
+        <span class="kw">final</span> surface = isDark ? <span class="cls">AppColors</span>.<span
+          class="prop">darkSurface</span> : <span class="cls">AppColors</span>.<span class="prop">lightSurface</span>;
+        <span class="kw">final</span> border = isDark ? <span class="cls">AppColors</span>.<span
+          class="prop">darkBorder</span> : <span class="cls">AppColors</span>.<span class="prop">lightBorder</span>;
+        <span class="kw">final</span> text = isDark ? <span class="cls">AppColors</span>.<span
+          class="prop">darkForeground</span> : <span class="cls">AppColors</span>.<span
+          class="prop">lightForeground</span>;
+
+        <span class="cmt">// 4. Bo góc chuẩn quy cách Solarn:</span>
+        <span class="kw">final</span> cardRadius = <span class="cls">BorderRadius</span>.<span
+          class="prop">circular</span>(<span class="cls">AppColors</span>.<span class="prop">radiusMd</span>); <span
+          class="cmt">// 16.0px</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-popup" id="toast">
+    <span style="color: #00B764; font-size: 16px;">✓</span>
+    <span id="toastMsg">Đã sao chép vào bộ nhớ tạm!</span>
+  </div>
+
+  <script>
+
+    // ============================================================
+    // COLOR TABLE DATA & CONTROLLER
+    // ============================================================
+    const COLOR_TOKENS = [
+      // Brand
+      { token: 'primary', cat: 'brand', catLabel: 'Thương hiệu', hex: '#0072D5', flutter: 'Color(0xFF0072D5)', oklch: '0.55 0.18 250', rgb: 'rgb(0, 114, 213)', role: 'Nora Solarn Blue chủ đạo, nút bấm chính (ElevatedButton), Chip/Tab đang chọn active.' },
+      { token: 'primaryDark', cat: 'brand', catLabel: 'Thương hiệu', hex: '#0058A8', flutter: 'Color(0xFF0058A8)', oklch: '0.45 0.16 250', rgb: 'rgb(0, 88, 168)', role: 'Trạng thái Pressed, điểm cuối của gradient AppBar và nút bấm.' },
+      { token: 'primaryLight', cat: 'brand', catLabel: 'Thương hiệu', hex: '#EAF3FF', flutter: 'Color(0xFFEAF3FF)', oklch: 'rgba(0,114,213,0.12)', rgb: 'rgb(234, 243, 255)', role: 'Nền huy hiệu icon phụ, vùng highlight nhẹ, viền badge mềm mại.' },
+      { token: 'primaryGlow', cat: 'brand', catLabel: 'Thương hiệu', hex: '#0072D5 (28%)', flutter: 'Color(0x470072D5)', oklch: 'rgba(0,114,213,0.28)', rgb: 'alpha 0x47', role: 'Bóng đổ hắt sáng của FAB, nút hành động chính và viền trường focus.' },
+      { token: 'primaryGradientStart', cat: 'brand', catLabel: 'Thương hiệu', hex: '#0072D5', flutter: 'Color(0xFF0072D5)', oklch: '0.55 0.18 250', rgb: 'rgb(0, 114, 213)', role: 'Điểm bắt đầu dải màu gradient AppBar và BannerHeader.' },
+      { token: 'primaryGradientEnd', cat: 'brand', catLabel: 'Thương hiệu', hex: '#005BB5', flutter: 'Color(0xFF005BB5)', oklch: '0.48 0.17 250', rgb: 'rgb(0, 91, 181)', role: 'Điểm kết thúc dải màu gradient AppBar và BannerHeader.' },
+
+      // Hero Gradient
+      { token: 'balanceGradStart', cat: 'grad', catLabel: 'Hero Gradient', hex: '#0064BE', flutter: 'Color(0xFF0064BE)', oklch: '0.5 0.17 250', rgb: 'rgb(0, 100, 190)', role: 'Điểm bắt đầu (Top-Left 0%) của thẻ Hero Balance Card trên Dashboard.' },
+      { token: 'balanceGradMid', cat: 'grad', catLabel: 'Hero Gradient', hex: '#004D9A', flutter: 'Color(0xFF004D9A)', oklch: '0.42 0.15 250', rgb: 'rgb(0, 77, 154)', role: 'Điểm chuyển tiếp trung tâm (Mid 55%) giúp dải màu sâu thẳm.' },
+      { token: 'balanceGradEnd', cat: 'grad', catLabel: 'Hero Gradient', hex: '#FA6E1D', flutter: 'Color(0xFFFA6E1D)', oklch: '0.7 0.19 45', rgb: 'rgb(250, 110, 29)', role: 'Điểm kết thúc (Bottom-Right 100%) tạo điểm nhấn hoàng hôn ấm áp.' },
+
+      // Accents
+      { token: 'secondary', cat: 'accent', catLabel: 'Màu nhấn', hex: '#FC9F30', flutter: 'Color(0xFFFC9F30)', oklch: '0.78 0.16 65', rgb: 'rgb(252, 159, 48)', role: 'Vàng hổ phách: Hũ tích lũy, mục tiêu tiết kiệm, điểm thưởng Mascot linh vật.' },
+      { token: 'orange', cat: 'accent', catLabel: 'Màu nhấn', hex: '#FA6E1D', flutter: 'Color(0xFFFA6E1D)', oklch: '0.7 0.19 45', rgb: 'rgb(250, 110, 29)', role: 'Cam hoàng hôn: Danh mục Ăn uống, mua sắm siêu thị, giao đồ ăn nhanh.' },
+      { token: 'violet', cat: 'accent', catLabel: 'Màu nhấn', hex: '#6B55DF', flutter: 'Color(0xFF6B55DF)', oklch: '0.55 0.2 285', rgb: 'rgb(107, 85, 223)', role: 'Tím AI: Trợ lý tài chính AI Mascot, tự động hóa tài chính, danh mục đầu tư.' },
+      { token: 'teal', cat: 'accent', catLabel: 'Màu nhấn', hex: '#00A19B', flutter: 'Color(0xFF00A19B)', oklch: '0.63 0.13 190', rgb: 'rgb(0, 161, 155)', role: 'Xanh ngọc: Điểm sức khỏe tài chính, hóa đơn tiện ích (điện nước net), y tế, giáo dục.' },
+      { token: 'pink', cat: 'accent', catLabel: 'Màu nhấn', hex: '#DF4B9D', flutter: 'Color(0xFFDF4B9D)', oklch: '0.64 0.2 350', rgb: 'rgb(223, 75, 157)', role: 'Hồng cánh sen: Giải trí, xem phim, làm đẹp spa, quà tặng & thiện nguyện.' },
+
+      // Semantics
+      { token: 'success', cat: 'semantic', catLabel: 'Trạng thái', hex: '#00B764', flutter: 'Color(0xFF00B764)', oklch: '0.68 0.18 155', rgb: 'rgb(0, 183, 100)', role: 'Dòng tiền Thu nhập (+), ngân sách an toàn (<80%), giao dịch thành công.' },
+      { token: 'warning', cat: 'semantic', catLabel: 'Trạng thái', hex: '#E6AD00', flutter: 'Color(0xFFE6AD00)', oklch: '0.78 0.16 85', rgb: 'rgb(230, 173, 0)', role: 'Ngân sách đạt 80% - 99%, khoản nợ sắp đến hạn trong 3 ngày, giao dịch chờ duyệt.' },
+      { token: 'danger', cat: 'semantic', catLabel: 'Trạng thái', hex: '#EE343B', flutter: 'Color(0xFFEE343B)', oklch: '0.62 0.22 25', rgb: 'rgb(238, 52, 59)', role: 'Dòng tiền Chi tiêu (-), bội chi ngân sách (≥100%), nợ quá hạn, nút xóa dữ liệu.' },
+
+      // Light Surfaces
+      { token: 'lightBackground', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#EFF6FB', flutter: 'Color(0xFFEFF6FB)', oklch: 'var(--dash-bg)', rgb: 'rgb(239, 246, 251)', role: 'Nền toàn màn hình (Scaffold) trong Light Mode, sắc xanh băng mát mẻ.' },
+      { token: 'lightSurface', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#FFFFFF', flutter: 'Color(0xFFFFFFFF)', oklch: 'White', rgb: 'rgb(255, 255, 255)', role: 'Nền Card, Dialog, FormCard, BottomSheet trong Light Mode.' },
+      { token: 'lightForeground', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#00243B', flutter: 'Color(0xFF00243B)', oklch: 'var(--foreground)', rgb: 'rgb(0, 36, 59)', role: 'Chữ chính trong Light Mode (Deep Ink Navy), độ tương phản cao sắc nét.' },
+      { token: 'lightMuted', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#76828B', flutter: 'Color(0xFF76828B)', oklch: 'var(--ink-soft)', rgb: 'rgb(118, 130, 139)', role: 'Chữ phụ, nhãn thứ cấp, icon mờ trong Light Mode.' },
+      { token: 'lightFaint', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#A3B0BA', flutter: 'Color(0xFFA3B0BA)', oklch: 'var(--ink-faint)', rgb: 'rgb(163, 176, 186)', role: 'Divider mảnh, đường kẻ phân tách, placeholder nhạt trong Light Mode.' },
+      { token: 'lightBorder', cat: 'surface-light', catLabel: 'Bề mặt Sáng', hex: '#DFE6EB', flutter: 'Color(0xFFDFE6EB)', oklch: 'var(--border)', rgb: 'rgb(223, 230, 235)', role: 'Đường viền thẻ Card, ô nhập liệu TextField trong Light Mode.' },
+
+      // Dark Surfaces
+      { token: 'darkBackground', cat: 'surface-dark', catLabel: 'Bề mặt Tối', hex: '#07141E', flutter: 'Color(0xFF07141E)', oklch: 'Cosmic Navy', rgb: 'rgb(7, 20, 30)', role: 'Nền vũ trụ sâu thẳm tiết kiệm pin màn hình OLED trong Dark Mode.' },
+      { token: 'darkSurface', cat: 'surface-dark', catLabel: 'Bề mặt Tối', hex: '#0E2232', flutter: 'Color(0xFF0E2232)', oklch: 'Dark Surface', rgb: 'rgb(14, 34, 50)', role: 'Nền thẻ card nổi, Sheet & Form trong Dark Mode.' },
+      { token: 'darkForeground', cat: 'surface-dark', catLabel: 'Bề mặt Tối', hex: '#F5FDFF', flutter: 'Color(0xFFF5FDFF)', oklch: 'Ice White', rgb: 'rgb(245, 253, 255)', role: 'Chữ chính trắng băng chống mỏi mắt trong Dark Mode.' },
+      { token: 'darkMuted', cat: 'surface-dark', catLabel: 'Bề mặt Tối', hex: '#8899A6', flutter: 'Color(0xFF8899A6)', oklch: 'Muted Ink', rgb: 'rgb(136, 153, 166)', role: 'Chữ phụ, nhãn ngày tháng, icon thụ động trong Dark Mode.' },
+      { token: 'darkBorder', cat: 'surface-dark', catLabel: 'Bề mặt Tối', hex: '#1B3549', flutter: 'Color(0xFF1B3549)', oklch: 'Deep Border', rgb: 'rgb(27, 53, 73)', role: 'Đường viền thẻ Card, ô nhập liệu trong Dark Mode.' }
+    ];
+
+    let currentCategory = 'all';
+
+    function getCatClass(cat) {
+      switch (cat) {
+        case 'brand': return 'cat-brand';
+        case 'grad': return 'cat-grad';
+        case 'accent': return 'cat-accent';
+        case 'semantic': return 'cat-semantic';
+        case 'surface-light': return 'cat-surface-light';
+        case 'surface-dark': return 'cat-surface-dark';
+        default: return 'cat-brand';
+      }
+    }
+
+    function renderColorTable(tokens) {
+      const tbody = document.getElementById('colorTableBody');
+      const counter = document.getElementById('tableCounter');
+      counter.textContent = `Hiển thị ${tokens.length} / ${COLOR_TOKENS.length} màu`;
+
+      if (tokens.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              Không tìm thấy màu sắc nào phù hợp với từ khóa tìm kiếm.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = tokens.map(item => {
+        const pureHex = item.hex.split(' ')[0];
+        const previewColor = item.token === 'primaryGlow' ? 'rgba(0,114,213,0.28)' : pureHex;
+
+        return `
+          <tr onclick="copyToken('${item.token}', '${pureHex}', '${item.flutter}', 'var(--${item.token})', '${item.oklch}')">
+            <td>
+              <span class="table-color-preview" style="background-color: ${previewColor};"></span>
+            </td>
+            <td>
+              <b style="color: var(--primary); font-family: 'JetBrains Mono', monospace;">${item.token}</b>
+            </td>
+            <td>
+              <span class="cat-badge ${getCatClass(item.cat)}">${item.catLabel}</span>
+            </td>
+            <td>
+              <code style="font-weight: 700;">${item.hex}</code>
+            </td>
+            <td>
+              <code style="color: var(--text-muted); font-size: 12px;">${item.flutter}</code>
+            </td>
+            <td>
+              <span style="font-size: 12px; color: var(--text-muted);">${item.oklch}</span>
+            </td>
+            <td style="max-width: 320px; font-size: 12px; line-height: 1.45;">
+              ${item.role}
+            </td>
+            <td style="text-align: center;">
+              <button class="btn-quick-copy" onclick="event.stopPropagation(); copyToken('${item.token}', '${pureHex}', '${item.flutter}', 'var(--${item.token})', '${item.oklch}')">
+                Copy
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+
+    // Render Compact Cards
+    function renderCompactCards(tokens) {
+      const container = document.getElementById('compactCardsGrid');
+      if (!container) return;
+
+      container.innerHTML = tokens.map(item => {
+        const pureHex = item.hex.split(' ')[0];
+        const previewColor = item.token === 'primaryGlow' ? 'rgba(0,114,213,0.28)' : pureHex;
+
+        return `
+          <div class="compact-color-card" onclick="copyToken('${item.token}', '${pureHex}', '${item.flutter}', 'var(--${item.token})', '${item.oklch}')">
+            <div class="compact-card-color-strip" style="background-color: ${previewColor};"></div>
+            <div class="compact-card-body">
+              <div class="compact-card-head">
+                <span class="compact-token-name">${item.token}</span>
+                <span class="compact-hex-badge">${pureHex}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTableFilter(cat, element) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      filterColorTable();
+    }
+
+    function filterColorTable() {
+      const query = (document.getElementById('colorSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = COLOR_TOKENS.filter(item => {
+        const matchCat = currentCategory === 'all' || item.cat === currentCategory;
+        const matchQuery = !query ||
+          item.token.toLowerCase().includes(query) ||
+          item.hex.toLowerCase().includes(query) ||
+          item.flutter.toLowerCase().includes(query) ||
+          item.rgb.toLowerCase().includes(query) ||
+          item.role.toLowerCase().includes(query) ||
+          item.catLabel.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      renderColorTable(filtered);
+      renderCompactCards(filtered);
+    }
+
+    // Initial render on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderColorTable(COLOR_TOKENS);
+      renderCompactCards(COLOR_TOKENS);
+    });
+    // In case DOM is already loaded
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      renderColorTable(COLOR_TOKENS);
+      renderCompactCards(COLOR_TOKENS);
+    }
+
+
+    // Theme Toggling
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+
+      const btnIcon = document.getElementById('themeBtnIcon');
+      const btnText = document.getElementById('themeBtnText');
+      if (next === 'dark') {
+        btnIcon.textContent = '☀️';
+        btnText.textContent = 'Chế độ Sáng';
+      } else {
+        btnIcon.textContent = '🌙';
+        btnText.textContent = 'Chế độ Tối';
+      }
+    }
+
+    // Token Copying Handler
+    function copyToken(tokenKey, hex, flutterCode, cssVar, oklch) {
+      const mode = document.getElementById('copyFormatSelect').value;
+      let textToCopy = '';
+
+      switch (mode) {
+        case 'flutter':
+          textToCopy = `AppColors.${tokenKey}`;
+          break;
+        case 'hex':
+          textToCopy = hex;
+          break;
+        case 'color':
+          textToCopy = flutterCode;
+          break;
+        case 'css':
+          textToCopy = cssVar;
+          break;
+        case 'oklch':
+          textToCopy = oklch;
+          break;
+        default:
+          textToCopy = `AppColors.${tokenKey}`;
+      }
+
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast(`Đã sao chép: ${textToCopy}`);
+      }).catch(() => {
+        showToast(`Đã chọn: ${textToCopy}`);
+      });
+    }
+
+    // Toast Popup
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+  </script>
+</body>
+
+</html>

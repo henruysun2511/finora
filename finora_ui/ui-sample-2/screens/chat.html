@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Chat AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">🤖 Chat với Rolly AI</div>
+  <div class="grid">
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Hội thoại — Nhập qua chat</div>
+      <div class="phone"><div class="si" style="display:flex;flex-direction:column;">
+        <div class="sbar"><span>9:41</span><div style="display:flex;gap:3px;">📶 🔋</div></div>
+        <div class="chat-hdr">
+          <div class="rolly-av">🤖<div class="rolly-dot"></div></div>
+          <div><div class="chat-hdr-name">Rolly</div><div class="chat-hdr-status">● Đang trực tuyến</div></div>
+          <span style="margin-left:auto;font-size:20px;color:var(--ink-soft);">⋯</span>
+        </div>
+        <div class="chat-body" style="flex:1;">
+          <div class="chat-date">HÔM NAY · 12:30</div>
+          <div class="msg-row">
+            <div class="rolly-av" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">🤖</div>
+            <div class="bubble ai">Yo! Hôm nay "đốt tiền" gì chưa? 🔥<br/>Cứ nhắn tự nhiên như chat bạn bè nhé!</div>
+          </div>
+          <div class="msg-row me">
+            <div class="bubble me">ăn trưa 55k, grab đi làm 35k</div>
+          </div>
+          <div class="msg-row">
+            <div class="rolly-av" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">🤖</div>
+            <div>
+              <div class="bubble ai">OK bro, mình ghi nhận 2 khoản này nhé 👇</div>
+              <div class="confirm-card">
+                <div class="cc-title">Xác nhận giao dịch</div>
+                <div class="cc-row"><span>🍜 Ăn trưa</span><span class="v" style="color:var(--danger);">-₫55,000</span></div>
+                <div class="cc-row"><span>🏷️ Danh mục</span><span class="v">Ăn uống</span></div>
+                <div class="cc-row"><span>💳 Tài khoản</span><span class="v">Tiền mặt</span></div>
+                <div style="height:1px;background:var(--border);margin:8px 0;"></div>
+                <div class="cc-row"><span>🚗 Grab</span><span class="v" style="color:var(--danger);">-₫35,000</span></div>
+                <div class="cc-row"><span>🏷️ Danh mục</span><span class="v">Di chuyển</span></div>
+                <div class="cc-btns"><button class="cc-ok">✓ Xác nhận</button><button class="cc-edit">✎ Sửa</button></div>
+              </div>
+              <div class="budget-hint">🎯 Ăn uống: còn ₫645,000</div>
+            </div>
+          </div>
+          <div class="msg-row me">
+            <div class="bubble me">tháng này tao tiêu nhiều nhất vào đâu?</div>
+          </div>
+          <div class="msg-row">
+            <div class="rolly-av" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">🤖</div>
+            <div class="bubble ai">😂 Bro ơi, <strong>Ăn uống ₫3.2M</strong> chiếm 38% — đứng đầu không ai theo kịp! Đặc biệt tuần này ăn ngoài nhiều hơn 40% tuần trước. Hay đang stress deadline à? 👀</div>
+          </div>
+        </div>
+        <div class="chat-bar">
+          <div class="chat-act">🎤</div>
+          <div class="chat-act">📷</div>
+          <div class="chat-inp" style="color:var(--ink-soft);">Nhắn cho Rolly...</div>
+          <div class="chat-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="17" height="17"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Chat — Xử lý ảnh hóa đơn OCR</div>
+      <div class="phone"><div class="si" style="display:flex;flex-direction:column;">
+        <div class="sbar"><span>9:41</span><div style="display:flex;gap:3px;">📶 🔋</div></div>
+        <div class="chat-hdr">
+          <div class="rolly-av">🤖<div class="rolly-dot"></div></div>
+          <div><div class="chat-hdr-name">Rolly</div><div class="chat-hdr-status">● Đang trực tuyến</div></div>
+        </div>
+        <div class="chat-body" style="flex:1;">
+          <div class="msg-row me">
+            <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:10px;max-width:75%;">
+              <div style="width:140px;height:100px;background:linear-gradient(135deg,#f1f3f5,#e9ecef);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:7px;">🧾</div>
+              <div style="font-size:10px;color:var(--ink-soft);font-weight:700;">receipt_vinmart.jpg · 1.2MB</div>
+            </div>
+          </div>
+          <div class="msg-row">
+            <div class="rolly-av" style="width:28px;height:28px;font-size:13px;flex-shrink:0;">🤖</div>
+            <div>
+              <div class="bubble ai">Đọc xong! Hóa đơn VinMart — 8 mặt hàng, mình gộp theo danh mục cho gọn 👇</div>
+              <div class="confirm-card">
+                <div class="cc-title">🏪 VinMart · 09/08/2025</div>
+                <div class="cc-row"><span>🥩 Thực phẩm (5 món)</span><span class="v" style="color:var(--danger);">-₫285,000</span></div>
+                <div class="cc-row"><span>🧴 Đồ dùng (3 món)</span><span class="v" style="color:var(--danger);">-₫135,000</span></div>
+                <div class="cc-row"><span>🧾 Thuế/Phí</span><span class="v" style="color:var(--danger);">-₫42,000</span></div>
+                <div style="height:1px;background:var(--border);margin:8px 0;"></div>
+                <div class="cc-row"><span style="font-weight:900;">Tổng cộng</span><span class="v" style="color:var(--danger);font-size:15px;">-₫462,000</span></div>
+                <div class="cc-btns"><button class="cc-ok">✓ Xác nhận</button><button class="cc-edit">📋 Từng món</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-bar">
+          <div class="chat-act">🎤</div>
+          <div class="chat-act">📷</div>
+          <div class="chat-inp" style="color:var(--ink-soft);">Nhắn cho Rolly...</div>
+          <div class="chat-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="17" height="17"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</body>
+</html>

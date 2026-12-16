@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trò chuyện — Rolly</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><i class="ti ti-coin" aria-hidden="true"></i></div>Rolly</div>
+    <a href="index.html" class="nav-item active"><i class="ti ti-message-circle" aria-hidden="true"></i>Trò chuyện</a>
+    <a href="lich.html" class="nav-item"><i class="ti ti-calendar" aria-hidden="true"></i>Lịch chi tiêu</a>
+    <a href="tai-khoan.html" class="nav-item"><i class="ti ti-wallet" aria-hidden="true"></i>Tài khoản</a>
+    <a href="ngan-sach.html" class="nav-item"><i class="ti ti-report-money" aria-hidden="true"></i>Ngân sách</a>
+    <a href="tiet-kiem-vay.html" class="nav-item"><i class="ti ti-pig-money" aria-hidden="true"></i>Tiết kiệm & vay</a>
+    <a href="thong-ke.html" class="nav-item"><i class="ti ti-chart-bar" aria-hidden="true"></i>Thống kê</a>
+    <a href="ban-be.html" class="nav-item"><i class="ti ti-users" aria-hidden="true"></i>Bạn bè</a>
+    <a href="cai-dat.html" class="nav-item"><i class="ti ti-settings" aria-hidden="true"></i>Cài đặt</a>
+    <div class="sidebar-footer">
+      <div class="avatar">AN</div>
+      <div><div class="name">An Nguyễn</div><div class="role">Ví cá nhân</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Trò chuyện với Rolly</h1>
+        <p>Ghi chi tiêu bằng văn bản, giọng nói, hoặc chụp ảnh hóa đơn</p>
+      </div>
+      <div class="badge badge-success"><i class="ti ti-circle-check" style="margin-right: 4px;" aria-hidden="true"></i>Đã kết nối ngân hàng</div>
+    </div>
+
+    <div class="card" style="max-width: 640px;">
+      <div style="display: flex; flex-direction: column; gap: 14px; min-height: 380px;">
+
+        <div class="chat-bubble-ai">Trà sữa nữa à? Ví của bạn đang khóc đấy, nhưng thôi, mình ghi lại cho bạn nhé.</div>
+
+        <div class="chat-tx-card">
+          <div class="icon-box"><i class="ti ti-cup" aria-hidden="true"></i></div>
+          <div style="flex: 1;">
+            <div style="font-size: 13px; font-weight: 700;">Ăn uống · trà sữa</div>
+            <div style="font-size: 11px; color: var(--muted-foreground);">Hôm nay, 14:32 · Ví tiền mặt</div>
+          </div>
+          <div style="font-size: 14px; font-weight: 700;">-35.000đ</div>
+        </div>
+
+        <div class="chat-bubble-user">ăn trưa 45k</div>
+
+        <div class="chat-budget-card">
+          <i class="ti ti-report-money" style="margin-right: 6px;" aria-hidden="true"></i>
+          Còn <strong>620.000đ</strong> trong ngân sách Ăn uống (đến 18/9/2026).
+        </div>
+
+        <div class="chat-bubble-user" style="display: flex; align-items: center; gap: 10px;">
+          <img src="https://placehold.co/56x56/e6f1fb/378add?text=%24" style="width: 56px; height: 56px; border-radius: 10px;" alt="Ảnh hóa đơn">
+          <span>quét hóa đơn này giúp mình</span>
+        </div>
+
+        <div class="chat-bubble-ai">
+          <i class="ti ti-photo-scan" style="margin-right: 6px;" aria-hidden="true"></i>
+          Đang phân tích ảnh... đã tìm thấy 3 mặt hàng, tổng 187.000đ tại Bách Hóa Xanh.
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="chat-tx-card">
+            <div class="icon-box"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div>
+            <div style="flex: 1;"><div style="font-size: 13px; font-weight: 700;">Ăn uống</div><div style="font-size: 11px; color: var(--muted-foreground);">2 mặt hàng</div></div>
+            <div style="font-size: 14px; font-weight: 700;">-142.000đ</div>
+          </div>
+          <div class="chat-tx-card">
+            <div class="icon-box"><i class="ti ti-shopping-cart" aria-hidden="true"></i></div>
+            <div style="flex: 1;"><div style="font-size: 13px; font-weight: 700;">Đồ dùng cá nhân</div><div style="font-size: 11px; color: var(--muted-foreground);">1 mặt hàng</div></div>
+            <div style="font-size: 14px; font-weight: 700;">-45.000đ</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 16px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 16px; padding: 8px 10px;">
+        <i class="ti ti-camera" style="font-size: 19px; color: var(--muted-foreground);" aria-hidden="true"></i>
+        <i class="ti ti-microphone" style="font-size: 19px; color: var(--muted-foreground);" aria-hidden="true"></i>
+        <input class="input-field" style="border: none; padding: 4px;" placeholder="Nhắn tin với Rolly...">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i class="ti ti-arrow-up" style="color: var(--primary-foreground);" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

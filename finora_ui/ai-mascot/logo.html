@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finora · Logo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(0, 114, 213, 0.14), transparent 60%),
+        radial-gradient(700px 360px at 15% 100%, rgba(0, 114, 213, 0.06), transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+    }
+
+    .logo-wrap {
+      position: relative;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    /* App-icon square */
+    .icon {
+      width: 260px;
+      height: 260px;
+      border-radius: 60px;
+      background: linear-gradient(160deg, #0f8bf0 0%, #0072d5 45%, #0055a9 100%);
+      box-shadow:
+        0 30px 60px rgba(0, 85, 169, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.25),
+        inset 0 -18px 40px rgba(0, 34, 76, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Glossy highlight */
+    .icon::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.28), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Inner halo behind Nora */
+    .halo {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(247, 252, 255, 0.9), rgba(247, 252, 255, 0.15) 60%, transparent 75%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .icon svg {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
+      filter: drop-shadow(0 10px 14px rgba(0, 34, 76, 0.35));
+    }
+
+    .brand {
+      text-align: center;
+      margin-top: 34px;
+    }
+
+    .brand h1 {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .fin {
+      background: linear-gradient(120deg, #0072d5 0%, #0055a9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand .ora {
+      background: linear-gradient(120deg, #ff9d2e 0%, #ff6a00 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand p {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #718096;
+    }
+
+    .brand .dot {
+      background: linear-gradient(120deg, #ff9d2e 0%, #ff6a00 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .icon {
+        width: 200px;
+        height: 200px;
+        border-radius: 48px;
+      }
+
+      .halo {
+        width: 130px;
+        height: 130px;
+      }
+
+      .brand h1 {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="logo-wrap">
+    <div class="icon">
+      <!-- <div class="halo"></div> -->
+      <svg viewBox="18 15 164 200" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(0, 20)">
+          <circle cx="100" cy="90" r="80" fill="#ebf4ff" opacity="0.6" />
+          <path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072d5" />
+          <rect x="50" y="50" width="100" height="70" rx="35" fill="#ffffff" stroke="#f7fcff" stroke-width="4" />
+          <g transform="translate(75, 80)">
+            <circle cx="0" cy="0" r="10" fill="#0055a9" />
+            <circle cx="2" cy="-2" r="3" fill="#fff" />
+          </g>
+          <g transform="translate(125, 80)">
+            <circle cx="0" cy="0" r="10" fill="#0055a9" />
+            <circle cx="2" cy="-2" r="3" fill="#fff" />
+          </g>
+          <path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055a9" stroke-width="3" stroke-linecap="round" />
+          <g transform="translate(145, 30)">
+            <path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#f6e05e" />
+          </g>
+          <g transform="translate(57, 120)">
+            <path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#f6e05e"
+              transform="scale(0.6)" />
+          </g>
+          <path d="M 70 120 L 130 120 L 120 140 L 80 140 Z" fill="#fff" opacity="0.3" />
+          <g transform="translate(100, 140)">
+            <circle cx="-24" cy="-4" r="9" fill="#d9e6ff" />
+            <circle cx="24" cy="-4" r="9" fill="#d9e6ff" />
+            <g transform="translate(0, 0) scale(0.72)">
+              <rect x="-24" y="-16" width="48" height="32" rx="6" fill="#ffffff" stroke="#b8c2d4" stroke-width="4" />
+              <rect x="-24" y="-16" width="48" height="13" rx="6" fill="#0072d5" />
+              <rect x="-24" y="-3" width="48" height="4" fill="#c9d3e2" />
+              <rect x="-16" y="-9" width="10" height="8" rx="2" fill="#f5c04a" />
+              <circle cx="8" cy="-7" r="1.6" fill="#8892a6" />
+              <circle cx="15" cy="-7" r="1.6" fill="#8892a6" />
+              <circle cx="22" cy="-7" r="1.6" fill="#8892a6" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="brand">
+    <h1><span class="fin">Fin</span><span class="ora">ora</span><span class="dot">.</span></h1>
+    <p>Trợ lý tài chính thông minh · Nora luôn bên bạn</p>
+  </div>
+
+</body>
+
+</html>

@@ -1,0 +1,123 @@
+/* ============================================================
+   Finora Mascot Design System — css/mascot.css (SVG Version)
+   Base sizing, SVG variables, and animations
+   ============================================================ */
+
+:root {
+  --fm-primary: #6366f1;   /* Finora brand indigo */
+  --fm-accent: #f5c04a;    /* Finora gold spark    */
+}
+
+finora-mascot { 
+  display: inline-block; 
+  width: 220px; 
+  height: 300px; 
+  line-height: 0; 
+  vertical-align: top; 
+  position: relative;
+}
+
+finora-mascot[size="xs"] { width: 150px; height: 205px; }
+finora-mascot[size="sm"] { width: 180px; height: 245px; }
+finora-mascot[size="md"] { width: 220px; height: 300px; }
+finora-mascot[size="lg"] { width: 272px; height: 370px; }
+
+.fm-scene { 
+  display: block; 
+  position: relative; 
+  width: 100%; 
+  height: 100%; 
+  overflow: visible; 
+}
+
+.fm-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Variables will be injected via inline style */
+}
+
+/* Base character bobbing animation */
+.fm-character {
+  transform-origin: center bottom;
+  animation: fm-bob 3.4s ease-in-out infinite;
+}
+
+@keyframes fm-bob { 
+  0%, 100% { transform: translateY(0); } 
+  50% { transform: translateY(-5px); } 
+}
+
+.fm-shadow {
+  transform-origin: center;
+  animation: fm-sh 3.4s ease-in-out infinite;
+}
+
+@keyframes fm-sh { 
+  0%, 100% { transform: scale(1); opacity: 1; } 
+  50% { transform: scale(0.8); opacity: .6; } 
+}
+
+/* Pupil expressions / animations */
+.fm-pupil {
+  transition: transform 0.2s ease, r 0.2s ease;
+}
+
+/* Expressions logic applied to SVG */
+.expr-worried .fm-pupil { transform: translate(-1px, -2px); }
+.expr-sad .fm-pupil { transform: translate(0px, 2px); }
+.expr-focused .fm-pupil { r: 6.5px; transform: translate(0, -1px); }
+.expr-confident .fm-pupil { transform: translate(0, -1.5px); }
+.expr-smug .fm-pupil { transform: translate(0, -2px); r: 6px; }
+.expr-excited .fm-pupil { r: 8px; transform: translate(0, -1px); }
+.expr-surprised .fm-pupil { r: 4px; }
+
+/* Prop Animations */
+.fm-anim-glow {
+  transform-origin: center;
+  animation: fm-glow 2.6s ease-in-out infinite;
+}
+@keyframes fm-glow { 
+  0%, 100% { filter: drop-shadow(0 0 2px var(--fm-accent)); } 
+  50% { filter: drop-shadow(0 0 8px var(--fm-accent)); } 
+}
+
+.fm-anim-sweat {
+  transform-origin: top center;
+  animation: fm-sweat 2.2s ease-in-out infinite;
+}
+@keyframes fm-sweat { 
+  0%, 55% { transform: translateY(0) scale(1); opacity: 1; } 
+  75%, 100% { transform: translateY(15px) scale(.5); opacity: 0; } 
+}
+
+.fm-anim-float {
+  animation: fm-float 3s ease-in-out infinite;
+}
+@keyframes fm-float {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(-10px); opacity: 1; }
+}
+
+/* Speech Bubble */
+.fm-bubble {
+  position: absolute;
+  top: -20px;
+  right: -40px;
+  background: #fff;
+  border: 1.5px solid #dbe2f0;
+  border-radius: 16px 16px 16px 0;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3d4657;
+  box-shadow: 0 8px 24px rgba(41, 50, 80, 0.08);
+  white-space: nowrap;
+  z-index: 20;
+  animation: bubble-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes bubble-pop {
+  0% { transform: scale(0.8) translateY(10px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}

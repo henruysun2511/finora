@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nora · UI Showcase v3 — SOLARN Style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<script src="icons.js"></script>
+</head>
+<body>
+
+<div class="sol-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sol-sidebar">
+    <div class="sol-logo">
+      <div class="sol-logo-badge">
+        <svg class="ic"><use href="#icon-wallet"/></svg>
+      </div>
+      <div>
+        <span>Nora App</span>
+        <b>Nora</b>
+      </div>
+    </div>
+
+    <nav class="sol-nav" id="solNav">
+      <button class="sol-nav-btn on"  data-sec="auth"     onclick="show('auth')"><svg class="ic"><use href="#icon-lock"/></svg> Xác thực</button>
+      <button class="sol-nav-btn"      data-sec="home"     onclick="show('home')"><svg class="ic"><use href="#icon-layout-dashboard"/></svg> Tổng quan</button>
+      <button class="sol-nav-btn"      data-sec="chat"     onclick="show('chat')"><svg class="ic"><use href="#icon-bot"/></svg> Chat AI</button>
+      <button class="sol-nav-btn"      data-sec="locket"   onclick="show('locket')"><svg class="ic"><use href="#icon-camera"/></svg> Feed bạn bè</button>
+      <button class="sol-nav-btn"      data-sec="calendar" onclick="show('calendar')"><svg class="ic"><use href="#icon-calendar-days"/></svg> Lịch ảnh</button>
+      <button class="sol-nav-btn"      data-sec="stats"    onclick="show('stats')"><svg class="ic"><use href="#icon-bar-chart-3"/></svg> Báo cáo</button>
+      <button class="sol-nav-btn"      data-sec="budget"   onclick="show('budget')"><svg class="ic"><use href="#icon-target"/></svg> Ngân sách</button>
+      <button class="sol-nav-btn"      data-sec="accounts" onclick="show('accounts')"><svg class="ic"><use href="#icon-credit-card"/></svg> Tài khoản</button>
+      <button class="sol-nav-btn"      data-sec="shared"   onclick="show('shared')"><svg class="ic"><use href="#icon-users"/></svg> Ví chung</button>
+      <button class="sol-nav-btn"      data-sec="settings" onclick="show('settings')"><svg class="ic"><use href="#icon-settings"/></svg> Cài đặt</button>
+      <button class="sol-nav-btn"      data-sec="addtx"    onclick="show('addtx')"><svg class="ic"><use href="#icon-plus"/></svg> Thêm GD</button>
+      <button class="sol-nav-btn"      data-sec="lock"     onclick="show('lock')"><svg class="ic"><use href="#icon-key-round"/></svg> App Lock</button>
+      <button class="sol-nav-btn"      data-sec="notif"    onclick="show('notif')"><svg class="ic"><use href="#icon-bell"/></svg> Thông báo</button>
+    </nav>
+
+    <div class="sol-foot">Design system · shadcn/ui · Tailwind</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="sol-main">
+    <h1 class="sol-title">Nora Mobile</h1>
+    <p class="sol-sub">Bộ giao diện theo phong cách SOLARN — Inter · Primary blue · Radius lớn · Lucide icons</p>
+
+    <div class="screen-sec on" id="sec-auth">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Onboarding · Bước 1</div>
+              <div class="phone"><div class="si">
+                <div class="ob-hero">
+                  <div class="ob-mark"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+                  <div class="ob-name">Nora</div>
+                  <div class="ob-slogan">Quản lý chi tiêu bằng giọng nói &amp; AI</div>
+                </div>
+                <div class="ob-sheet">
+                  <div class="ob-progress"><i class="on"></i><i></i><i></i></div>
+                  <h3>Nói là xong — Nora hiểu</h3>
+                  <p>"Ăn sáng 40k, grab đi làm 35k" — chỉ cần nhắn thế, Nora lo phần còn lại.</p>
+                  <button class="btn btn-p">Bắt đầu <svg class="ic"><use href="#icon-arrow-up-right"/></svg></button>
+                  <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--ink-soft);">Đã có tài khoản? <b style="color:var(--primary);">Đăng nhập</b></div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Đăng nhập</div>
+              <div class="phone"><div class="si">
+                <div class="auth-wrap">
+                  <div class="auth-mark">
+                    <div class="auth-logo"><svg class="ic"><use href="#icon-wallet"/></svg></div>
+                    <div class="auth-logo-title">Nora</div>
+                    <div class="auth-logo-sub">Tài chính thông minh</div>
+                  </div>
+                  <div class="auth-sheet">
+                    <h2>Chào trở lại</h2>
+                    <p class="sub">Đăng nhập để tiếp tục hành trình</p>
+                    <div class="form-g">
+                      <label class="form-lbl">Email</label>
+                      <div class="field"><svg class="ic"><use href="#icon-mail"/></svg><span>nguyenvana@gmail.com</span></div>
+                    </div>
+                    <div class="form-g">
+                      <label class="form-lbl">Mật khẩu</label>
+                      <div class="field"><svg class="ic"><use href="#icon-lock"/></svg><span>••••••••</span></div>
+                    </div>
+                    <div class="link-r">Quên mật khẩu?</div>
+                    <button class="btn btn-p">Đăng nhập</button>
+                    <div class="divider"><span>hoặc</span></div>
+                    <button class="btn-google">Tiếp tục với Google</button>
+                    <div class="auth-foot">Chưa có tài khoản? <b>Đăng ký</b></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Chọn cá tính Nora</div>
+              <div class="phone"><div class="si">
+                <div style="padding:20px 16px;background:#fff;">
+                  <div style="font-size:22px;font-weight:900;letter-spacing:-.6px;margin-bottom:6px;">Nora sẽ là ai<br/>của bạn?</div>
+                  <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:20px;line-height:1.5;">Chọn phong cách — bạn có thể đổi sau bất cứ lúc nào.</div>
+                  <div class="persona">
+                    <div class="persona-card on">
+                      <div class="persona-hdr">
+                        <div class="persona-emoji"><svg class="ic"><use href="#icon-smile"/></svg></div>
+                        <div class="persona-nm">Hài Hước</div>
+                        <svg class="ic persona-check"><use href="#icon-check-circle-2"/></svg>
+                      </div>
+                      <div class="persona-desc">Nora sẽ "bắt nạt" bạn theo kiểu bạn thân — nhận xét dí dỏm, meme-able.</div>
+                      <div class="persona-preview">"Bro lại trà sữa nữa rồi. Tháng này đã uống 18 ly, sắp thành cổ đông Gong Cha chưa?"</div>
+                    </div>
+                    <div class="persona-card">
+                      <div class="persona-hdr">
+                        <div class="persona-emoji"><svg class="ic"><use href="#icon-angry"/></svg></div>
+                        <div class="persona-nm">Nghiêm Khắc</div>
+                      </div>
+                      <div class="persona-desc">Thẳng thắn, không khoan nhượng. Phù hợp nếu bạn cần kỷ luật tài chính thật sự.</div>
+                      <div class="persona-preview">"Chi tiêu Ăn uống tháng này tăng 22%. Cần điều chỉnh ngay, không có giải thích."</div>
+                    </div>
+                    <div class="persona-card">
+                      <div class="persona-hdr">
+                        <div class="persona-emoji"><svg class="ic"><use href="#icon-heart"/></svg></div>
+                        <div class="persona-nm">Ngọt Ngào</div>
+                      </div>
+                      <div class="persona-desc">Động viên, cổ vũ mỗi ngày. Dành cho những ai cần được khích lệ trên hành trình tiết kiệm.</div>
+                      <div class="persona-preview">"Bạn đã làm rất tốt tuần này! Mỗi ngàn đồng tiết kiệm là một bước gần hơn đến giấc mơ."</div>
+                    </div>
+                    <button class="btn btn-gold" style="margin-top:6px;">Bắt đầu với Nora <svg class="ic"><use href="#icon-arrow-up-right"/></svg></button>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-home">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Dashboard · Trang chủ</div>
+              <div class="phone"><div class="si">
+                <div class="home-hdr">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="home-top">
+                    <div>
+                      <div class="greeting-line">Chào buổi sáng</div>
+                      <div class="user-name">Nguyễn Văn <b>A</b></div>
+                    </div>
+                    <div class="hdr-actions">
+                      <div class="hdr-chip"><div class="dot"></div><svg class="ic"><use href="#icon-bell"/></svg></div>
+                      <div class="hdr-avatar"><svg class="ic"><use href="#icon-user"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="balance-card">
+                    <div class="bal-label"><svg class="ic"><use href="#icon-wallet"/></svg> Tổng tài sản</div>
+                    <div class="bal-amount">₫ 24,850,000</div>
+                    <div class="bal-row">
+                      <div class="bal-col">
+                        <div class="bal-icon"><svg class="ic"><use href="#icon-arrow-up"/></svg></div>
+                        <div><div class="bal-col-label">Thu tháng này</div><div class="bal-col-val">₫ 15,000,000</div></div>
+                      </div>
+                      <div class="bal-col">
+                        <div class="bal-icon"><svg class="ic"><use href="#icon-arrow-down"/></svg></div>
+                        <div><div class="bal-col-label">Chi tháng này</div><div class="bal-col-val">₫ 8,320,000</div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="hbody">
+                  <div class="sec-h">Tài khoản <span class="r">Xem tất cả</span></div>
+                  <div class="acc-scroll">
+                    <div class="acc-card">
+                      <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-wallet"/></svg></div><div class="acc-name">Tiền mặt</div></div>
+                      <div class="acc-balance">₫ 2,500,000</div>
+                      <div class="acc-chip"><i style="background:var(--success);"></i>Ví tiền mặt</div>
+                    </div>
+                    <div class="acc-card on">
+                      <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-landmark"/></svg></div><div class="acc-name">Vietcombank</div></div>
+                      <div class="acc-balance">₫ 18,350,000</div>
+                      <div class="acc-chip"><i style="background:var(--primary);"></i>Tài khoản NH</div>
+                    </div>
+                    <div class="acc-card">
+                      <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div><div class="acc-name">MoMo</div></div>
+                      <div class="acc-balance">₫ 4,000,000</div>
+                      <div class="acc-chip"><i style="background:var(--secondary);"></i>Ví điện tử</div>
+                    </div>
+                  </div>
+        
+                  <div class="sec-h">Thao tác nhanh</div>
+                  <div class="quick-grid">
+                    <div class="qk-item"><div class="qk-icon pri"><svg class="ic"><use href="#icon-plus"/></svg></div><span class="qk-label">Thu/Chi</span></div>
+                    <div class="qk-item"><div class="qk-icon teal"><svg class="ic"><use href="#icon-repeat"/></svg></div><span class="qk-label">Chuyển</span></div>
+                    <div class="qk-item"><div class="qk-icon orange"><svg class="ic"><use href="#icon-pie-chart"/></svg></div><span class="qk-label">Báo cáo</span></div>
+                    <div class="qk-item"><div class="qk-icon violet"><svg class="ic"><use href="#icon-target"/></svg></div><span class="qk-label">Ngân sách</span></div>
+                  </div>
+        
+                  <div class="sec-h">Giao dịch gần đây <span class="r">Tất cả</span></div>
+                  <div class="card">
+                    <div class="tx-list">
+                      <div class="tx-row">
+                        <div class="tx-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                        <div class="tx-info-col"><div class="tx-name">Ăn trưa văn phòng</div><div class="tx-meta">Ăn uống · Hôm nay 12:30</div></div>
+                        <div class="tx-amt neg">-₫55,000</div>
+                      </div>
+                      <div class="tx-row">
+                        <div class="tx-ic"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+                        <div class="tx-info-col"><div class="tx-name">Lương tháng 8</div><div class="tx-meta">Thu nhập · Hôm qua</div></div>
+                        <div class="tx-amt pos">+₫15,000,000</div>
+                      </div>
+                      <div class="tx-row">
+                        <div class="tx-ic"><svg class="ic"><use href="#icon-shopping-bag"/></svg></div>
+                        <div class="tx-info-col"><div class="tx-name">Siêu thị VinMart</div><div class="tx-meta">Mua sắm · 08/08</div></div>
+                        <div class="tx-amt neg">-₫420,000</div>
+                      </div>
+                      <div class="tx-row">
+                        <div class="tx-ic"><svg class="ic"><use href="#icon-wifi"/></svg></div>
+                        <div class="tx-info-col"><div class="tx-name">Cước Internet</div><div class="tx-meta">Hóa đơn · 07/08</div></div>
+                        <div class="tx-amt neg">-₫230,000</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="height:8px;"></div>
+                </div>
+                <div class="bnav">
+                  <div class="bni on"><svg class="ic"><use href="#icon-layout-dashboard"/></svg>Tổng quan</div>
+                  <div class="bni"><svg class="ic"><use href="#icon-calendar"/></svg>Lịch</div>
+                  <div class="bnav-fab"><div class="fab"><svg class="ic"><use href="#icon-plus"/></svg></div></div>
+                  <div class="bni"><svg class="ic"><use href="#icon-bot"/></svg>Nora AI</div>
+                  <div class="bni"><svg class="ic"><use href="#icon-user"/></svg>Cá nhân</div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-chat">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Hội thoại — Nhập qua chat</div>
+              <div class="phone"><div class="si">
+                <div class="chat-wrap">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="chat-hdr">
+                    <div class="nora-av"><div class="nora-dot"></div><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                    <div><div class="chat-hdr-name">Nora</div><div class="chat-hdr-status">● Đang trực tuyến</div></div>
+                    <span class="chat-more"><svg class="ic"><use href="#icon-more-horizontal"/></svg></span>
+                  </div>
+                  <div class="chat-body">
+                    <div class="chat-date">HÔM NAY · 12:30</div>
+                    <div class="msg-row">
+                      <div class="msg-av"><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                      <div class="bubble ai">Yo! Hôm nay "đốt tiền" gì chưa?<br/>Cứ nhắn tự nhiên như chat bạn bè nhé!</div>
+                    </div>
+                    <div class="msg-row me">
+                      <div class="bubble me">ăn trưa 55k, grab đi làm 35k</div>
+                    </div>
+                    <div class="msg-row">
+                      <div class="msg-av"><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                      <div>
+                        <div class="bubble ai">OK bro, mình ghi nhận 2 khoản này nhé 👇</div>
+                        <div class="confirm-card">
+                          <div class="cc-title">Xác nhận giao dịch</div>
+                          <div class="cc-row"><span>Ăn trưa</span><span class="v neg">-₫55,000</span></div>
+                          <div class="cc-row"><span>Danh mục</span><span class="v">Ăn uống</span></div>
+                          <div class="cc-row"><span>Tài khoản</span><span class="v">Tiền mặt</span></div>
+                          <div class="cc-sep"></div>
+                          <div class="cc-row"><span>Grab</span><span class="v neg">-₫35,000</span></div>
+                          <div class="cc-row"><span>Danh mục</span><span class="v">Di chuyển</span></div>
+                          <div class="cc-btns">
+                            <button class="cc-ok"><svg class="ic"><use href="#icon-check"/></svg> Xác nhận</button>
+                            <button class="cc-edit"><svg class="ic"><use href="#icon-pencil"/></svg> Sửa</button>
+                          </div>
+                        </div>
+                        <span class="budget-hint"><svg class="ic"><use href="#icon-target"/></svg> Ăn uống: còn ₫645,000</span>
+                      </div>
+                    </div>
+                    <div class="msg-row me">
+                      <div class="bubble me">tháng này tao tiêu nhiều nhất vào đâu?</div>
+                    </div>
+                    <div class="msg-row">
+                      <div class="msg-av"><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                      <div class="bubble ai">Bro ơi, <strong>Ăn uống ₫3.2M</strong> chiếm 38% — đứng đầu không ai theo kịp! Đặc biệt tuần này ăn ngoài nhiều hơn 40% tuần trước. Hay đang stress deadline à?</div>
+                    </div>
+                  </div>
+                  <div class="chat-bar">
+                    <div class="chat-act"><svg class="ic"><use href="#icon-mic"/></svg></div>
+                    <div class="chat-act"><svg class="ic"><use href="#icon-camera"/></svg></div>
+                    <input class="chat-inp" placeholder="Nhắn cho Nora..."/>
+                    <div class="chat-send"><svg class="ic"><use href="#icon-send"/></svg></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Chat — Xử lý ảnh hóa đơn OCR</div>
+              <div class="phone"><div class="si">
+                <div class="chat-wrap">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="chat-hdr">
+                    <div class="nora-av"><div class="nora-dot"></div><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                    <div><div class="chat-hdr-name">Nora</div><div class="chat-hdr-status">● Đang trực tuyến</div></div>
+                  </div>
+                  <div class="chat-body">
+                    <div class="msg-row me">
+                      <div class="receipt-msg">
+                        <div class="receipt-thumb"><svg class="ic"><use href="#icon-receipt"/></svg></div>
+                        <div class="receipt-file">receipt_vinmart.jpg · 1.2MB</div>
+                      </div>
+                    </div>
+                    <div class="msg-row">
+                      <div class="msg-av"><svg class="nora-face" viewBox="28 20 144 144" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="92" r="70" fill="#EAF3FF"/><g transform="translate(0, 20)"><path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072D5"/><rect x="50" y="50" width="100" height="70" rx="35" fill="#FFFFFF" stroke="#D1E5FA" stroke-width="3"/><g transform="translate(75, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><g transform="translate(125, 80)"><circle cx="0" cy="0" r="10" fill="#0055A9"/><circle cx="2.5" cy="-2.5" r="3.2" fill="#FFFFFF"/></g><path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055A9" stroke-width="3.5" stroke-linecap="round"/><g transform="translate(145, 26)"><path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#F6E05E"/></g><path d="M 70 120 L 130 120 L 120 138 L 80 138 Z" fill="#FFFFFF" opacity="0.35"/></g></svg></div>
+                      <div>
+                        <div class="bubble ai">Đọc xong! Hóa đơn VinMart — 8 mặt hàng, mình gộp theo danh mục cho gọn 👇</div>
+                        <div class="confirm-card">
+                          <div class="cc-title">VinMart · 09/08/2025</div>
+                          <div class="cc-row"><span>Thực phẩm (5 món)</span><span class="v neg">-₫285,000</span></div>
+                          <div class="cc-row"><span>Đồ dùng (3 món)</span><span class="v neg">-₫135,000</span></div>
+                          <div class="cc-row"><span>Thuế/Phí</span><span class="v neg">-₫42,000</span></div>
+                          <div class="cc-sep"></div>
+                          <div class="cc-row"><span style="font-weight:900;">Tổng cộng</span><span class="v neg" style="font-size:15px;">-₫462,000</span></div>
+                          <div class="cc-btns">
+                            <button class="cc-ok"><svg class="ic"><use href="#icon-check"/></svg> Xác nhận</button>
+                            <button class="cc-edit"><svg class="ic"><use href="#icon-list"/></svg> Từng món</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chat-bar">
+                    <div class="chat-act"><svg class="ic"><use href="#icon-mic"/></svg></div>
+                    <div class="chat-act"><svg class="ic"><use href="#icon-camera"/></svg></div>
+                    <input class="chat-inp" placeholder="Nhắn cho Nora..."/>
+                    <div class="chat-send"><svg class="ic"><use href="#icon-send"/></svg></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-locket">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Feed · Ảnh chi tiêu bạn bè</div>
+              <div class="phone"><div class="si" style="background:oklch(0.16 0.03 250);">
+                <div class="locket-feed">
+                  <div class="lf-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                      <div class="lf-logo">Roll<span>y</span></div>
+                      <div class="lf-hdr-actions">
+                        <div class="lf-icon-btn"><svg class="ic"><use href="#icon-search"/></svg></div>
+                        <div class="lf-avatar"><svg class="ic" style="width:16px;height:16px;"><use href="#icon-user"/></svg></div>
+                      </div>
+                    </div>
+                  </div>
+        
+                  <div class="lf-stories">
+                    <div class="story-item">
+                      <div class="story-add"><svg class="ic"><use href="#icon-plus"/></svg></div>
+                      <div class="story-name add">Thêm</div>
+                    </div>
+                    <div class="story-item">
+                      <div class="story-ring"><div class="story-av" style="background:oklch(0.45 0.15 260);">TN</div></div>
+                      <div class="story-name">Trần Ngọc</div>
+                    </div>
+                    <div class="story-item">
+                      <div class="story-ring"><div class="story-av" style="background:oklch(0.4 0.12 280);">HM</div></div>
+                      <div class="story-name">Hùng Minh</div>
+                    </div>
+                    <div class="story-item">
+                      <div class="story-ring seen"><div class="story-av" style="background:oklch(0.4 0.1 165);">PL</div></div>
+                      <div class="story-name">Phạm Lan</div>
+                    </div>
+                    <div class="story-item">
+                      <div class="story-ring seen"><div class="story-av" style="background:oklch(0.45 0.12 350);">AT</div></div>
+                      <div class="story-name">Anh Thư</div>
+                    </div>
+                  </div>
+        
+                  <!-- Post 1 — Food -->
+                  <div class="lf-post">
+                    <div class="lf-photo" style="background:linear-gradient(145deg,#1a0a00,#3d1a00);">
+                      <div class="lf-big"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                      <div class="lf-main"><svg class="ic" style="color:var(--secondary);"><use href="#icon-utensils"/></svg></div>
+                      <div class="lf-overlay"></div>
+                      <div class="lf-top-bar">
+                        <div class="lf-user-chip">
+                          <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--secondary),#FFB347);">TN</div>
+                          <div><div class="lf-chip-name">Trần Ngọc</div><div class="lf-chip-time">5 phút trước</div></div>
+                        </div>
+                        <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+                      </div>
+                      <div class="lf-bottom-bar">
+                        <div class="lf-amount-badge lf-amount-neg">
+                          <div class="lf-amount-label">Chi tiêu</div>
+                          <div class="lf-amount-val">-₫85,000</div>
+                        </div>
+                        <div class="lf-caption">Bún bò Huế quán quen, ngon như mọi khi</div>
+                        <span class="lf-tag"><svg class="ic"><use href="#icon-utensils"/></svg> Ăn uống</span>
+                      </div>
+                    </div>
+                    <div class="lf-reaction-row">
+                      <div class="react-chip"><svg class="ic"><use href="#icon-flame"/></svg></div>
+                      <div class="react-chip"><svg class="ic"><use href="#icon-smile-plus"/></svg></div>
+                      <span class="react-count">12 reactions</span>
+                    </div>
+                    <div class="lf-actions">
+                      <div class="lf-act-btn react"><svg class="ic"><use href="#icon-flame"/></svg> React</div>
+                      <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+                      <div class="lf-act-btn right"><svg class="ic"><use href="#icon-share-2"/></svg> Chia sẻ</div>
+                    </div>
+                  </div>
+        
+                  <!-- Post 2 — Income -->
+                  <div class="lf-post">
+                    <div class="lf-photo" style="background:linear-gradient(145deg,#00172A,#003366);">
+                      <div class="lf-big"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+                      <div class="lf-main"><svg class="ic" style="color:#6EF0C4;"><use href="#icon-banknote"/></svg></div>
+                      <div class="lf-overlay"></div>
+                      <div class="lf-top-bar">
+                        <div class="lf-user-chip">
+                          <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--primary),oklch(0.45 0.16 250));">HM</div>
+                          <div><div class="lf-chip-name">Hùng Minh</div><div class="lf-chip-time">2 giờ trước</div></div>
+                        </div>
+                        <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+                      </div>
+                      <div class="lf-bottom-bar">
+                        <div class="lf-amount-badge lf-amount-pos">
+                          <div class="lf-amount-label">Thu nhập</div>
+                          <div class="lf-amount-val">+₫15,000,000</div>
+                        </div>
+                        <div class="lf-caption">Nhận lương tháng 8 rồi. Tiết kiệm ngay 30%!</div>
+                        <span class="lf-tag"><svg class="ic"><use href="#icon-banknote"/></svg> Thu nhập</span>
+                      </div>
+                    </div>
+                    <div class="lf-reaction-row">
+                      <div class="react-chip"><svg class="ic"><use href="#icon-party-popper"/></svg></div>
+                      <div class="react-chip"><svg class="ic"><use href="#icon-dumbbell"/></svg></div>
+                      <div class="react-chip"><svg class="ic"><use href="#icon-flame"/></svg></div>
+                      <span class="react-count">28 reactions</span>
+                    </div>
+                    <div class="lf-actions">
+                      <div class="lf-act-btn react"><svg class="ic"><use href="#icon-party-popper"/></svg> React</div>
+                      <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+                      <div class="lf-act-btn right"><svg class="ic"><use href="#icon-share-2"/></svg> Chia sẻ</div>
+                    </div>
+                  </div>
+        
+                  <!-- Post 3 — Travel -->
+                  <div class="lf-post">
+                    <div class="lf-photo" style="background:linear-gradient(145deg,#0a1a00,#1a4000);">
+                      <div class="lf-big"><svg class="ic"><use href="#icon-plane"/></svg></div>
+                      <div class="lf-main"><svg class="ic" style="color:var(--secondary);"><use href="#icon-plane"/></svg></div>
+                      <div class="lf-overlay"></div>
+                      <div class="lf-top-bar">
+                        <div class="lf-user-chip">
+                          <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--success),oklch(0.6 0.2 155));">PL</div>
+                          <div><div class="lf-chip-name">Phạm Lan</div><div class="lf-chip-time">Hôm qua</div></div>
+                        </div>
+                        <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+                      </div>
+                      <div class="lf-bottom-bar">
+                        <div class="lf-amount-badge lf-amount-neg">
+                          <div class="lf-amount-label">Chi tiêu</div>
+                          <div class="lf-amount-val">-₫2,400,000</div>
+                        </div>
+                        <div class="lf-caption">Book vé Đà Lạt xong rồi! Ai đi không?</div>
+                        <span class="lf-tag"><svg class="ic"><use href="#icon-plane"/></svg> Du lịch</span>
+                      </div>
+                    </div>
+                    <div class="lf-reaction-row">
+                      <div class="react-chip"><svg class="ic"><use href="#icon-heart"/></svg></div>
+                      <div class="react-chip"><svg class="ic"><use href="#icon-plane"/></svg></div>
+                      <span class="react-count">7 reactions</span>
+                    </div>
+                    <div class="lf-actions">
+                      <div class="lf-act-btn react"><svg class="ic"><use href="#icon-heart"/></svg> React</div>
+                      <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+                    </div>
+                  </div>
+        
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-calendar">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Lịch chi tiêu · ảnh trong ô ngày</div>
+              <div class="phone"><div class="si">
+                <div class="cal-wrap">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="cal-hdr" style="padding-bottom:0;">
+                    <div class="cal-nav">
+                      <button class="cal-nav-btn"><svg class="ic"><use href="#icon-chevron-left"/></svg></button>
+                      <div class="cal-nav-title">Tháng 8 · 2026</div>
+                      <button class="cal-nav-btn"><svg class="ic"><use href="#icon-chevron-right"/></svg></button>
+                    </div>
+                    <div class="cal-sub"><span>33 giao dịch trong tháng</span><button class="btn-sm" style="padding:7px 13px;"><svg class="ic"><use href="#icon-plus"/></svg> Thêm GD</button></div>
+                  </div>
+                  <div class="cal-card">
+                    <div class="lc-dow"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+                    <div class="lc-cells">
+        
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#FFE4C6,#FFA94D);"><span class="pnum">1</span><svg class="ic phic"><use href="#icon-coffee"/></svg></div>
+                      <div class="mcell empty"><span class="m-num">2</span></div>
+                      <div class="mcell empty"><span class="m-num">3</span></div>
+                      <div class="mcell fan">
+                        <span class="pnum">4</span>
+                        <div class="fan-stack">
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#C8D8FF,#6E8BFF);transform:translate(-28%,3%) rotate(-12deg);"></div>
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#FFD5AB,#FF9C47);transform:translate(22%,-1%) rotate(10deg);"></div>
+                        </div>
+                      </div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#B9D4FF,#5F8BFF);"><span class="pnum">5</span><svg class="ic phic"><use href="#icon-car"/></svg></div>
+                      <div class="mcell empty"><span class="m-num">6</span></div>
+                      <div class="mcell empty"><span class="m-num">7</span></div>
+        
+                      <div class="mcell has-photo sel" style="background-image:linear-gradient(135deg,#B8D4FF,#4F7BFF);"><span class="pnum">8</span><svg class="ic phic"><use href="#icon-utensils"/></svg><span class="m-count">3</span></div>
+                      <div class="mcell empty"><span class="m-num">9</span></div>
+                      <div class="mcell fan">
+                        <span class="pnum">10</span>
+                        <div class="fan-stack">
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#FFE9B0,#FFC857);transform:translate(-28%,3%) rotate(-12deg);"></div>
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#FFD2E0,#FF7FA5);transform:translate(22%,-1%) rotate(10deg);"></div>
+                        </div>
+                        <span class="m-count">1</span>
+                      </div>
+                      <div class="mcell empty"><span class="m-num">11</span></div>
+                      <div class="mcell empty"><span class="m-num">12</span></div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#C9F0DA,#5FCF8B);"><span class="pnum">13</span><svg class="ic phic"><use href="#icon-piggy-bank"/></svg></div>
+                      <div class="mcell empty"><span class="m-num">14</span></div>
+        
+                      <div class="mcell empty"><span class="m-num">15</span></div>
+                      <div class="mcell empty"><span class="m-num">16</span></div>
+                      <div class="mcell fan">
+                        <span class="pnum">17</span>
+                        <div class="fan-stack">
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#D9F0DC,#57CF7E);transform:translate(-28%,3%) rotate(-12deg);"></div>
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#DBCCFF,#8F74FF);transform:translate(22%,-1%) rotate(10deg);"></div>
+                        </div>
+                      </div>
+                      <div class="mcell empty"><span class="m-num">18</span></div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#FFD8E0,#FF7FA5);"><span class="pnum">19</span><svg class="ic phic"><use href="#icon-receipt"/></svg></div>
+                      <div class="mcell has"><span class="m-num">20</span><span class="m-dot"></span></div>
+                      <div class="mcell empty"><span class="m-num">21</span></div>
+        
+                      <div class="mcell empty"><span class="m-num">22</span></div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#FFE9B8,#FFC857);"><span class="pnum">23</span><svg class="ic phic"><use href="#icon-banknote"/></svg></div>
+                      <div class="mcell fan">
+                        <span class="pnum">24</span>
+                        <div class="fan-stack">
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#C2EEF0,#5FC9CF);transform:translate(-28%,3%) rotate(-12deg);"></div>
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#FFD5AB,#FF9C47);transform:translate(22%,-1%) rotate(10deg);"></div>
+                        </div>
+                        <span class="m-count">2</span>
+                      </div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#D9CCFF,#8F74FF);"><span class="pnum">25</span><svg class="ic phic"><use href="#icon-plane"/></svg></div>
+                      <div class="mcell empty"><span class="m-num">26</span></div>
+                      <div class="mcell fan">
+                        <span class="pnum">27</span>
+                        <div class="fan-stack">
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#D9CCFF,#8F74FF);transform:translate(-28%,3%) rotate(-12deg);"></div>
+                          <div class="fan-c" style="background-image:linear-gradient(135deg,#FFD2E0,#FF7FA5);transform:translate(22%,-1%) rotate(10deg);"></div>
+                        </div>
+                      </div>
+                      <div class="mcell empty"><span class="m-num">28</span></div>
+        
+                      <div class="mcell empty"><span class="m-num">29</span></div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#C2EEF0,#4FBAC1);"><span class="pnum">30</span><svg class="ic phic"><use href="#icon-coffee"/></svg></div>
+                      <div class="mcell has-photo" style="background-image:linear-gradient(135deg,#FFC9A6,#FF7A59);"><span class="pnum">31</span><svg class="ic phic"><use href="#icon-shopping-bag"/></svg><span class="m-count">2</span></div>
+        
+                    </div>
+                  </div>
+                  <div class="cal-detail">
+                    <div class="cal-detail-title">Thứ ba, 8/8/2026 · -₫120,000</div>
+                    <div class="cd-row">
+                      <div class="cd-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                      <div><div class="cd-name">Ăn uống</div><div class="cd-meta">ăn tối · Tiền mặt</div></div>
+                      <div class="cd-amt">-₫120,000</div>
+                    </div>
+                    <div class="cd-row">
+                      <div class="cd-ic"><svg class="ic"><use href="#icon-coffee"/></svg></div>
+                      <div><div class="cd-name">Cà phê</div><div class="cd-meta">cà phê sáng · MoMo</div></div>
+                      <div class="cd-amt">-₫45,000</div>
+                    </div>
+                    <div class="cd-row">
+                      <div class="cd-ic"><svg class="ic"><use href="#icon-car"/></svg></div>
+                      <div><div class="cd-name">Di chuyển</div><div class="cd-meta">Grab về nhà · Tiền mặt</div></div>
+                      <div class="cd-amt">-₫35,000</div>
+                    </div>
+                  </div>
+                  <div style="height:10px;"></div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-stats">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Báo cáo tháng — AI insights</div>
+              <div class="phone"><div class="si">
+                <div class="stats-hdr">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="stats-ttl">Tháng 8, 2025</div>
+                  <div class="period-pills">
+                    <button class="pp">Tuần</button><button class="pp on">Tháng</button><button class="pp">Năm</button><button class="pp">Tất cả</button>
+                  </div>
+                  <div class="stat-grid">
+                    <div class="stat-box"><div class="stat-box-lbl">Thu nhập</div><div class="stat-box-val sv-green">₫15.0M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Chi tiêu</div><div class="stat-box-val sv-red">₫8.3M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Tiết kiệm</div><div class="stat-box-val sv-orange">₫4.0M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Còn lại</div><div class="stat-box-val sv-violet">₫2.7M</div></div>
+                  </div>
+                  <div class="bar-wrap">
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:50%;"></div><div class="bar-exp" style="height:38%;"></div></div><div class="bar-bl">T2</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:55%;"></div><div class="bar-exp" style="height:44%;"></div></div><div class="bar-bl">T3</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:68%;"></div><div class="bar-exp" style="height:42%;"></div></div><div class="bar-bl">T4</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:60%;"></div><div class="bar-exp" style="height:50%;"></div></div><div class="bar-bl">T5</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:75%;"></div><div class="bar-exp" style="height:46%;"></div></div><div class="bar-bl">T6</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:72%;"></div><div class="bar-exp" style="height:55%;"></div></div><div class="bar-bl">T7</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc hi" style="height:100%;"></div><div class="bar-exp" style="height:55%;background:oklch(0.62 0.22 25 / .8);"></div></div><div class="bar-bl hi">T8</div></div>
+                  </div>
+                </div>
+                <div class="cat-wrap">
+                  <div class="cat-hdr">
+                    <b>Theo danh mục</b>
+                    <div class="cat-legend">
+                      <span><i style="background:var(--success);"></i>Thu</span>
+                      <span><i style="background:var(--danger);"></i>Chi</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:16px;align-items:center;">
+                    <div class="donut-wrap">
+                      <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--border)" stroke-width="13"/>
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--primary)" stroke-width="13" stroke-dasharray="90 150" stroke-dashoffset="25" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--secondary)" stroke-width="13" stroke-dasharray="40 200" stroke-dashoffset="-65" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--success)" stroke-width="13" stroke-dasharray="25 215" stroke-dashoffset="-105" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="oklch(0.55 0.2 285)" stroke-width="13" stroke-dasharray="20 220" stroke-dashoffset="-130" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--danger)" stroke-width="13" stroke-dasharray="15 225" stroke-dashoffset="-150" stroke-linecap="round"/>
+                      </svg>
+                      <div class="donut-center"><div class="donut-v">₫8.3M</div><div class="donut-l">Chi tiêu</div></div>
+                    </div>
+                    <div class="cat-table">
+                      <div class="cat-tr"><div class="cat-dot" style="background:var(--primary);"></div><span class="cat-nm">Ăn uống</span><div class="cat-bar-bg"><div class="cat-bar-fg" style="width:38%;background:var(--primary);"></div></div><span class="cat-pct">38%</span></div>
+                      <div class="cat-tr"><div class="cat-dot" style="background:var(--secondary);"></div><span class="cat-nm">Mua sắm</span><div class="cat-bar-bg"><div class="cat-bar-fg" style="width:25%;background:var(--secondary);"></div></div><span class="cat-pct">25%</span></div>
+                      <div class="cat-tr"><div class="cat-dot" style="background:var(--success);"></div><span class="cat-nm">Hóa đơn</span><div class="cat-bar-bg"><div class="cat-bar-fg" style="width:15%;background:var(--success);"></div></div><span class="cat-pct">15%</span></div>
+                      <div class="cat-tr"><div class="cat-dot" style="background:oklch(0.55 0.2 285);"></div><span class="cat-nm">Di chuyển</span><div class="cat-bar-bg"><div class="cat-bar-fg" style="width:12%;background:oklch(0.55 0.2 285);"></div></div><span class="cat-pct">12%</span></div>
+                      <div class="cat-tr"><div class="cat-dot" style="background:var(--danger);"></div><span class="cat-nm">Giải trí</span><div class="cat-bar-bg"><div class="cat-bar-fg" style="width:10%;background:var(--danger);"></div></div><span class="cat-pct">10%</span></div>
+                    </div>
+                  </div>
+                  <div class="ai-insight">
+                    <div class="ai-insight-ttl"><svg class="ic"><use href="#icon-sparkles"/></svg> Nora nhận xét</div>
+                    <div class="ai-insight-body">Tháng này chi <strong>Ăn uống</strong> tăng 22% — chủ yếu từ tuần 2. Cắt 3 bữa ngoài/tuần → tiết kiệm thêm ~₫800,000 mỗi tháng!</div>
+                  </div>
+                  <div style="height:18px;"></div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>So sánh năm — Xu hướng</div>
+              <div class="phone"><div class="si">
+                <div class="stats-hdr">
+                  <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="stats-ttl">Năm 2025</div>
+                  <div class="period-pills">
+                    <button class="pp">Tuần</button><button class="pp">Tháng</button><button class="pp on">Năm</button><button class="pp">Tất cả</button>
+                  </div>
+                  <div class="stat-grid">
+                    <div class="stat-box"><div class="stat-box-lbl">Tổng thu</div><div class="stat-box-val sv-green">₫112M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Tổng chi</div><div class="stat-box-val sv-red">₫68.4M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Tiết kiệm</div><div class="stat-box-val sv-orange">₫28M</div></div>
+                    <div class="stat-box"><div class="stat-box-lbl">Tỷ lệ TK</div><div class="stat-box-val sv-violet">25%</div></div>
+                  </div>
+                  <div class="bar-wrap">
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:60%;"></div><div class="bar-exp" style="height:42%;"></div></div><div class="bar-bl">T1</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:55%;"></div><div class="bar-exp" style="height:38%;"></div></div><div class="bar-bl">T2</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:65%;"></div><div class="bar-exp" style="height:48%;"></div></div><div class="bar-bl">T3</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:58%;"></div><div class="bar-exp" style="height:44%;"></div></div><div class="bar-bl">T4</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:70%;"></div><div class="bar-exp" style="height:52%;"></div></div><div class="bar-bl">T5</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:68%;"></div><div class="bar-exp" style="height:58%;"></div></div><div class="bar-bl">T6</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc" style="height:75%;"></div><div class="bar-exp" style="height:48%;"></div></div><div class="bar-bl">T7</div></div>
+                    <div class="bar-col-g"><div class="bar-stack"><div class="bar-inc hi" style="height:100%;"></div><div class="bar-exp" style="height:55%;background:oklch(0.62 0.22 25 / .8);"></div></div><div class="bar-bl hi">T8</div></div>
+                  </div>
+                </div>
+                <div style="padding:18px;">
+                  <div class="sec-h" style="margin-top:0;">Xu hướng nổi bật</div>
+                  <div style="display:flex;flex-direction:column;gap:11px;">
+                    <div class="trend-card">
+                      <div class="trend-hdr">
+                        <div class="trend-ic"><svg class="ic"><use href="#icon-trending-up"/></svg></div>
+                        <div class="trend-title">Tiết kiệm tháng này cao nhất</div>
+                      </div>
+                      <div class="trend-desc">₫4.0M — cao nhất từ đầu năm. Nora tự hào về bạn!</div>
+                    </div>
+                    <div class="trend-card">
+                      <div class="trend-hdr">
+                        <div class="trend-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                        <div class="trend-title">Ăn uống chiếm 38% chi tiêu</div>
+                      </div>
+                      <div class="trend-desc">Tháng 5 là đỉnh cao nhất — ₫4.2M. Cần điều chỉnh thói quen ăn ngoài.</div>
+                    </div>
+                    <div class="trend-card">
+                      <div class="trend-hdr">
+                        <div class="trend-ic"><svg class="ic"><use href="#icon-target"/></svg></div>
+                        <div class="trend-title">Dự báo cuối năm: +₫18M tiết kiệm</div>
+                      </div>
+                      <div class="trend-desc">Nếu giữ đà này, bạn sẽ vượt mục tiêu tiết kiệm 2025 đúng hạn.</div>
+                    </div>
+                  </div>
+                  <div style="height:6px;"></div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-budget">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Quản lý ngân sách tháng</div>
+              <div class="phone"><div class="si">
+                <div class="page-pad">
+                  <div class="sbar" style="padding:0 0 14px;"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="page-hdr">
+                    <div class="page-title">Ngân sách</div>
+                    <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Thêm</button>
+                  </div>
+                  <div class="bud-ov">
+                    <div class="bud-ov-lbl">Ngân sách tổng · Tháng 8</div>
+                    <div class="bud-ov-amt">₫12,000,000</div>
+                    <div class="bud-prog-track"><div class="bud-prog-fill" style="width:69%;"></div></div>
+                    <div class="bud-ov-foot">
+                      <span>Đã dùng: ₫8,320,000 (69%)</span><span>Còn: ₫3,680,000</span>
+                    </div>
+                  </div>
+                  <div class="bud-card">
+                    <div class="bud-row">
+                      <div class="bud-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                      <span class="bud-nm">Ăn uống</span>
+                      <span class="bud-pct" style="color:oklch(0.78 0.16 85);">80%</span>
+                    </div>
+                    <div class="bud-bar-t"><div class="bud-bar-f" style="width:80%;background:oklch(0.78 0.16 85);"></div></div>
+                    <div class="bud-foot"><span>₫960,000 / ₫1,200,000</span><span class="pill warn"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-alert-triangle"/></svg> Gần vượt</span></div>
+                  </div>
+                  <div class="bud-card">
+                    <div class="bud-row">
+                      <div class="bud-ic"><svg class="ic"><use href="#icon-shopping-bag"/></svg></div>
+                      <span class="bud-nm">Mua sắm</span>
+                      <span class="bud-pct" style="color:var(--danger);">105%</span>
+                    </div>
+                    <div class="bud-bar-t"><div class="bud-bar-f" style="width:100%;background:var(--danger);"></div></div>
+                    <div class="bud-foot"><span>₫2,100,000 / ₫2,000,000</span><span class="pill red"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-alert-circle"/></svg> Vượt</span></div>
+                  </div>
+                  <div class="bud-card">
+                    <div class="bud-row">
+                      <div class="bud-ic"><svg class="ic"><use href="#icon-car"/></svg></div>
+                      <span class="bud-nm">Di chuyển</span>
+                      <span class="bud-pct" style="color:var(--success);">45%</span>
+                    </div>
+                    <div class="bud-bar-t"><div class="bud-bar-f" style="width:45%;background:var(--success);"></div></div>
+                    <div class="bud-foot"><span>₫450,000 / ₫1,000,000</span><span class="pill green"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-check-circle-2"/></svg> Ổn</span></div>
+                  </div>
+                  <div class="bud-card">
+                    <div class="bud-row">
+                      <div class="bud-ic"><svg class="ic"><use href="#icon-building-2"/></svg></div>
+                      <span class="bud-nm">Hóa đơn</span>
+                      <span class="bud-pct" style="color:var(--primary);">60%</span>
+                    </div>
+                    <div class="bud-bar-t"><div class="bud-bar-f" style="width:60%;background:var(--primary);"></div></div>
+                    <div class="bud-foot"><span>₫1,800,000 / ₫3,000,000</span><span>Còn ₫1,200,000</span></div>
+                  </div>
+                  <button class="dashed-add"><svg class="ic"><use href="#icon-plus"/></svg> Thêm ngân sách mới</button>
+                  <div style="height:8px;"></div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Quỹ Tiết kiệm — Mục tiêu</div>
+              <div class="phone"><div class="si">
+                <div class="page-pad">
+                  <div class="sbar" style="padding:0 0 14px;"><span>9:41</span><span>● ● ●</span></div>
+                  <div class="page-hdr">
+                    <div class="page-title">Tiết kiệm</div>
+                    <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Mục tiêu</button>
+                  </div>
+                  <div class="goal-banner">
+                    <div class="goal-banner-lbl">Tổng đang tiết kiệm</div>
+                    <div class="goal-banner-amt">₫ 4,000,000</div>
+                    <div class="goal-banner-sub">Trên 3 mục tiêu · Target ₫26M</div>
+                  </div>
+                  <div class="goal-card">
+                    <div class="goal-hdr">
+                      <div class="goal-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div>
+                      <div><div class="goal-name">iPhone 16 Pro</div><div class="goal-deadline">Hạn: 31/12/2025 · còn 144 ngày</div></div>
+                      <div class="goal-pct" style="color:var(--success);">58%</div>
+                    </div>
+                    <div class="goal-track"><div class="goal-fill" style="width:58%;background:linear-gradient(90deg,var(--success),var(--primary));"></div></div>
+                    <div class="goal-foot"><span style="color:var(--success);">₫8,700,000</span><span style="color:var(--ink-soft);">₫15,000,000</span></div>
+                    <div class="goal-actions">
+                      <button class="goal-btn btn-success-soft"><svg class="ic"><use href="#icon-plus"/></svg> Nạp tiền</button>
+                      <button class="goal-btn btn-outline">Xem chi tiết</button>
+                    </div>
+                  </div>
+                  <div class="goal-card">
+                    <div class="goal-hdr">
+                      <div class="goal-ic"><svg class="ic"><use href="#icon-plane"/></svg></div>
+                      <div><div class="goal-name">Du lịch Đà Lạt</div><div class="goal-deadline">Hạn: 30/11/2025 · còn 83 ngày</div></div>
+                      <div class="goal-pct" style="color:oklch(0.78 0.16 85);">26%</div>
+                    </div>
+                    <div class="goal-track"><div class="goal-fill" style="width:26%;background:linear-gradient(90deg,var(--secondary),oklch(0.78 0.16 85));"></div></div>
+                    <div class="goal-foot"><span style="color:oklch(0.62 0.14 65);">₫1,300,000</span><span style="color:var(--ink-soft);">₫5,000,000</span></div>
+                  </div>
+                  <div class="goal-card">
+                    <div class="goal-hdr">
+                      <div class="goal-ic"><svg class="ic"><use href="#icon-piggy-bank"/></svg></div>
+                      <div><div class="goal-name">Quỹ khẩn cấp</div><div class="goal-deadline">Không có hạn</div></div>
+                      <div class="goal-pct" style="color:var(--ink-soft);">17%</div>
+                    </div>
+                    <div class="goal-track"><div class="goal-fill" style="width:17%;background:oklch(0.62 0.17 250);"></div></div>
+                    <div class="goal-foot"><span style="color:var(--primary);">₫1,000,000</span><span style="color:var(--ink-soft);">₫6,000,000</span></div>
+                  </div>
+                  <div style="height:8px;"></div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-accounts">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Tổng quan Tài khoản</div>
+              <div class="phone"><div class="si">
+                <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                <div class="acc-hdr">
+                  <div class="acc-hdr-top">
+                    <div class="acc-hdr-lbl">Tổng tài sản</div>
+                    <div class="acc-hdr-hide"><svg class="ic"><use href="#icon-eye-off"/></svg> Ẩn</div>
+                  </div>
+                  <div class="acc-hdr-amt">₫ 24,850,000</div>
+                  <div class="acc-hdr-boxes">
+                    <div class="acc-hdr-box">
+                      <div class="acc-hdr-box-lbl">Tiết kiệm</div>
+                      <div class="acc-hdr-box-val" style="color:oklch(0.75 0.12 220);">₫4,000,000</div>
+                    </div>
+                    <div class="acc-hdr-box">
+                      <div class="acc-hdr-box-lbl">Khả dụng</div>
+                      <div class="acc-hdr-box-val">₫20,850,000</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="acc-body">
+                  <div class="wallet-card">
+                    <div class="wallet-hdr">
+                      <div class="wallet-ic"><svg class="ic"><use href="#icon-user"/></svg></div>
+                      <div><div class="wallet-name">Ví Cá nhân</div><div class="wallet-meta">VND · 3 tài khoản</div></div>
+                      <div class="wallet-total">₫20.85M</div>
+                    </div>
+                    <div class="wallet-rows">
+                      <div class="wallet-row">
+                        <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--success);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-wallet"/></svg> Tiền mặt</span></div>
+                        <span class="wallet-row-amt">₫2,500,000</span>
+                      </div>
+                      <div class="wallet-row">
+                        <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--primary);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-landmark"/></svg> Vietcombank</span></div>
+                        <span class="wallet-row-amt">₫14,350,000</span>
+                      </div>
+                      <div class="wallet-row">
+                        <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--secondary);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-smartphone"/></svg> MoMo</span></div>
+                        <span class="wallet-row-amt">₫4,000,000</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="wallet-card">
+                    <div class="wallet-hdr">
+                      <div class="wallet-ic"><svg class="ic"><use href="#icon-plane"/></svg></div>
+                      <div><div class="wallet-name">Ví Du lịch</div><div class="wallet-meta">USD · 1 tài khoản</div></div>
+                      <div class="wallet-total">$160.00</div>
+                    </div>
+                    <div class="wallet-rows">
+                      <div class="wallet-row">
+                        <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--success);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-wallet"/></svg> Tiền mặt USD</span></div>
+                        <span class="wallet-row-amt">$160.00</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="dashed-add" style="margin-bottom:16px;"><svg class="ic"><use href="#icon-plus"/></svg> Thêm ví mới</button>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Vay / Nợ</div>
+              <div class="phone"><div class="si">
+                <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                <div style="padding:14px 18px 0;display:flex;justify-content:space-between;align-items:center;">
+                  <div style="font-size:18px;font-weight:900;letter-spacing:-.5px;">Vay / Nợ</div>
+                  <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Thêm</button>
+                </div>
+                <div class="net-card">
+                  <div>
+                    <div class="net-lbl">Net (Cho vay − Đi vay)</div>
+                    <div class="net-amt">+₫2,500,000</div>
+                  </div>
+                  <div class="net-side">
+                    <div class="net-side-lbl">Người nợ bạn</div>
+                    <div class="net-side-val pos">+₫5,000,000</div>
+                    <div class="net-side-lbl" style="margin-top:4px;">Bạn đang nợ</div>
+                    <div class="net-side-val neg">-₫2,500,000</div>
+                  </div>
+                </div>
+                <div class="loan-tabs">
+                  <div class="loan-tab on">Cho vay</div>
+                  <div class="loan-tab">Đi vay</div>
+                  <div class="loan-tab">Trả góp</div>
+                </div>
+                <div style="padding:14px 18px 0;">
+                  <div class="loan-card">
+                    <div class="loan-hdr">
+                      <div class="loan-av">TN</div>
+                      <div><div class="loan-name">Trần Ngọc</div><div class="loan-meta">Cho vay · 15/07/2025</div></div>
+                      <div class="loan-amt">₫3,000,000</div>
+                    </div>
+                    <div class="loan-prog"><div class="loan-fill" style="width:40%;"></div></div>
+                    <div class="loan-foot"><span>Đã trả: ₫1,200,000</span><span style="color:var(--success);">Còn: ₫1,800,000</span></div>
+                  </div>
+                  <div class="loan-card">
+                    <div class="loan-hdr">
+                      <div class="loan-av">HM</div>
+                      <div><div class="loan-name">Hùng Minh</div><div class="loan-meta">Cho vay · 20/07/2025</div></div>
+                      <div class="loan-amt">₫2,000,000</div>
+                    </div>
+                    <div class="loan-prog"><div class="loan-fill" style="width:100%;"></div></div>
+                    <div class="loan-foot"><span style="color:var(--success);"><svg class="ic" style="width:12px;height:12px;vertical-align:-2px;"><use href="#icon-check-circle-2"/></svg> Đã tất toán</span><span>05/08/2025</span></div>
+                  </div>
+                  <div style="height:8px;"></div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-shared">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Ví chung · Chia sẻ</div>
+              <div class="phone"><div class="si" id="shared-si">
+                <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                <div class="shared-hdr">
+                  <div class="shared-hdr-top">
+                    <div>
+                      <div class="shared-hdr-lbl">Ví chung</div>
+                      <div class="shared-hdr-name">Gia đình · Nhà chung <svg class="ic" style="width:12px;height:12px;vertical-align:-1px;"><use href="#icon-users"/></svg></div>
+                    </div>
+                    <button class="shared-hdr-share"><svg class="ic"><use href="#icon-share-2"/></svg> Mời</button>
+                  </div>
+                  <div class="shared-hdr-amt">₫ 48,250,000</div>
+                  <div class="shared-hdr-sub">Số dư chung · 4 thành viên · Cập nhật 2 phút trước</div>
+                  <div class="shared-avatars">
+                    <div class="shared-av" style="background:oklch(0.55 0.18 250);">AN</div>
+                    <div class="shared-av" style="background:oklch(0.7 0.19 45);">MH</div>
+                    <div class="shared-av" style="background:oklch(0.63 0.13 190);">TL</div>
+                    <div class="shared-av" style="background:oklch(0.64 0.2 350);">BN</div>
+                    <div class="shared-av more">+1</div>
+                  </div>
+                </div>
+                <div class="shared-body">
+                  <div class="shared-card">
+                    <div class="shared-card-hdr">
+                      <div class="shared-card-ttl"><svg class="ic"><use href="#icon-user"/></svg> Thêm thành viên</div>
+                      <span class="shared-card-sub">Mời qua email · vai trò linh hoạt</span>
+                    </div>
+                    <div class="shared-add-form">
+                      <div class="shared-field">
+                        <svg class="ic"><use href="#icon-user"/></svg>
+                        <input id="shared-name" placeholder="Tên hiển thị (vd: Minh Hà)" />
+                      </div>
+                      <div class="shared-field">
+                        <svg class="ic"><use href="#icon-mail"/></svg>
+                        <input id="shared-email" placeholder="Email (vd: minh.ha@gmail.com)" type="email" />
+                      </div>
+                      <div class="shared-field select">
+                        <svg class="ic"><use href="#icon-shield-check"/></svg>
+                        <select id="shared-role">
+                          <option value="editor">Editor — được chi tiêu</option>
+                          <option value="viewer">Viewer — chỉ xem</option>
+                          <option value="admin">Admin — toàn quyền</option>
+                        </select>
+                        <svg class="ic chev"><use href="#icon-chevron-down"/></svg>
+                      </div>
+                      <button class="btn btn-p shared-add-btn" onclick="sharedAddUser()"><svg class="ic"><use href="#icon-plus"/></svg> Thêm vào ví</button>
+                      <div id="shared-add-msg" class="shared-msg"></div>
+                    </div>
+                  </div>
+                  <div class="shared-card">
+                    <div class="shared-card-hdr" style="display:flex;justify-content:space-between;align-items:center;">
+                      <div class="shared-card-ttl"><svg class="ic"><use href="#icon-users"/></svg> Thành viên <span id="shared-count" class="shared-count">4</span></div>
+                      <span style="font-size:11px;color:var(--ink-faint);font-weight:700;">Quản lý</span>
+                    </div>
+                    <div id="shared-members" class="shared-members"></div>
+                  </div>
+                  <div class="shared-card">
+                    <div class="shared-card-hdr">
+                      <div class="shared-card-ttl"><svg class="ic"><use href="#icon-receipt"/></svg> Lịch sử giao dịch ví chung</div>
+                      <span class="shared-card-sub">Lọc theo thành viên để xem ai chi gì</span>
+                    </div>
+                    <div class="shared-tabs">
+                      <button class="shared-tab on" data-filter="all" onclick="sharedFilterTx('all', this)">Tất cả</button>
+                      <button class="shared-tab" data-filter="AN" onclick="sharedFilterTx('AN', this)">An</button>
+                      <button class="shared-tab" data-filter="MH" onclick="sharedFilterTx('MH', this)">Minh Hà</button>
+                      <button class="shared-tab" data-filter="TL" onclick="sharedFilterTx('TL', this)">Tuấn</button>
+                      <button class="shared-tab" data-filter="BN" onclick="sharedFilterTx('BN', this)">Bảo Ngọc</button>
+                    </div>
+                    <div class="shared-filter-row">
+                      <span style="font-size:11px;font-weight:700;color:var(--ink-soft);">Đang xem:</span>
+                      <span id="shared-filter-label" style="font-size:12px;font-weight:800;color:var(--primary);">Tất cả giao dịch</span>
+                      <span id="shared-tx-count" style="margin-left:auto;font-size:11px;color:var(--ink-faint);font-weight:700;"></span>
+                    </div>
+                    <div id="shared-tx-list" class="shared-tx-list"></div>
+                  </div>
+                  <div style="height:12px;"></div>
+                </div>
+              </div></div>
+            </div>
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Ví chung · Chi tiết GD</div>
+              <div class="phone"><div class="si">
+                <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                <div style="padding:14px 18px 0;display:flex;justify-content:space-between;align-items:center;">
+                  <div style="font-size:18px;font-weight:900;letter-spacing:-.5px;">Chi tiết GD</div>
+                  <span style="font-size:11px;padding:6px 10px;border-radius:999px;background:var(--dash-bg);font-weight:800;color:var(--ink-soft);">Ví chung</span>
+                </div>
+                <div class="shared-detail-card">
+                  <div class="shared-detail-top">
+                    <div class="shared-detail-av">MH</div>
+                    <div>
+                      <div style="font-size:14px;font-weight:900;">Minh Hà đã chi</div>
+                      <div style="font-size:11px;color:var(--ink-faint);font-weight:600;margin-top:2px;">Hôm nay · 14:32 · Siêu thị</div>
+                    </div>
+                    <div style="margin-left:auto;text-align:right;">
+                      <div style="font-size:16px;font-weight:900;color:var(--danger);">-₫ 320,000</div>
+                      <div style="font-size:10px;font-weight:800;color:var(--ink-faint);">Tiền mặt chung</div>
+                    </div>
+                  </div>
+                  <div class="shared-detail-meta">
+                    <div><span>Ghi chú</span><b>Mua đồ ăn tuần cho cả nhà</b></div>
+                    <div><span>Phương thức</span><b>Ví chung · Vietcombank</b></div>
+                    <div><span>Chia đều</span><b>₫80,000/người · 4 người</b></div>
+                  </div>
+                  <div class="shared-detail-actions">
+                    <button class="btn-sm-soft"><svg class="ic"><use href="#icon-pencil"/></svg> Sửa</button>
+                    <button class="btn-sm-soft danger"><svg class="ic"><use href="#icon-trash-2"/></svg> Xóa</button>
+                  </div>
+                </div>
+                <div style="padding:0 18px;">
+                  <div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 8px;">Hoàn tác &amp; phân chia</div>
+                  <div class="shared-split">
+                    <div class="shared-split-row"><span>An Nguyễn</span><b>₫80,000</b><span class="ok">Đã thanh toán</span></div>
+                    <div class="shared-split-row"><span>Minh Hà</span><b>₫80,000</b><span>Người chi</span></div>
+                    <div class="shared-split-row"><span>Tuấn Lê</span><b>₫80,000</b><span class="warn">Chờ trả</span></div>
+                    <div class="shared-split-row"><span>Bảo Ngọc</span><b>₫80,000</b><span class="warn">Chờ trả</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-settings">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+              <div class="frame-label"><b></b>Cài đặt &amp; Tài khoản</div>
+              <div class="phone"><div class="si">
+                <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+                <div style="padding:14px 18px 0;"><div style="font-size:18px;font-weight:900;letter-spacing:-.5px;">Cài đặt</div></div>
+                <div style="padding:14px 18px 0;">
+                  <div class="card" style="padding:0;overflow:hidden;">
+                    <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);">
+                      <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;">AN</div>
+                      <div style="flex:1;"><div style="font-size:14px;font-weight:800;">An Nguyễn</div><div style="font-size:11px;color:var(--ink-faint);font-weight:600;">an.nguyen@gmail.com</div></div>
+                      <svg class="ic" style="width:16px;height:16px;color:var(--ink-faint);"><use href="#icon-chevron-right"/></svg>
+                    </div>
+                    <div style="padding:8px 0;">
+                      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;"><svg class="ic" style="width:18px;height:18px;color:var(--ink-soft);"><use href="#icon-bell"/></svg><span style="font-size:13px;font-weight:700;">Thông báo</span><span style="margin-left:auto;font-size:11px;color:var(--ink-faint);"><svg class="ic" style="width:14px;height:14px;"><use href="#icon-chevron-right"/></svg></span></div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;"><svg class="ic" style="width:18px;height:18px;color:var(--ink-soft);"><use href="#icon-moon"/></svg><span style="font-size:13px;font-weight:700;">Chế độ tối</span><span style="margin-left:auto;font-size:11px;color:var(--ink-faint);"><svg class="ic" style="width:14px;height:14px;"><use href="#icon-chevron-right"/></svg></span></div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;"><svg class="ic" style="width:18px;height:18px;color:var(--ink-soft);"><use href="#icon-key-round"/></svg><span style="font-size:13px;font-weight:700;">App Lock</span><span style="margin-left:auto;font-size:11px;color:var(--ink-faint);"><svg class="ic" style="width:14px;height:14px;"><use href="#icon-chevron-right"/></svg></span></div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;"><svg class="ic" style="width:18px;height:18px;color:var(--ink-soft);"><use href="#icon-globe"/></svg><span style="font-size:13px;font-weight:700;">Ngôn ngữ</span><span style="margin-left:auto;font-size:11px;color:var(--ink-faint);">Tiếng Việt <svg class="ic" style="width:14px;height:14px;"><use href="#icon-chevron-right"/></svg></span></div>
+                      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;"><svg class="ic" style="width:18px;height:18px;color:var(--ink-soft);"><use href="#icon-download"/></svg><span style="font-size:13px;font-weight:700;">Xuất dữ liệu</span><span style="margin-left:auto;font-size:11px;color:var(--ink-faint);"><svg class="ic" style="width:14px;height:14px;"><use href="#icon-chevron-right"/></svg></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-lock">
+      <div class="frame-grid">
+        <!-- Frame 1: PIN Lock -->
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Màn hình khóa PIN</div>
+          <div class="phone"><div class="si">
+            <div class="lock-wrap">
+              <div class="sbar dark"><span>9:41</span><span>● ● ●</span></div>
+              <div class="lock-logo"><svg class="ic"><use href="#icon-wallet"/></svg></div>
+              <div class="lock-ttl">Nora</div>
+              <div class="lock-sub">Nhập mã PIN để mở khóa</div>
+              <div class="pin-dots">
+                <div class="pin-dot f"></div>
+                <div class="pin-dot f"></div>
+                <div class="pin-dot f"></div>
+                <div class="pin-dot"></div>
+              </div>
+              <div class="pin-grid">
+                <div class="pin-k">1</div>
+                <div class="pin-k">2</div>
+                <div class="pin-k">3</div>
+                <div class="pin-k">4</div>
+                <div class="pin-k">5</div>
+                <div class="pin-k">6</div>
+                <div class="pin-k">7</div>
+                <div class="pin-k">8</div>
+                <div class="pin-k">9</div>
+                <div class="pin-k muted"></div>
+                <div class="pin-k">0</div>
+                <div class="pin-k"><svg class="ic"><use href="#icon-delete"/></svg></div>
+              </div>
+              <div class="bio-btn"><svg class="ic"><use href="#icon-fingerprint"/></svg> Dùng vân tay / Face ID</div>
+            </div>
+          </div></div>
+        </div>
+
+        <!-- Frame 2: Biometric Auth -->
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Xác thực sinh trắc học</div>
+          <div class="phone"><div class="si">
+            <div class="lock-wrap">
+              <div class="sbar dark"><span>9:41</span><span>● ● ●</span></div>
+              <div class="lock-logo"><svg class="ic"><use href="#icon-wallet"/></svg></div>
+              <div class="lock-ttl">Nora</div>
+              <div class="lock-sub">Bảo mật sinh trắc học</div>
+              <div class="bio-scanner">
+                <svg class="ic"><use href="#icon-scan-face"/></svg>
+              </div>
+              <div class="bio-status">Đang quét khuôn mặt...</div>
+              <div class="bio-hint">Nhìn trực diện vào màn hình điện thoại để mở khóa Nora an toàn</div>
+              <div class="bio-btn" style="margin-top:auto;"><svg class="ic"><use href="#icon-key-round"/></svg> Sử dụng mã PIN</div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-notif">
+      <div class="frame-grid">
+        <!-- Frame 1: Notification Center -->
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Trung tâm thông báo</div>
+          <div class="phone"><div class="si">
+            <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+            <div class="nf-hdr">
+              <div class="nf-title">Thông báo</div>
+              <div class="nf-mark">Đánh dấu đã đọc</div>
+            </div>
+
+            <div class="nf-date">Hôm nay</div>
+            <div class="nf-item unread">
+              <div class="nf-ic warn"><svg class="ic"><use href="#icon-pie-chart"/></svg></div>
+              <div class="nf-body">
+                <div class="nf-body-t">Ngân sách "Mua sắm" đã vượt 5%</div>
+                <div class="nf-body-tx">Bạn đã chi ₫2,100,000 so với hạn mức ₫2,000,000.</div>
+                <div class="nf-body-time">08:15<span class="nf-tag">Ngân sách</span></div>
+              </div>
+              <div class="nf-unread gold"></div>
+            </div>
+            <div class="nf-item unread">
+              <div class="nf-ic ok"><svg class="ic"><use href="#icon-check-circle-2"/></svg></div>
+              <div class="nf-body">
+                <div class="nf-body-t">Mục tiêu "iPhone 16 Pro" tiến triển tốt</div>
+                <div class="nf-body-tx">Bạn đã đạt 58% mục tiêu. Chỉ còn ₫6,300,000 nữa!</div>
+                <div class="nf-body-time">08:12<span class="nf-tag">Tiết kiệm</span></div>
+              </div>
+              <div class="nf-unread"></div>
+            </div>
+            <div class="nf-item">
+              <div class="nf-ic info"><svg class="ic"><use href="#icon-bot"/></svg></div>
+              <div class="nf-body">
+                <div class="nf-body-t">Nora có mẹo cho bạn hôm nay</div>
+                <div class="nf-body-tx">Chi tiêu Ăn uống tuần này tăng 12% so với tuần trước. Bạn thử Ăn tự nấu nhé!</div>
+                <div class="nf-body-time">07:30<span class="nf-tag">Nora AI</span></div>
+              </div>
+            </div>
+
+            <div class="nf-date">Hôm qua</div>
+            <div class="nf-item unread">
+              <div class="nf-ic violet"><svg class="ic"><use href="#icon-bell-ring"/></svg></div>
+              <div class="nf-body">
+                <div class="nf-body-t">Hóa đơn điện sắp đến hạn</div>
+                <div class="nf-body-tx">Hóa đơn ₫1,800,000 sẽ đến hạn ngày 20/08. Thanh toán để tránh bị cắt.</div>
+                <div class="nf-body-time">19:45<span class="nf-tag">Hóa đơn</span></div>
+              </div>
+              <div class="nf-unread gold"></div>
+            </div>
+            <div class="nf-item">
+              <div class="nf-ic warn"><svg class="ic"><use href="#icon-target"/></svg></div>
+              <div class="nf-body">
+                <div class="nf-body-t">Nhắc: Thanh toán trả góp</div>
+                <div class="nf-body-tx">Đợt trả góp tháng 8 (₫2,300,000) đến hạn trong 3 ngày nữa.</div>
+                <div class="nf-body-time">18:02<span class="nf-tag">Trả góp</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <!-- Frame 2: Notification Settings -->
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Cài đặt thông báo</div>
+          <div class="phone"><div class="si">
+            <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+            <div class="nf-hdr">
+              <div class="nf-title">Tùy chọn thông báo</div>
+              <div class="nf-mark">Mặc định</div>
+            </div>
+
+            <div class="notif-set-sec">Kênh nhận tin</div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div>
+              <span class="set-lbl">Thông báo đẩy (Push)</span>
+              <div class="toggle on"><div class="toggle-th"></div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-mail"/></svg></div>
+              <span class="set-lbl">Email báo cáo tuần</span>
+              <div class="toggle on"><div class="toggle-th"></div></div>
+            </div>
+
+            <div class="notif-set-sec">Cảnh báo tài chính</div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-pie-chart"/></svg></div>
+              <span class="set-lbl">Vượt ngân sách (&gt;80%)</span>
+              <div class="toggle on"><div class="toggle-th"></div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-calendar"/></svg></div>
+              <span class="set-lbl">Nhắc hạn hóa đơn</span>
+              <div class="toggle on"><div class="toggle-th"></div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-bot"/></svg></div>
+              <span class="set-lbl">Gợi ý tài chính từ AI</span>
+              <div class="toggle on"><div class="toggle-th"></div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-ic"><svg class="ic"><use href="#icon-users"/></svg></div>
+              <span class="set-lbl">Ví chung &amp; Bạn bè</span>
+              <div class="toggle off"><div class="toggle-th"></div></div>
+            </div>
+
+            <div style="padding:16px 18px 24px;">
+              <button class="btn btn-p"><svg class="ic"><use href="#icon-check"/></svg> Lưu cấu hình</button>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-sec" id="sec-addtx">
+      <div class="frame-grid">
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Thêm giao dịch</div>
+          <div class="phone"><div class="si">
+            <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+            <div class="tx-hdr">
+              <div class="tx-back"><svg class="ic"><use href="#icon-chevron-left"/></svg></div>
+              <div class="tx-hdr-title">Thêm giao dịch</div>
+              <div class="tx-hdr-link">Lưu</div>
+            </div>
+            <div class="addtx-photo">
+              <div class="addtx-photo-strip">
+                <img class="addtx-photo-img" src="assets/receipt-photo.svg" alt="Ảnh hóa đơn">
+                <span class="addtx-photo-tag"><svg class="ic"><use href="#icon-camera"/></svg> Hóa đơn · 12:30</span>
+                <div class="addtx-photo-cam"><svg class="ic"><use href="#icon-camera"/></svg></div>
+                <span class="addtx-photo-meta"><svg class="ic"><use href="#icon-check-circle-2"/></svg> Đã chụp</span>
+              </div>
+            </div>
+            <div class="type-toggle">
+              <div class="type-tab on"><svg class="ic"><use href="#icon-arrow-down"/></svg> Chi tiêu</div>
+              <div class="type-tab"><svg class="ic"><use href="#icon-arrow-up"/></svg> Thu nhập</div>
+            </div>
+            <div class="amt-wrap">
+              <div class="amt-lbl">Số tiền</div>
+              <div class="amt-val">₫150,000</div>
+            </div>
+            <div class="cat-label">Chọn danh mục</div>
+            <div class="cat-grid">
+              <div class="cat-cell on"><svg class="ic"><use href="#icon-utensils"/></svg><span>Ăn uống</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-shopping-bag"/></svg><span>Mua sắm</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-car"/></svg><span>Di chuyển</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-home"/></svg><span>Nhà cửa</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-stethoscope"/></svg><span>Sức khỏe</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-gamepad-2"/></svg><span>Giải trí</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-graduation-cap"/></svg><span>Học tập</span></div>
+              <div class="cat-cell"><svg class="ic"><use href="#icon-more-horizontal"/></svg><span>Khác</span></div>
+            </div>
+            <div class="tx-fields">
+              <div class="attach-row">
+                <div class="attach-lbl"><svg class="ic"><use href="#icon-wallet"/></svg> Ví</div>
+                <div class="attach-btn">Tiền mặt</div>
+              </div>
+              <div class="attach-row">
+                <div class="attach-lbl"><svg class="ic"><use href="#icon-calendar"/></svg> Ngày</div>
+                <div class="attach-btn">Hôm nay, 18/08</div>
+              </div>
+              <div class="attach-row">
+                <div class="attach-lbl"><svg class="ic"><use href="#icon-repeat"/></svg> Lặp lại</div>
+                <div class="attach-btn">Không</div>
+              </div>
+              <div class="attach-row">
+                <div class="attach-lbl"><svg class="ic"><use href="#icon-edit-3"/></svg> Ghi chú</div>
+                <div class="attach-btn">Cơm trưa Team</div>
+              </div>
+            </div>
+            <div style="padding:16px 16px 20px;">
+              <button class="btn btn-p">Lưu giao dịch</button>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="frame-wrap">
+          <div class="frame-label"><b></b>Chi tiết giao dịch</div>
+          <div class="phone"><div class="si">
+            <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+            <div class="tx-hdr">
+              <div class="tx-back"><svg class="ic"><use href="#icon-chevron-left"/></svg></div>
+              <div class="tx-hdr-title">Chi tiết giao dịch</div>
+              <div class="tx-hdr-link">Sửa</div>
+            </div>
+            <div class="detail-hero">
+              <div class="detail-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+              <div class="detail-amt">-₫150,000</div>
+              <div class="detail-name">Cơm trưa Team</div>
+              <div class="detail-badge"><svg class="ic"><use href="#icon-check-circle-2"/></svg> Đã ghi sổ</div>
+            </div>
+            <div class="detail-rows">
+              <div class="detail-row"><span class="detail-row-l">Ngày</span><span class="detail-row-v">18/08/2026 · 12:30</span></div>
+              <div class="detail-row"><span class="detail-row-l">Danh mục</span><span class="detail-row-v">Ăn uống</span></div>
+              <div class="detail-row"><span class="detail-row-l">Ví</span><span class="detail-row-v">Tiền mặt</span></div>
+              <div class="detail-row"><span class="detail-row-l">Lặp lại</span><span class="detail-row-v">Không</span></div>
+              <div class="detail-row"><span class="detail-row-l">Ghi chú</span><span class="detail-row-v">Quán Bếp Xanh</span></div>
+            </div>
+            <div class="split-card">
+              <div class="split-hdr"><b>Chia đều cho bạn bè</b><span>₫37,500 / người</span></div>
+              <div class="split-people">
+                <div class="split-p"><div class="split-av" style="background:linear-gradient(135deg,var(--primary),var(--violet));">T</div><span class="split-nm">Trung</span></div>
+                <div class="split-p"><div class="split-av" style="background:linear-gradient(135deg,var(--secondary),var(--orange));">H</div><span class="split-nm">Hoa</span></div>
+                <div class="split-p off"><div class="split-av" style="background:linear-gradient(135deg,var(--teal),var(--success));">L</div><span class="split-nm">Linh</span></div>
+                <div class="split-p"><div class="split-av add"><svg class="ic"><use href="#icon-plus"/></svg></div><span class="split-nm">Thêm</span></div>
+              </div>
+              <div class="split-foot"><span>3 người · mỗi người trả phần của mình</span><b>₫37,500</b></div>
+            </div>
+            <div class="detail-actions">
+              <button class="detail-del"><svg class="ic"><use href="#icon-trash-2"/></svg> Xóa</button>
+              <button class="detail-edit"><svg class="ic"><use href="#icon-pencil"/></svg> Chỉnh sửa</button>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+var sharedUsers = [
+  {id:"1", initials:"AN", name:"An Nguyễn", email:"an.nguyen@gmail.com", role:"admin", color:"oklch(0.55 0.18 250)", spent:"₫ 12,400,000"},
+  {id:"2", initials:"MH", name:"Minh Hà", email:"minh.ha@gmail.com", role:"editor", color:"oklch(0.7 0.19 45)", spent:"₫ 8,200,000"},
+  {id:"3", initials:"TL", name:"Tuấn Lê", email:"tuan.le@gmail.com", role:"viewer", color:"oklch(0.63 0.13 190)", spent:"₫ 3,100,000"},
+  {id:"4", initials:"BN", name:"Bảo Ngọc", email:"bao.ngoc@gmail.com", role:"editor", color:"oklch(0.64 0.2 350)", spent:"₫ 5,600,000"}
+];
+var sharedTx = [
+  {id:"t1", user:"MH", name:"Minh Hà", initials:"MH", desc:"Siêu thị — đồ ăn tuần", cat:"Ăn uống", amt:"-₫ 320,000", date:"Hôm nay 14:32", color:"oklch(0.7 0.19 45)"},
+  {id:"t2", user:"AN", name:"An Nguyễn", initials:"AN", desc:"Tiền điện tháng 8", cat:"Nhà cửa", amt:"-₫ 1,200,000", date:"Hôm qua 09:15", color:"oklch(0.55 0.18 250)"},
+  {id:"t3", user:"TL", name:"Tuấn Lê", initials:"TL", desc:"Xăng xe", cat:"Di chuyển", amt:"-₫ 150,000", date:"12/08 18:40", color:"oklch(0.63 0.13 190)"},
+  {id:"t4", user:"BN", name:"Bảo Ngọc", initials:"BN", desc:"Mua sách cho bé", cat:"Giáo dục", amt:"-₫ 240,000", date:"11/08 20:05", color:"oklch(0.64 0.2 350)"},
+  {id:"t5", user:"AN", name:"An Nguyễn", initials:"AN", desc:"Hoàn tiền chợ", cat:"Hoàn tiền", amt:"+₫ 80,000", date:"10/08 11:00", color:"oklch(0.55 0.18 250)"},
+  {id:"t6", user:"MH", name:"Minh Hà", initials:"MH", desc:"Cafe gia đình", cat:"Ăn uống", amt:"-₫ 95,000", date:"09/08 15:20", color:"oklch(0.7 0.19 45)"}
+];
+var sharedFilter = "all";
+function sharedRenderMembers(){
+  var el=document.getElementById("shared-members");
+  if(!el) return;
+  el.innerHTML="";
+  sharedUsers.forEach(function(u){
+    var row=document.createElement("div");
+    row.className="shared-member";
+    row.innerHTML='<div class="shared-m-av" style="background:'+u.color+'">'+u.initials+'</div><div class="shared-m-info"><div class="shared-m-name">'+u.name+' <span class="badge '+u.role+'">'+u.role+'</span></div><div class="shared-m-email">'+u.email+' · Đã chi '+u.spent+'</div></div><button class="shared-m-del" onclick="sharedDeleteUser(\''+u.id+'\')" title="Xóa"><svg class="ic"><use href="#icon-trash-2"/></svg></button>';
+    el.appendChild(row);
+  });
+  var c=document.getElementById("shared-count");
+  if(c) c.textContent=sharedUsers.length;
+}
+function sharedDeleteUser(id){
+  var idx=sharedUsers.findIndex(function(x){return x.id===id});
+  if(idx>-1){
+    if(!confirm("Xóa "+sharedUsers[idx].name+" khỏi ví chung?")) return;
+    sharedUsers.splice(idx,1);
+    sharedRenderMembers();
+    sharedRenderTx();
+  }
+}
+function sharedAddUser(){
+  var n=document.getElementById("shared-name"), e=document.getElementById("shared-email"), r=document.getElementById("shared-role"), msg=document.getElementById("shared-add-msg");
+  var name=n.value.trim(), email=e.value.trim(), role=r.value;
+  if(!name || !email){ msg.textContent="Vui lòng nhập tên và email."; msg.className="shared-msg err"; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Email không hợp lệ."; msg.className="shared-msg err"; return; }
+  if(sharedUsers.some(function(u){return u.email.toLowerCase()===email.toLowerCase()})){ msg.textContent="Email đã tồn tại trong ví."; msg.className="shared-msg err"; return; }
+  var initials=name.split(" ").map(function(w){return w[0]}).join("").substring(0,2).toUpperCase();
+  var colors=["oklch(0.55 0.18 250)","oklch(0.7 0.19 45)","oklch(0.63 0.13 190)","oklch(0.64 0.2 350)","oklch(0.68 0.18 155)"];
+  var col=colors[sharedUsers.length % colors.length];
+  sharedUsers.push({id:Date.now().toString(), initials:initials, name:name, email:email, role:role, color:col, spent:"₫ 0"});
+  n.value=""; e.value=""; msg.textContent="Đã thêm "+name+" ("+role+")."; msg.className="shared-msg ok";
+  sharedRenderMembers();
+  setTimeout(function(){msg.textContent="";},2500);
+}
+function sharedRenderTx(){
+  var el=document.getElementById("shared-tx-list"), label=document.getElementById("shared-filter-label"), count=document.getElementById("shared-tx-count");
+  if(!el) return;
+  var list = sharedFilter==="all" ? sharedTx : sharedTx.filter(function(x){return x.user===sharedFilter});
+  el.innerHTML="";
+  if(list.length===0){
+    el.innerHTML='<div style="padding:18px;text-align:center;color:var(--ink-faint);font-weight:700;font-size:12px;">Không có giao dịch</div>';
+  } else {
+    list.forEach(function(tx){
+      var row=document.createElement("div");
+      row.className="shared-tx";
+      var amtCls = tx.amt.indexOf("+")===0 ? "pos" : "neg";
+      row.innerHTML='<div class="shared-tx-av" style="background:'+tx.color+'">'+tx.initials+'</div><div class="shared-tx-info"><div class="shared-tx-desc">'+tx.desc+'</div><div class="shared-tx-meta">'+tx.name+' · '+tx.cat+' · '+tx.date+'</div></div><div class="shared-tx-amt '+amtCls+'">'+tx.amt+'</div>';
+      el.appendChild(row);
+    });
+  }
+  if(label) label.textContent = sharedFilter==="all" ? "Tất cả giao dịch" : "Giao dịch của "+sharedFilter;
+  if(count) count.textContent = list.length+" GD";
+}
+function sharedFilterTx(f, btn){
+  sharedFilter=f;
+  document.querySelectorAll(".shared-tab").forEach(function(b){b.classList.remove("on")});
+  if(btn) btn.classList.add("on");
+  sharedRenderTx();
+}
+document.addEventListener("DOMContentLoaded", function(){ sharedRenderMembers(); sharedRenderTx(); });
+
+function show(id) {
+  document.querySelectorAll('.screen-sec').forEach(function(s){ s.classList.remove('on'); });
+  document.querySelectorAll('.sol-nav-btn').forEach(function(b){ b.classList.remove('on'); });
+  var sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('on');
+  var btn = document.querySelector('.sol-nav-btn[data-sec="' + id + '"]');
+  if (btn) btn.classList.add('on');
+}
+</script>
+</body>
+</html>

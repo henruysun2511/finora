@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nora · Ngân sách</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({nora:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.noraResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <!-- Budget -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Quản lý ngân sách tháng</div>
+      <div class="phone"><div class="si">
+        <div class="page-pad">
+          <div class="sbar" style="padding:0 0 14px;"><span>9:41</span><span>● ● ●</span></div>
+          <div class="page-hdr">
+            <div class="page-title">Ngân sách</div>
+            <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Thêm</button>
+          </div>
+          <div class="bud-ov">
+            <div class="bud-ov-lbl">Ngân sách tổng · Tháng 8</div>
+            <div class="bud-ov-amt">₫12,000,000</div>
+            <div class="bud-prog-track"><div class="bud-prog-fill" style="width:69%;"></div></div>
+            <div class="bud-ov-foot">
+              <span>Đã dùng: ₫8,320,000 (69%)</span><span>Còn: ₫3,680,000</span>
+            </div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row">
+              <div class="bud-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+              <span class="bud-nm">Ăn uống</span>
+              <span class="bud-pct" style="color:oklch(0.78 0.16 85);">80%</span>
+            </div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:80%;background:oklch(0.78 0.16 85);"></div></div>
+            <div class="bud-foot"><span>₫960,000 / ₫1,200,000</span><span class="pill warn"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-alert-triangle"/></svg> Gần vượt</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row">
+              <div class="bud-ic"><svg class="ic"><use href="#icon-shopping-bag"/></svg></div>
+              <span class="bud-nm">Mua sắm</span>
+              <span class="bud-pct" style="color:var(--danger);">105%</span>
+            </div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:100%;background:var(--danger);"></div></div>
+            <div class="bud-foot"><span>₫2,100,000 / ₫2,000,000</span><span class="pill red"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-alert-circle"/></svg> Vượt</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row">
+              <div class="bud-ic"><svg class="ic"><use href="#icon-car"/></svg></div>
+              <span class="bud-nm">Di chuyển</span>
+              <span class="bud-pct" style="color:var(--success);">45%</span>
+            </div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:45%;background:var(--success);"></div></div>
+            <div class="bud-foot"><span>₫450,000 / ₫1,000,000</span><span class="pill green"><svg class="ic" style="width:11px;height:11px;"><use href="#icon-check-circle-2"/></svg> Ổn</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row">
+              <div class="bud-ic"><svg class="ic"><use href="#icon-building-2"/></svg></div>
+              <span class="bud-nm">Hóa đơn</span>
+              <span class="bud-pct" style="color:var(--primary);">60%</span>
+            </div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:60%;background:var(--primary);"></div></div>
+            <div class="bud-foot"><span>₫1,800,000 / ₫3,000,000</span><span>Còn ₫1,200,000</span></div>
+          </div>
+          <button class="dashed-add"><svg class="ic"><use href="#icon-plus"/></svg> Thêm ngân sách mới</button>
+          <div style="height:8px;"></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Savings goals -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Quỹ Tiết kiệm — Mục tiêu</div>
+      <div class="phone"><div class="si">
+        <div class="page-pad">
+          <div class="sbar" style="padding:0 0 14px;"><span>9:41</span><span>● ● ●</span></div>
+          <div class="page-hdr">
+            <div class="page-title">Tiết kiệm</div>
+            <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Mục tiêu</button>
+          </div>
+          <div class="goal-banner">
+            <div class="goal-banner-lbl">Tổng đang tiết kiệm</div>
+            <div class="goal-banner-amt">₫ 4,000,000</div>
+            <div class="goal-banner-sub">Trên 3 mục tiêu · Target ₫26M</div>
+          </div>
+          <div class="goal-card">
+            <div class="goal-hdr">
+              <div class="goal-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div>
+              <div><div class="goal-name">iPhone 16 Pro</div><div class="goal-deadline">Hạn: 31/12/2025 · còn 144 ngày</div></div>
+              <div class="goal-pct" style="color:var(--success);">58%</div>
+            </div>
+            <div class="goal-track"><div class="goal-fill" style="width:58%;background:linear-gradient(90deg,var(--success),var(--primary));"></div></div>
+            <div class="goal-foot"><span style="color:var(--success);">₫8,700,000</span><span style="color:var(--ink-soft);">₫15,000,000</span></div>
+            <div class="goal-actions">
+              <button class="goal-btn btn-success-soft"><svg class="ic"><use href="#icon-plus"/></svg> Nạp tiền</button>
+              <button class="goal-btn btn-outline">Xem chi tiết</button>
+            </div>
+          </div>
+          <div class="goal-card">
+            <div class="goal-hdr">
+              <div class="goal-ic"><svg class="ic"><use href="#icon-plane"/></svg></div>
+              <div><div class="goal-name">Du lịch Đà Lạt</div><div class="goal-deadline">Hạn: 30/11/2025 · còn 83 ngày</div></div>
+              <div class="goal-pct" style="color:oklch(0.78 0.16 85);">26%</div>
+            </div>
+            <div class="goal-track"><div class="goal-fill" style="width:26%;background:linear-gradient(90deg,var(--secondary),oklch(0.78 0.16 85));"></div></div>
+            <div class="goal-foot"><span style="color:oklch(0.62 0.14 65);">₫1,300,000</span><span style="color:var(--ink-soft);">₫5,000,000</span></div>
+          </div>
+          <div class="goal-card">
+            <div class="goal-hdr">
+              <div class="goal-ic"><svg class="ic"><use href="#icon-piggy-bank"/></svg></div>
+              <div><div class="goal-name">Quỹ khẩn cấp</div><div class="goal-deadline">Không có hạn</div></div>
+              <div class="goal-pct" style="color:var(--ink-soft);">17%</div>
+            </div>
+            <div class="goal-track"><div class="goal-fill" style="width:17%;background:oklch(0.62 0.17 250);"></div></div>
+            <div class="goal-foot"><span style="color:var(--primary);">₫1,000,000</span><span style="color:var(--ink-soft);">₫6,000,000</span></div>
+          </div>
+          <div style="height:8px;"></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

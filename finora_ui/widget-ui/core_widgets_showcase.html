@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINORA - Core Widgets Design System Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* SOLARN FINTECH COLOR TOKENS 1:1 */
+      --primary: #0072D5;
+      --primary-dark: #0058A8;
+      --primary-light: #EAF3FF;
+      --primary-glow: rgba(0, 114, 213, 0.28);
+      
+      --secondary: #FC9F30;
+      --orange: #FA6E1D;
+      --violet: #6B55DF;
+      --teal: #00A19B;
+      --pink: #DF4B9D;
+      
+      --success: #00B764;
+      --warning: #E6AD00;
+      --danger: #EE343B;
+      
+      --bg: #EFF6FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --foreground: #00243B;
+      --muted: #76828B;
+      --faint: #A3B0BA;
+      --border: #DFE6EB;
+      --border-light: #EDF2F7;
+      
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      
+      --shadow-sm: 0 2px 8px rgba(0, 36, 59, 0.04);
+      --shadow-md: 0 6px 20px rgba(0, 36, 59, 0.06);
+      --shadow-lg: 0 12px 32px rgba(0, 36, 59, 0.09);
+    }
+
+    [data-theme="dark"] {
+      --bg: #07141E;
+      --surface: #0E2232;
+      --surface-subtle: #122B3F;
+      --foreground: #F5FDFF;
+      --muted: #8899A6;
+      --faint: #556B7D;
+      --border: #1B3549;
+      --border-light: #162C3D;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--foreground);
+      min-height: 100vh;
+      padding: 32px 20px 80px 20px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-title h1 {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar-title p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge-primary {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* GRID SHOWCASE */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .widgets-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .widget-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .widget-cell:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .widget-cell.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .cell-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 12px;
+    }
+
+    .cell-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell-file {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .cell-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .preview-box {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    /* ── 1. BALANCE CARD (NET WORTH HERO) ── */
+    .balance-card-preview {
+      width: 100%;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #0064BE 0%, #004D9A 55%, #FA6E1D 100%);
+      box-shadow: 0 16px 36px rgba(0, 114, 213, 0.38);
+      position: relative;
+      overflow: hidden;
+      color: white;
+      padding: 22px 20px;
+    }
+
+    .balance-card-watermark {
+      position: absolute;
+      top: -70px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+    }
+
+    .bc-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .bc-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+    }
+
+    .bc-tier-badge {
+      background: linear-gradient(135deg, #FDE68A, #F59E0B);
+      color: #78350F;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .bc-amount {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+      color: #FFFFFF;
+    }
+
+    .bc-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-bottom: 16px;
+    }
+
+    .bc-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bc-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bc-stat-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 500;
+    }
+
+    .bc-stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .val-positive { color: #A7F3D0; }
+    .val-negative { color: #FECDD3; }
+
+    .bc-savings-pill {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* ── 2. BANNER HEADER ── */
+    .banner-header-preview {
+      width: 100%;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #0F4B92 0%, #0072D5 55%, #F5B53F 100%);
+      box-shadow: 0 8px 24px rgba(0, 114, 213, 0.28);
+      position: relative;
+      overflow: hidden;
+      color: white;
+      padding: 16px 18px 22px 18px;
+    }
+
+    .banner-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .glass-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      transition: background 0.2s;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .banner-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+
+    .banner-inner-box {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ── 3. PAGE HEADER ── */
+    .page-header-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .page-hdr-row {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-hdr-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--foreground);
+    }
+
+    .page-hdr-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .subpage-hdr-row {
+      height: 54px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tx-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--foreground);
+    }
+
+    /* ── 4. APP BUTTON ── */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-finora {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outlined {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outlined:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-loading {
+      background: var(--primary);
+      color: white;
+      opacity: 0.85;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── 5. FORM CARD & SWITCHES ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    .form-card-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .switch-tile {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .switch-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .switch-info p {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .switch-toggle {
+      width: 44px;
+      height: 24px;
+      background: var(--primary);
+      border-radius: 20px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .switch-toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      right: 3px;
+      transition: transform 0.2s;
+    }
+
+    .switch-toggle.off {
+      background: var(--border);
+    }
+
+    .switch-toggle.off::after {
+      transform: translateX(-20px);
+    }
+
+    .tile-divider {
+      height: 1px;
+      background: var(--border-light);
+    }
+
+    /* ── 6. AMOUNT QUICK SELECTOR ── */
+    .quick-selector-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .amount-chip {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--foreground);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .amount-chip:hover, .amount-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* ── 7. APP TEXT FIELD ── */
+    .input-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .input-box {
+      height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .input-box.error {
+      border-color: var(--danger);
+      background: #FFF5F5;
+    }
+
+    [data-theme="dark"] .input-box.error {
+      background: rgba(238, 52, 59, 0.1);
+    }
+
+    .input-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      color: var(--foreground);
+      outline: none;
+    }
+
+    .input-error-msg {
+      font-size: 11px;
+      color: var(--danger);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ── 8. TOAST NOTIFICATIONS ── */
+    .toast-preview-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      color: white;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .toast-success { background: var(--success); }
+    .toast-error { background: var(--danger); }
+    .toast-warning { background: var(--warning); }
+    .toast-info { background: var(--primary); }
+
+    .toast-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toast-text {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* ── 9. CATEGORY ICONS ── */
+    .cat-icon-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .cat-badge:hover {
+      transform: scale(1.08);
+    }
+
+    .cat-orange { background: var(--orange); }
+    .cat-pink { background: var(--pink); }
+    .cat-green { background: var(--success); }
+    .cat-blue { background: var(--primary); }
+    .cat-purple { background: var(--violet); }
+    .cat-teal { background: var(--teal); }
+
+    /* ── 10. APP ERROR ── */
+    .app-error-box {
+      text-align: center;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .error-circle-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(238, 52, 59, 0.12);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── 11. CONFIRM DIALOG ── */
+    .dialog-preview-overlay {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .dialog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dialog-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(238, 52, 59, 0.12);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .dialog-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--foreground);
+    }
+
+    .dialog-msg {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .dialog-actions button {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dialog-cancel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+    }
+
+    .btn-dialog-confirm {
+      background: var(--danger);
+      border: none;
+      color: white;
+    }
+
+    /* ── 12. APP SHIMMER (ANIMATED) ── */
+    .shimmer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .shimmer-box {
+      background: linear-gradient(90deg, #E2E8F0 0%, #F1F5F9 50%, #E2E8F0 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    [data-theme="dark"] .shimmer-box {
+      background: linear-gradient(90deg, #1E293B 0%, #334155 50%, #1E293B 100%);
+      background-size: 200% 100%;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* ── 13. LUCIDE ICONS ── */
+    .lucide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 10px;
+    }
+
+    .lucide-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lucide-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--foreground);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .lucide-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    svg.icon {
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar-title">
+        <h1>
+          FINORA Core Widgets Showcase
+          <span class="badge-primary">Design System</span>
+        </h1>
+        <p>Thư viện thành phần giao diện dùng chung chuẩn hóa 1:1 theo phong cách FinTech Solarn (Folder <code>lib/core/widgets</code>)</p>
+      </div>
+      <div>
+        <button class="theme-toggle-btn" id="themeToggle">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          <span id="themeText">Chế độ Tối (Dark)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WIDGETS SHOWCASE GRID -->
+    <div class="widgets-grid">
+
+      <!-- 1. BALANCE CARD -->
+      <div class="widget-cell full-width">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">
+              1. BalanceCard (Net Worth Hero Card)
+            </div>
+            <div class="cell-file">finora_mb/lib/core/widgets/balance_card.dart</div>
+          </div>
+          <span class="cell-badge">Hero Component</span>
+        </div>
+        <div class="preview-box">
+          <div class="balance-card-preview">
+            <div class="balance-card-watermark"></div>
+            <div class="bc-top-row">
+              <div class="bc-label">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                TỔNG TÀI SẢN
+                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" style="margin-left:4px; opacity:0.85; cursor:pointer;"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div class="bc-tier-badge">
+                <span>✨</span> Gold Tier
+              </div>
+            </div>
+            <div class="bc-amount">24.850.000 ₫</div>
+            <div class="bc-divider"></div>
+            <div class="bc-bottom-row">
+              <div class="bc-stat-item">
+                <span class="bc-stat-label">Thu nhập tháng</span>
+                <span class="bc-stat-val val-positive">+15.000.000 ₫</span>
+              </div>
+              <div class="bc-stat-item">
+                <span class="bc-stat-label">Chi tiêu tháng</span>
+                <span class="bc-stat-val val-negative">-8.320.000 ₫</span>
+              </div>
+              <div class="bc-savings-pill">
+                Tiết kiệm: 44.3%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. BANNER HEADER -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">2. BannerHeader</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/banner_header.dart</div>
+          </div>
+          <span class="cell-badge">Navigation / Hero</span>
+        </div>
+        <div class="preview-box">
+          <div class="banner-header-preview">
+            <div class="banner-nav">
+              <div class="glass-btn">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </div>
+              <div class="banner-title">SỔ VÍ VÀ TÀI KHOẢN</div>
+              <div class="glass-btn">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              </div>
+            </div>
+            <div class="banner-inner-box">
+              <div>
+                <div style="font-size:11px; opacity:0.85; font-weight:600;">SỐ DƯ KHẢ DỤNG</div>
+                <div style="font-size:18px; font-weight:900; margin-top:2px;">18.420.000 ₫</div>
+              </div>
+              <div style="font-size:11px; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:10px; font-weight:700;">
+                4 Tài khoản
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PAGE HEADER -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">3. PageHeader</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/page_header.dart</div>
+          </div>
+          <span class="cell-badge">Header / AppBar</span>
+        </div>
+        <div class="preview-box">
+          <!-- PageHeader.page -->
+          <div class="page-header-box">
+            <div class="page-hdr-row">
+              <div>
+                <div class="page-hdr-title">Lịch sử thu chi</div>
+                <div class="page-hdr-sub">Tháng 11/2026 • 24 giao dịch</div>
+              </div>
+              <div class="tx-back-btn">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+          <!-- PageHeader.subPage -->
+          <div class="page-header-box">
+            <div class="subpage-hdr-row">
+              <div class="tx-back-btn">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:16px; font-weight:900; color:var(--foreground); letter-spacing:-0.3px;">Thêm giao dịch mới</div>
+                <div style="font-size:11px; color:var(--muted); font-weight:500;">Chọn danh mục & nguồn tiền</div>
+              </div>
+              <div class="tx-back-btn">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. APP BUTTON -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">4. AppButton</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_button.dart</div>
+          </div>
+          <span class="cell-badge">Button</span>
+        </div>
+        <div class="preview-box">
+          <div class="btn-group">
+            <button class="btn-finora btn-primary">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              Tạo giao dịch
+            </button>
+            <button class="btn-finora btn-outlined">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Xuất báo cáo
+            </button>
+            <button class="btn-finora btn-loading">
+              <div class="spinner"></div>
+              Đang lưu...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. FORM CARD & SWITCHES -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">5. FormCard</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/form_card.dart</div>
+          </div>
+          <span class="cell-badge">Settings Card</span>
+        </div>
+        <div class="preview-box">
+          <div class="form-card">
+            <div class="form-card-title">CÀI ĐẶT BỔ SUNG</div>
+            <div class="switch-tile">
+              <div class="switch-info">
+                <h4>Cộng dồn ngân sách (Rollover)</h4>
+                <p>Chuyển tiền còn dư sang kỳ ngân sách kế tiếp</p>
+              </div>
+              <div class="switch-toggle" onclick="this.classList.toggle('off')"></div>
+            </div>
+            <div class="tile-divider"></div>
+            <div class="switch-tile">
+              <div class="switch-info">
+                <h4>Thông báo vượt trần chi tiêu</h4>
+                <p>Cảnh báo ngay khi chạm ngưỡng 80% hạn mức</p>
+              </div>
+              <div class="switch-toggle off" onclick="this.classList.toggle('off')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. AMOUNT QUICK SELECTOR -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">6. AmountQuickSelector</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/amount_quick_selector.dart</div>
+          </div>
+          <span class="cell-badge">Form Input</span>
+        </div>
+        <div class="preview-box">
+          <div class="quick-selector-row">
+            <div class="amount-chip active">+50k</div>
+            <div class="amount-chip">+100k</div>
+            <div class="amount-chip">+200k</div>
+            <div class="amount-chip">+500k</div>
+            <div class="amount-chip">+1M</div>
+            <div class="amount-chip">+2M</div>
+            <div class="amount-chip">+5M</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. APP TEXT FIELD -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">7. AppTextField</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_text_field.dart</div>
+          </div>
+          <span class="cell-badge">Form Input</span>
+        </div>
+        <div class="preview-box">
+          <div class="input-field-group">
+            <label class="input-label">Tiêu đề chi tiêu</label>
+            <div class="input-box">
+              <svg class="icon" width="18" height="18" color="var(--muted)" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <input type="text" value="Ăn trưa cùng đồng nghiệp" placeholder="Nhập tên giao dịch...">
+            </div>
+          </div>
+          <div class="input-field-group">
+            <label class="input-label">Số tiền (Lỗi kiểm tra)</label>
+            <div class="input-box error">
+              <svg class="icon" width="18" height="18" color="var(--danger)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+              <input type="text" value="0 ₫" placeholder="Nhập số tiền...">
+            </div>
+            <div class="input-error-msg">
+              Số tiền giao dịch phải lớn hơn 0
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. APP TOAST NOTIFICATIONS -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">8. AppToast</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_toast.dart</div>
+          </div>
+          <span class="cell-badge">Feedback / Toast</span>
+        </div>
+        <div class="preview-box">
+          <div class="toast-preview-container">
+            <div class="toast-item toast-success">
+              <div class="toast-icon">✓</div>
+              <div class="toast-text">Đã ghi nhận giao dịch thành công!</div>
+            </div>
+            <div class="toast-item toast-error">
+              <div class="toast-icon">✕</div>
+              <div class="toast-text">Lỗi: Số dư tài khoản không đủ để thanh toán!</div>
+            </div>
+            <div class="toast-item toast-warning">
+              <div class="toast-icon">!</div>
+              <div class="toast-text">Cảnh báo: Ngân sách tháng đã đạt 85% hạn mức.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. CATEGORY ICON -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">9. CategoryIcon</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/category_icon.dart</div>
+          </div>
+          <span class="cell-badge">Icons & Badges</span>
+        </div>
+        <div class="preview-box">
+          <div class="cat-icon-grid">
+            <div class="cat-badge cat-orange" title="Ăn uống">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" x2="6" y1="1" y2="4"/><line x1="10" x2="10" y1="1" y2="4"/><line x1="14" x2="14" y1="1" y2="4"/></svg>
+            </div>
+            <div class="cat-badge cat-pink" title="Mua sắm">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <div class="cat-badge cat-green" title="Tiền lương">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="cat-badge cat-blue" title="Hóa đơn & Tiện ích">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+            </div>
+            <div class="cat-badge cat-purple" title="Di chuyển">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            </div>
+            <div class="cat-badge cat-teal" title="Đầu tư">
+              <svg class="icon" width="22" height="22" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. APP ERROR -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">10. AppError</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_error.dart</div>
+          </div>
+          <span class="cell-badge">Empty / Error State</span>
+        </div>
+        <div class="preview-box">
+          <div class="app-error-box">
+            <div class="error-circle-icon">
+              <svg class="icon" width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            </div>
+            <div style="font-size:13.5px; font-weight:600; color:var(--foreground); max-width:280px;">
+              Không thể tải danh sách giao dịch. Vui lòng kiểm tra kết nối mạng.
+            </div>
+            <button class="btn-finora btn-outlined" style="height:36px; padding:0 14px; font-size:12.5px;">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. CONFIRM DIALOG -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">11. ConfirmDialog</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/confirm_dialog.dart</div>
+          </div>
+          <span class="cell-badge">Modal Dialog</span>
+        </div>
+        <div class="preview-box">
+          <div class="dialog-preview-overlay">
+            <div class="dialog-card">
+              <div class="dialog-icon">
+                <svg class="icon" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+              </div>
+              <div class="dialog-title">Xác nhận xóa tài khoản?</div>
+              <div class="dialog-msg">
+                Hành động này sẽ xóa vĩnh viễn tài khoản và các dữ liệu liên kết. Bạn có chắc chắn muốn tiếp tục?
+              </div>
+              <div class="dialog-actions">
+                <button class="btn-dialog-cancel">Hủy bỏ</button>
+                <button class="btn-dialog-confirm">Xác nhận xóa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. APP SHIMMER -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">12. AppShimmer</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_shimmer.dart</div>
+          </div>
+          <span class="cell-badge">Loading State</span>
+        </div>
+        <div class="preview-box">
+          <div class="shimmer-card">
+            <div class="shimmer-box" style="width:48px; height:48px; border-radius:14px; flex-shrink:0;"></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <div class="shimmer-box" style="width:70%; height:16px;"></div>
+              <div class="shimmer-box" style="width:40%; height:12px;"></div>
+            </div>
+            <div class="shimmer-box" style="width:60px; height:20px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13. APP CARD -->
+      <div class="widget-cell">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">13. AppCard (FinTech Standard Card)</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/app_card.dart</div>
+          </div>
+          <span class="cell-badge">Card Container</span>
+        </div>
+        <div class="preview-box">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:16px; box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="cat-badge cat-orange" style="width:42px; height:42px; border-radius:12px;">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" x2="6" y1="1" y2="4"/><line x1="10" x2="10" y1="1" y2="4"/><line x1="14" x2="14" y1="1" y2="4"/></svg>
+              </div>
+              <div>
+                <div style="font-size:14.5px; font-weight:700; color:var(--foreground);">Cà phê Highland Coffee</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Ví cá nhân • Hôm nay, 08:30</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:15px; font-weight:800; color:var(--danger);">-65.000 ₫</div>
+              <div style="font-size:11px; color:var(--muted); font-weight:500;">Tiền mặt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. LUCIDE ICONS (CUSTOM ICON SYSTEM) -->
+      <div class="widget-cell full-width">
+        <div class="cell-header">
+          <div>
+            <div class="cell-title">14. LucideIcon (Bộ Vector Icons Hệ Thống)</div>
+            <div class="cell-file">finora_mb/lib/core/widgets/lucide_icon.dart</div>
+          </div>
+          <span class="cell-badge">Icons</span>
+        </div>
+        <div class="preview-box">
+          <div class="lucide-grid">
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+              <span class="lucide-label">wallet</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              <span class="lucide-label">credit-card</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              <span class="lucide-label">trending-up</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+              <span class="lucide-label">trending-down</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              <span class="lucide-label">pie-chart</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <span class="lucide-label">calendar</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span class="lucide-label">bolt</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span class="lucide-label">bell</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+              <span class="lucide-label">layers</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+              <span class="lucide-label">repeat</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span class="lucide-label">message</span>
+            </div>
+            <div class="lucide-item">
+              <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span class="lucide-label">check-circle</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    const themeText = document.getElementById('themeText');
+    const body = document.body;
+
+    themeBtn.addEventListener('click', () => {
+      const isDark = body.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        body.setAttribute('data-theme', 'light');
+        themeText.textContent = 'Chế độ Tối (Dark)';
+      } else {
+        body.setAttribute('data-theme', 'dark');
+        themeText.textContent = 'Chế độ Sáng (Light)';
+      }
+    });
+  </script>
+</body>
+</html>

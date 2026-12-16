@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ngân sách — Rolly</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><i class="ti ti-coin" aria-hidden="true"></i></div>Rolly</div>
+    <a href="index.html" class="nav-item"><i class="ti ti-message-circle" aria-hidden="true"></i>Trò chuyện</a>
+    <a href="lich.html" class="nav-item"><i class="ti ti-calendar" aria-hidden="true"></i>Lịch chi tiêu</a>
+    <a href="tai-khoan.html" class="nav-item"><i class="ti ti-wallet" aria-hidden="true"></i>Tài khoản</a>
+    <a href="ngan-sach.html" class="nav-item active"><i class="ti ti-report-money" aria-hidden="true"></i>Ngân sách</a>
+    <a href="tiet-kiem-vay.html" class="nav-item"><i class="ti ti-pig-money" aria-hidden="true"></i>Tiết kiệm & vay</a>
+    <a href="thong-ke.html" class="nav-item"><i class="ti ti-chart-bar" aria-hidden="true"></i>Thống kê</a>
+    <a href="ban-be.html" class="nav-item"><i class="ti ti-users" aria-hidden="true"></i>Bạn bè</a>
+    <a href="cai-dat.html" class="nav-item"><i class="ti ti-settings" aria-hidden="true"></i>Cài đặt</a>
+    <div class="sidebar-footer">
+      <div class="avatar">AN</div>
+      <div><div class="name">An Nguyễn</div><div class="role">Ví cá nhân</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Ngân sách</h1>
+        <p>Chu kỳ tháng 8/2026 (1/8 – 31/8)</p>
+      </div>
+      <button class="btn btn-primary"><i class="ti ti-plus" aria-hidden="true"></i>Đặt ngân sách mới</button>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="icon-box"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i></div>
+            <div><div style="font-weight: 700; font-size: 14px;">Ăn uống</div><div class="card-sub">380.000đ / 1.000.000đ</div></div>
+          </div>
+          <span class="badge badge-success">Ổn định</span>
+        </div>
+        <div class="progress" style="margin-top: 14px;"><div style="width: 38%;"></div></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="icon-box"><i class="ti ti-car" aria-hidden="true"></i></div>
+            <div><div style="font-weight: 700; font-size: 14px;">Di chuyển</div><div class="card-sub">720.000đ / 800.000đ</div></div>
+          </div>
+          <span class="badge badge-warning">Sắp vượt</span>
+        </div>
+        <div class="progress" style="margin-top: 14px;"><div style="width: 90%; background: oklch(0.78 0.14 80);"></div></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="icon-box"><i class="ti ti-shopping-bag" aria-hidden="true"></i></div>
+            <div><div style="font-weight: 700; font-size: 14px;">Mua sắm</div><div class="card-sub">1.150.000đ / 1.000.000đ</div></div>
+          </div>
+          <span class="badge" style="background: oklch(0.58 0.21 25 / 0.14); color: var(--destructive);">Vượt ngân sách</span>
+        </div>
+        <div class="progress" style="margin-top: 14px;"><div style="width: 100%; background: var(--destructive);"></div></div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="icon-box"><i class="ti ti-file-invoice" aria-hidden="true"></i></div>
+            <div><div style="font-weight: 700; font-size: 14px;">Hóa đơn nhà cửa</div><div class="card-sub">5.049.000đ / 5.500.000đ</div></div>
+          </div>
+          <span class="badge badge-success">Ổn định</span>
+        </div>
+        <div class="progress" style="margin-top: 14px;"><div style="width: 92%;"></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+      <div class="card-title">Giao dịch định kỳ tự động</div>
+      <div class="list-row">
+        <div class="icon-box"><i class="ti ti-home" aria-hidden="true"></i></div>
+        <div style="flex: 1;"><div style="font-size: 13px; font-weight: 700;">Tiền thuê nhà</div><div style="font-size: 11px; color: var(--muted-foreground);">Hàng tháng · ngày 1</div></div>
+        <div style="font-weight: 700; font-size: 13px; margin-right: 10px;">5.000.000đ</div>
+        <span class="badge badge-success">Tự động</span>
+      </div>
+      <div class="list-row">
+        <div class="icon-box"><i class="ti ti-device-tv" aria-hidden="true"></i></div>
+        <div style="flex: 1;"><div style="font-size: 13px; font-weight: 700;">Netflix</div><div style="font-size: 11px; color: var(--muted-foreground);">Hàng tháng · ngày 15</div></div>
+        <div style="font-weight: 700; font-size: 13px; margin-right: 10px;">260.000đ</div>
+        <span class="badge badge-success">Tự động</span>
+      </div>
+      <div class="list-row">
+        <div class="icon-box"><i class="ti ti-barbell" aria-hidden="true"></i></div>
+        <div style="flex: 1;"><div style="font-size: 13px; font-weight: 700;">Phí phòng gym</div><div style="font-size: 11px; color: var(--muted-foreground);">Hàng tháng · ngày 3</div></div>
+        <div style="font-weight: 700; font-size: 13px; margin-right: 10px;">450.000đ</div>
+        <span class="badge badge-success">Tự động</span>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

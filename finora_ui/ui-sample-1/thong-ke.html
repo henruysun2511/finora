@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thống kê — Rolly</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bar-track { flex: 1; height: 10px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><i class="ti ti-coin" aria-hidden="true"></i></div>Rolly</div>
+    <a href="index.html" class="nav-item"><i class="ti ti-message-circle" aria-hidden="true"></i>Trò chuyện</a>
+    <a href="lich.html" class="nav-item"><i class="ti ti-calendar" aria-hidden="true"></i>Lịch chi tiêu</a>
+    <a href="tai-khoan.html" class="nav-item"><i class="ti ti-wallet" aria-hidden="true"></i>Tài khoản</a>
+    <a href="ngan-sach.html" class="nav-item"><i class="ti ti-report-money" aria-hidden="true"></i>Ngân sách</a>
+    <a href="tiet-kiem-vay.html" class="nav-item"><i class="ti ti-pig-money" aria-hidden="true"></i>Tiết kiệm & vay</a>
+    <a href="thong-ke.html" class="nav-item active"><i class="ti ti-chart-bar" aria-hidden="true"></i>Thống kê</a>
+    <a href="ban-be.html" class="nav-item"><i class="ti ti-users" aria-hidden="true"></i>Bạn bè</a>
+    <a href="cai-dat.html" class="nav-item"><i class="ti ti-settings" aria-hidden="true"></i>Cài đặt</a>
+    <div class="sidebar-footer">
+      <div class="avatar">AN</div>
+      <div><div class="name">An Nguyễn</div><div class="role">Ví cá nhân</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>Thống kê</h1>
+        <p>Tháng 8, 2026</p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-outline active-toggle"><i class="ti ti-calendar-event" aria-hidden="true"></i>Tuần</button>
+        <button class="btn btn-primary"><i class="ti ti-calendar-month" aria-hidden="true"></i>Tháng</button>
+        <button class="btn btn-outline"><i class="ti ti-download" aria-hidden="true"></i>Xuất báo cáo</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">Chi tiêu theo danh mục</div>
+        <div class="bar-row"><span style="width: 90px; font-size: 12px;">Ăn uống</span><div class="bar-track"><div class="bar-fill" style="width: 38%;"></div></div><span style="font-size: 12px; width: 70px; text-align: right;">1,2tr</span></div>
+        <div class="bar-row"><span style="width: 90px; font-size: 12px;">Di chuyển</span><div class="bar-track"><div class="bar-fill" style="width: 26%; background: var(--secondary);"></div></div><span style="font-size: 12px; width: 70px; text-align: right;">720k</span></div>
+        <div class="bar-row"><span style="width: 90px; font-size: 12px;">Mua sắm</span><div class="bar-track"><div class="bar-fill" style="width: 35%; background: oklch(0.65 0.15 30);"></div></div><span style="font-size: 12px; width: 70px; text-align: right;">1,15tr</span></div>
+        <div class="bar-row"><span style="width: 90px; font-size: 12px;">Hóa đơn</span><div class="bar-track"><div class="bar-fill" style="width: 60%; background: oklch(0.6 0.1 200);"></div></div><span style="font-size: 12px; width: 70px; text-align: right;">2,0tr</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Xu hướng 6 tháng gần nhất</div>
+        <div style="display: flex; align-items: flex-end; gap: 10px; height: 140px; padding-top: 10px;">
+          <div style="flex:1; background: var(--muted); border-radius: 6px 6px 0 0; height: 55%;"></div>
+          <div style="flex:1; background: var(--muted); border-radius: 6px 6px 0 0; height: 70%;"></div>
+          <div style="flex:1; background: var(--muted); border-radius: 6px 6px 0 0; height: 45%;"></div>
+          <div style="flex:1; background: var(--muted); border-radius: 6px 6px 0 0; height: 80%;"></div>
+          <div style="flex:1; background: var(--muted); border-radius: 6px 6px 0 0; height: 60%;"></div>
+          <div style="flex:1; background: var(--primary); border-radius: 6px 6px 0 0; height: 92%;"></div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--muted-foreground);">T3</span>
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--muted-foreground);">T4</span>
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--muted-foreground);">T5</span>
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--muted-foreground);">T6</span>
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--muted-foreground);">T7</span>
+          <span style="flex:1; text-align: center; font-size: 10px; color: var(--primary); font-weight: 700;">T8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px; max-width: 640px;">
+      <div class="card-title"><i class="ti ti-sparkles" style="margin-right: 6px; color: var(--secondary);" aria-hidden="true"></i>Gợi ý từ Rolly</div>
+      <p style="font-size: 13px; line-height: 1.7; color: var(--foreground);">
+        Chi tiêu cho <strong>Mua sắm</strong> đã vượt ngân sách 15% so với tháng trước, chủ yếu do 3 giao dịch mua quần áo cuối tuần.
+        Danh mục <strong>Ăn uống</strong> vẫn trong tầm kiểm soát. Bạn có thể cân nhắc giảm mua sắm không thiết yếu trong 2 tuần còn lại của tháng.
+      </p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

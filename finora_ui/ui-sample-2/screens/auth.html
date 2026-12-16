@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Xác thực</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">🔐 Xác thực</div>
+  <div class="grid">
+
+    <!-- Onboarding -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Onboarding · Bước 1</div>
+      <div class="phone"><div class="si">
+        <div style="min-height:100%;background:linear-gradient(170deg,#0D1340 0%,#1A3FD0 55%,oklch(0.55 0.18 250) 100%);display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative;">
+          <div style="position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(255,255,255,.07);top:-80px;right:-80px;"></div>
+          <div style="position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid rgba(255,107,26,.15);bottom:180px;left:-60px;"></div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 28px 20px;text-align:center;flex-direction:column;gap:16px;">
+            <div style="width:90px;height:90px;border-radius:28px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 12px 40px rgba(0,0,0,.2);">💰</div>
+            <div style="font-size:36px;font-weight:900;color:#fff;letter-spacing:-1.5px;line-height:1;">Rolly</div>
+            <div style="font-size:14px;color:rgba(255,255,255,.55);font-weight:500;line-height:1.6;max-width:220px;">Quản lý chi tiêu<br/>bằng giọng nói & AI</div>
+          </div>
+          <div style="background:#fff;border-radius:28px 28px 0 0;padding:28px 22px;width:100%;">
+            <div style="display:flex;gap:5px;margin-bottom:18px;">
+              <div style="height:4px;flex:1;border-radius:99px;background:var(--blue);"></div>
+              <div style="height:4px;flex:1;border-radius:99px;background:var(--border);"></div>
+              <div style="height:4px;flex:1;border-radius:99px;background:var(--border);"></div>
+            </div>
+            <div style="font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.7px;margin-bottom:8px;">Nói là xong — Rolly hiểu</div>
+            <div style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:22px;">"Ăn sáng 40k, grab đi làm 35k" — chỉ cần nhắn thế, Rolly lo phần còn lại.</div>
+            <button class="btn-p">Bắt đầu →</button>
+            <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--ink-soft);">Đã có tài khoản? <span style="color:var(--orange);font-weight:800;">Đăng nhập</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Login -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Đăng nhập</div>
+      <div class="phone"><div class="si">
+        <div class="auth-wrap">
+          <div class="auth-bg-ring" style="width:300px;height:300px;top:-100px;right:-80px;"></div>
+          <div class="auth-bg-ring" style="width:160px;height:160px;bottom:220px;left:-50px;border-color:rgba(255,107,26,.15);"></div>
+          <div class="auth-mark">
+            <div class="auth-logo">💰</div>
+            <div class="auth-logo-title">Rolly</div>
+            <div class="auth-logo-sub">Tài chính thông minh</div>
+          </div>
+          <div class="auth-sheet">
+            <h2>Chào trở lại 👋</h2>
+            <p>Đăng nhập để tiếp tục hành trình</p>
+            <div class="form-g"><label class="form-lbl">Email</label><div class="inp" style="color:var(--ink);">nguyenvana@gmail.com</div></div>
+            <div class="form-g"><label class="form-lbl">Mật khẩu</label><div class="inp" style="color:var(--ink-soft);">••••••••</div></div>
+            <div style="text-align:right;margin-bottom:16px;"><span style="font-size:12px;color:var(--orange);font-weight:800;">Quên mật khẩu?</span></div>
+            <button class="btn-p">Đăng nhập</button>
+            <div class="divider"><span>hoặc</span></div>
+            <button class="btn-s" style="margin-bottom:10px;">🇬 Tiếp tục với Google</button>
+            <div style="text-align:center;font-size:12px;color:var(--ink-soft);">Chưa có tài khoản? <span style="color:var(--blue);font-weight:800;">Đăng ký</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Persona setup -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Chọn cá tính Rolly</div>
+      <div class="phone"><div class="si">
+        <div style="padding:20px 16px;">
+          <div style="font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.6px;margin-bottom:6px;">Rolly sẽ là ai<br/>của bạn? 🤔</div>
+          <div style="font-size:13px;color:var(--ink-soft);margin-bottom:20px;line-height:1.5;">Chọn phong cách — bạn có thể đổi sau bất cứ lúc nào.</div>
+          <div class="persona-card on orange">
+            <div class="persona-hdr"><div class="persona-emoji">😂</div><div class="persona-nm">Hài Hước</div><span style="margin-left:auto;color:var(--orange);font-size:16px;">✓</span></div>
+            <div class="persona-desc">Rolly sẽ "bắt nạt" bạn theo kiểu bạn thân — nhận xét dí dỏm, meme-able.</div>
+            <div class="persona-preview">"Bro lại trà sữa nữa rồi 😂 Tháng này đã uống 18 ly rồi đó, sắp thành cổ đông Gong Cha chưa?"</div>
+          </div>
+          <div class="persona-card">
+            <div class="persona-hdr"><div class="persona-emoji">😤</div><div class="persona-nm">Nghiêm Khắc</div></div>
+            <div class="persona-desc">Thẳng thắn, không khoan nhượng. Phù hợp nếu bạn cần kỷ luật tài chính thật sự.</div>
+            <div class="persona-preview">"Chi tiêu Ăn uống tháng này tăng 22%. Cần điều chỉnh ngay, không có giải thích."</div>
+          </div>
+          <div class="persona-card">
+            <div class="persona-hdr"><div class="persona-emoji">🥰</div><div class="persona-nm">Ngọt Ngào</div></div>
+            <div class="persona-desc">Động viên, cổ vũ mỗi ngày. Dành cho những ai cần được khích lệ trên hành trình tiết kiệm.</div>
+            <div class="persona-preview">"Bạn đã làm rất tốt tuần này! Mỗi ngàn đồng tiết kiệm là một bước gần hơn đến giấc mơ 🌟"</div>
+          </div>
+          <button class="btn-o" style="margin-top:8px;">Bắt đầu với Rolly →</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

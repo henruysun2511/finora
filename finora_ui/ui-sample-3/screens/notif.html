@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nora · Thông báo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({nora:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.noraResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <!-- Frame 1: Notification Center -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Trung tâm thông báo</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div class="nf-hdr">
+          <div class="nf-title">Thông báo</div>
+          <div class="nf-mark">Đánh dấu đã đọc</div>
+        </div>
+
+        <div class="nf-date">Hôm nay</div>
+        <div class="nf-item unread">
+          <div class="nf-ic warn"><svg class="ic"><use href="#icon-pie-chart"/></svg></div>
+          <div class="nf-body">
+            <div class="nf-body-t">Ngân sách "Mua sắm" đã vượt 5%</div>
+            <div class="nf-body-tx">Bạn đã chi ₫2,100,000 so với hạn mức ₫2,000,000.</div>
+            <div class="nf-body-time">08:15<span class="nf-tag">Ngân sách</span></div>
+          </div>
+          <div class="nf-unread gold"></div>
+        </div>
+        <div class="nf-item unread">
+          <div class="nf-ic ok"><svg class="ic"><use href="#icon-check-circle-2"/></svg></div>
+          <div class="nf-body">
+            <div class="nf-body-t">Mục tiêu "iPhone 16 Pro" tiến triển tốt</div>
+            <div class="nf-body-tx">Bạn đã đạt 58% mục tiêu. Chỉ còn ₫6,300,000 nữa!</div>
+            <div class="nf-body-time">08:12<span class="nf-tag">Tiết kiệm</span></div>
+          </div>
+          <div class="nf-unread"></div>
+        </div>
+        <div class="nf-item">
+          <div class="nf-ic info"><svg class="ic"><use href="#icon-bot"/></svg></div>
+          <div class="nf-body">
+            <div class="nf-body-t">Nora có mẹo cho bạn hôm nay</div>
+            <div class="nf-body-tx">Chi tiêu Ăn uống tuần này tăng 12% so với tuần trước. Bạn thử Ăn tự nấu nhé!</div>
+            <div class="nf-body-time">07:30<span class="nf-tag">Nora AI</span></div>
+          </div>
+        </div>
+
+        <div class="nf-date">Hôm qua</div>
+        <div class="nf-item unread">
+          <div class="nf-ic violet"><svg class="ic"><use href="#icon-bell-ring"/></svg></div>
+          <div class="nf-body">
+            <div class="nf-body-t">Hóa đơn điện sắp đến hạn</div>
+            <div class="nf-body-tx">Hóa đơn ₫1,800,000 sẽ đến hạn ngày 20/08. Thanh toán để tránh bị cắt.</div>
+            <div class="nf-body-time">19:45<span class="nf-tag">Hóa đơn</span></div>
+          </div>
+          <div class="nf-unread gold"></div>
+        </div>
+        <div class="nf-item">
+          <div class="nf-ic warn"><svg class="ic"><use href="#icon-target"/></svg></div>
+          <div class="nf-body">
+            <div class="nf-body-t">Nhắc: Thanh toán trả góp</div>
+            <div class="nf-body-tx">Đợt trả góp tháng 8 (₫2,300,000) đến hạn trong 3 ngày nữa.</div>
+            <div class="nf-body-time">18:02<span class="nf-tag">Trả góp</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Frame 2: Notification Settings -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Cài đặt thông báo</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div class="nf-hdr">
+          <div class="nf-title">Tùy chọn thông báo</div>
+          <div class="nf-mark">Mặc định</div>
+        </div>
+
+        <div class="notif-set-sec">Kênh nhận tin</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div>
+          <span class="set-lbl">Thông báo đẩy (Push)</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-mail"/></svg></div>
+          <span class="set-lbl">Email báo cáo tuần</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+
+        <div class="notif-set-sec">Cảnh báo tài chính</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-pie-chart"/></svg></div>
+          <span class="set-lbl">Vượt ngân sách (&gt;80%)</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-calendar"/></svg></div>
+          <span class="set-lbl">Nhắc hạn hóa đơn</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-bot"/></svg></div>
+          <span class="set-lbl">Gợi ý tài chính từ AI</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-users"/></svg></div>
+          <span class="set-lbl">Ví chung &amp; Bạn bè</span>
+          <div class="toggle off"><div class="toggle-th"></div></div>
+        </div>
+
+        <div style="padding:16px 18px 24px;">
+          <button class="btn btn-p"><svg class="ic"><use href="#icon-check"/></svg> Lưu cấu hình</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

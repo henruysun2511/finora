@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Thông báo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">🔔 Thông báo</div>
+  <div class="grid">
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Trung tâm thông báo</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><div style="display:flex;gap:3px;">📶🔋</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-size:18px;font-weight:900;color:var(--ink);letter-spacing:-.4px;">Thông báo</div>
+          <span style="font-size:12px;color:var(--orange);font-weight:800;">Đánh dấu đã đọc</span>
+        </div>
+        <!-- Unread -->
+        <div class="nf-item unread"><div class="nf-ic" style="background:#FFE8E8;">🔴</div><div class="nf-body"><div class="nf-title">Vượt ngân sách Mua sắm!</div><div class="nf-text">Bạn chi ₫2,100,000 — vượt 5% hạn mức tháng này.</div><div class="nf-time">Hôm nay · 14:20</div></div><div class="nf-unread"></div></div>
+        <div class="nf-item unread"><div class="nf-ic" style="background:#FFF8E0;">⚠️</div><div class="nf-body"><div class="nf-title">Ngân sách Ăn uống gần hết</div><div class="nf-text">Đã dùng 80% — còn ₫240,000 cho tháng này.</div><div class="nf-time">Hôm nay · 12:35</div></div><div class="nf-unread"></div></div>
+        <div class="nf-item unread"><div class="nf-ic" style="background:var(--orange-light);">🤖</div><div class="nf-body"><div class="nf-title">Rolly có gợi ý cho bạn</div><div class="nf-text">Cắt 3 bữa ăn ngoài/tuần → tiết kiệm thêm ₫800K/tháng!</div><div class="nf-time">Hôm nay · 10:00</div></div><div class="nf-unread" style="background:var(--orange);"></div></div>
+        <!-- Read -->
+        <div class="nf-item"><div class="nf-ic" style="background:#E6FBF5;">🎯</div><div class="nf-body"><div class="nf-title">Mục tiêu iPhone đạt 58%</div><div class="nf-text">Tuyệt! Đã tiết kiệm ₫8,700,000 / ₫15,000,000.</div><div class="nf-time">Hôm qua · 09:00</div></div></div>
+        <div class="nf-item"><div class="nf-ic" style="background:var(--blue-light);">📸</div><div class="nf-body"><div class="nf-title">Trần Ngọc vừa chia sẻ ảnh</div><div class="nf-text">Xem chi tiêu bạn bè trên Feed hôm nay.</div><div class="nf-time">Hôm qua · 12:30</div></div></div>
+        <div class="nf-item"><div class="nf-ic" style="background:var(--orange-light);">🔄</div><div class="nf-body"><div class="nf-title">Giao dịch định kỳ sắp đến</div><div class="nf-text">Netflix ₫199,000 sẽ ghi nhận vào 15/08.</div><div class="nf-time">07/08 · 08:00</div></div></div>
+        <div class="nf-item"><div class="nf-ic" style="background:#E6FBF5;">🤝</div><div class="nf-body"><div class="nf-title">Lê Hòa gửi lời mời kết bạn</div><div class="nf-text">Chấp nhận để xem chi tiêu công khai của nhau.</div><div class="nf-time">06/08 · 20:15</div></div></div>
+      </div></div>
+    </div>
+  </div>
+</body>
+</html>

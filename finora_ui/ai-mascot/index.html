@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finora · AI Mascot Design System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #2d3748;
+      --sub: #718096;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    p.subtitle {
+      color: var(--sub);
+      font-size: 16px;
+      margin-bottom: 40px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 32px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      width: 180px;
+      height: 180px;
+      background: var(--blob-color, #edf2f7);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      opacity: 0.5;
+      filter: blur(20px);
+    }
+
+    .mascot-container {
+      position: relative;
+      z-index: 1;
+      width: 200px;
+      height: 240px;
+      margin: 0 auto 20px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .card:nth-child(even) .mascot-container {
+      animation-delay: -2s;
+    }
+
+    .card:nth-child(3n) .mascot-container {
+      animation-delay: -1s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card p.tier {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card p.desc {
+      font-size: 14px;
+      color: var(--sub);
+      line-height: 1.4;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .eye {
+      fill: #ffffff;
+    }
+
+    .pupil {
+      fill: #2d3748;
+    }
+
+    .highlight {
+      fill: #ffffff;
+    }
+
+    .blush {
+      fill: #ff8a80;
+      opacity: 0.4;
+    }
+
+    .card {
+      cursor: pointer;
+    }
+
+    .card.active {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 0 0 3px var(--accent), 0 24px 48px rgba(0, 0, 0, 0.12);
+    }
+
+    .card.active::after {
+      content: "";
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* ---- Profile panel ---- */
+    .profile {
+      margin-top: 36px;
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 26px;
+      box-shadow: 0 18px 40px rgba(23, 32, 48, 0.12);
+    }
+
+    .profile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--pg, #0072d5) 16%, transparent), transparent 55%);
+      pointer-events: none;
+    }
+
+    .profile-avatar {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 26px 0 0 26px;
+      background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--pg, #0072d5) 24%, #ffffff), #f4f6f9);
+    }
+
+    .profile-avatar svg {
+      width: 230px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .profile-body {
+      position: relative;
+      padding: 26px 30px;
+    }
+
+    .profile-body h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a202c;
+    }
+
+    .profile-body .range {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .tier-chip {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--pg, #0072d5);
+    }
+
+    .row {
+      margin-top: 14px;
+      opacity: 0;
+    }
+
+    .row h4 {
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .row p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #374151;
+    }
+
+    .quotes {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .quotes blockquote {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #1f2937;
+      background: color-mix(in srgb, var(--pg, #0072d5) 9%, #f8fafc);
+      border-left: 4px solid var(--pg, #0072d5);
+      border-radius: 0 14px 14px 0;
+      padding: 10px 14px;
+      opacity: 0;
+    }
+
+    .profile.go .profile-avatar {
+      animation: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .profile.go .row,
+    .profile.go blockquote {
+      animation: fade-up 0.45s ease both;
+      animation-delay: var(--d, 0s);
+    }
+
+    @keyframes pop-in {
+      from {
+        transform: scale(0.55);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fade-up {
+      from {
+        transform: translateY(14px);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .profile {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .profile-avatar {
+        width: 100%;
+        height: 200px;
+        border-radius: 26px 26px 0 0;
+      }
+
+      .profile-avatar svg {
+        width: 160px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Finora AI Mascots</h1>
+  <p class="subtitle">Exaggerated financial states for maximum contrast</p>
+
+  <div class="gallery">
+
+    <!-- 1. Ash: Extremely Poor/Debt -->
+    <div class="card" data-mascot="ash" style="--blob-color: #718096; --accent: #4a5568;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Body Blob (Dull, sagging shape) -->
+            <path d="M 30 90 Q 40 40 100 40 Q 160 40 170 90 Q 180 170 100 160 Q 20 170 30 90 Z" fill="#a0aec0" />
+            <!-- Patches and Stitches -->
+            <rect x="130" y="110" width="25" height="25" rx="3" fill="#cbd5e0" transform="rotate(15 130 110)" />
+            <line x1="125" y1="120" x2="160" y2="125" stroke="#4a5568" stroke-width="2" />
+            <line x1="135" y1="110" x2="140" y2="140" stroke="#4a5568" stroke-width="2" />
+            <line x1="145" y1="112" x2="150" y2="142" stroke="#4a5568" stroke-width="2" />
+            <!-- Bandage on cheek -->
+            <rect x="40" y="90" width="20" height="8" fill="#fbd38d" transform="rotate(-20 40 90)" />
+            <rect x="45" y="85" width="8" height="20" fill="#fbd38d" transform="rotate(-20 45 85)" />
+
+            <!-- Eyes (Exhausted, dark circles) -->
+            <ellipse cx="65" cy="85" rx="16" ry="8" fill="#4a5568" opacity="0.3" /> <!-- Eye bags -->
+            <ellipse cx="135" cy="85" rx="16" ry="8" fill="#4a5568" opacity="0.3" />
+
+            <g transform="translate(65, 75)">
+              <circle cx="0" cy="0" r="14" fill="#e2e8f0" />
+              <!-- Drooping eyelids -->
+              <path d="M -15 -5 Q 0 5 15 -5 L 15 -15 L -15 -15 Z" fill="#a0aec0" />
+              <circle cx="2" cy="2" r="5" class="pupil" />
+            </g>
+            <g transform="translate(135, 75)">
+              <circle cx="0" cy="0" r="14" fill="#e2e8f0" />
+              <path d="M -15 -5 Q 0 5 15 -5 L 15 -15 L -15 -15 Z" fill="#a0aec0" />
+              <circle cx="-2" cy="2" r="5" class="pupil" />
+            </g>
+            <!-- Mouth (Trembling sad line) -->
+            <path d="M 88 100 Q 95 95 100 100 T 112 100" fill="none" stroke="#2d3748" stroke-width="3"
+              stroke-linecap="round" />
+            <!-- Prop: Spider web & Fly -->
+            <path d="M 170 30 L 150 50 M 160 20 L 150 40 M 175 40 L 155 45" stroke="#e2e8f0" stroke-width="1" />
+            <circle cx="160" cy="15" r="2" fill="#2d3748" /> <!-- Fly -->
+          </g>
+        </svg>
+      </div>
+      <h2>Ash</h2>
+      <p class="tier">Debt (< 0)</p>
+          <p class="desc">Chắp vá, mệt mỏi, quầng thâm mắt, mạng nhện giăng.</p>
+    </div>
+
+    <!-- 2. Penny: Frugal/Saver -->
+    <div class="card" data-mascot="penny" style="--blob-color: #fbd38d; --accent: #dd6b20;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Body Blob -->
+            <path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 170 160 100 160 Q 30 160 40 80 Z" fill="#fefcbf" />
+            <!-- Too large sweater collar (looks handed-down) -->
+            <path d="M 60 130 Q 100 160 140 130" fill="none" stroke="#ed8936" stroke-width="12"
+              stroke-linecap="round" />
+
+            <!-- Eyes (Hyper-focused, wide open) -->
+            <g transform="translate(70, 75)">
+              <circle cx="0" cy="0" r="18" class="eye" />
+              <circle cx="3" cy="3" r="8" class="pupil" />
+              <circle cx="5" cy="1" r="3" class="highlight" />
+            </g>
+            <g transform="translate(130, 75)">
+              <circle cx="0" cy="0" r="18" class="eye" />
+              <circle cx="-3" cy="3" r="8" class="pupil" />
+              <circle cx="-1" cy="1" r="3" class="highlight" />
+            </g>
+
+            <!-- Mouth (Biting lip / nervous concentration) -->
+            <path d="M 92 100 Q 100 95 108 100" fill="none" stroke="#2d3748" stroke-width="3" stroke-linecap="round" />
+            <rect x="96" y="100" width="8" height="4" rx="2" fill="#fff" stroke="#2d3748" stroke-width="1" />
+
+            <!-- Sweat Drop (Working hard to save) -->
+            <path d="M 155 45 Q 160 55 155 60 Q 150 55 155 45 Z" fill="#63b3ed" opacity="0.8" />
+
+            <!-- Prop: Giant Penny clutched tightly -->
+            <g transform="translate(100, 140)">
+              <!-- Arms wrapping around coin -->
+              <circle cx="-25" cy="-5" r="8" fill="#f6ad55" />
+              <circle cx="25" cy="-5" r="8" fill="#f6ad55" />
+              <!-- Giant Coin -->
+              <circle cx="0" cy="0" r="22" fill="#ecc94b" stroke="#d69e2e" stroke-width="4" />
+              <text x="0" y="6" font-family="Outfit" font-weight="900" font-size="18" fill="#b7791f"
+                text-anchor="middle">₫</text>
+              <circle cx="-15" cy="10" r="8" fill="#f6ad55" />
+              <circle cx="15" cy="10" r="8" fill="#f6ad55" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h2>Penny</h2>
+      <p class="tier">Struggling (0 – 1M)</p>
+      <p class="desc">Áo len cũ sờn, toát mồ hôi ôm khư khư từng đồng xu.</p>
+    </div>
+
+    <!-- 3. Sage: Getting By / Growth -->
+    <div class="card" data-mascot="sage" style="--blob-color: #9ae6b4; --accent: #38a169;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Body Blob (Fresh, upright posture) -->
+            <path d="M 45 75 Q 45 25 100 25 Q 155 25 155 75 Q 165 155 100 155 Q 35 155 45 75 Z" fill="#e6fffa" />
+            <!-- Neat apron/shirt -->
+            <path d="M 60 110 L 140 110 L 130 160 L 70 160 Z" fill="#b2f5ea" />
+
+            <!-- Eyes (Bright, hopeful) -->
+            <g transform="translate(70, 75)">
+              <circle cx="0" cy="0" r="14" class="eye" />
+              <circle cx="0" cy="-2" r="7" class="pupil" />
+              <path d="M -5 -8 Q 0 -15 5 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <g transform="translate(130, 75)">
+              <circle cx="0" cy="0" r="14" class="eye" />
+              <circle cx="0" cy="-2" r="7" class="pupil" />
+              <path d="M -5 -8 Q 0 -15 5 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <ellipse cx="50" cy="90" rx="10" ry="6" class="blush" />
+            <ellipse cx="150" cy="90" rx="10" ry="6" class="blush" />
+
+            <!-- Mouth (Gentle Smile) -->
+            <path d="M 90 95 Q 100 110 110 95" fill="none" stroke="#2d3748" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Prop: A sprouting plant in a little pot -->
+            <g transform="translate(100, 135)">
+              <!-- Pot -->
+              <path d="M -15 15 L 15 15 L 10 -5 L -10 -5 Z" fill="#ed8936" />
+              <!-- Soil -->
+              <ellipse cx="0" cy="-5" rx="10" ry="3" fill="#744210" />
+              <!-- Leaves -->
+              <path d="M 0 -5 Q -15 -20 -5 -25 Q 5 -15 0 -5" fill="#48bb78" />
+              <path d="M 0 -5 Q 15 -15 20 -5 Q 10 5 0 -5" fill="#38a169" />
+              <!-- Hands holding the pot -->
+              <circle cx="-15" cy="5" r="7" fill="#81e6d9" />
+              <circle cx="15" cy="5" r="7" fill="#81e6d9" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h2>Sage</h2>
+      <p class="tier">Getting By (1M – 5M)</p>
+      <p class="desc">Gọn gàng, lạc quan, nâng niu mầm cây tài chính vừa nhú.</p>
+    </div>
+
+    <!-- 4. Nora: Comfortable / Main AI -->
+    <div class="card" data-mascot="nora" style="--blob-color: #0072d5; --accent: #0055a9;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Spark Background Aura -->
+            <circle cx="100" cy="90" r="80" fill="#ebf4ff" opacity="0.6" />
+            <!-- Body Blob (Perfectly symmetrical, futuristic) -->
+            <path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 165 160 100 160 Q 35 160 40 80 Z" fill="#0072d5" />
+
+            <!-- Face Plate (Screen aesthetic) -->
+            <rect x="50" y="50" width="100" height="70" rx="35" fill="#ffffff" stroke="#f7fcff" stroke-width="4" />
+
+            <!-- Eyes (Digital/Calm) -->
+            <g transform="translate(75, 80)">
+              <circle cx="0" cy="0" r="10" fill="#0055a9" />
+              <circle cx="2" cy="-2" r="3" fill="#fff" />
+            </g>
+            <g transform="translate(125, 80)">
+              <circle cx="0" cy="0" r="10" fill="#0055a9" />
+              <circle cx="2" cy="-2" r="3" fill="#fff" />
+            </g>
+
+            <!-- Mouth (Perfect smile arc) -->
+            <path d="M 92 98 Q 100 104 108 98" fill="none" stroke="#0055a9" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Prop: Finora Spark ✦ (Floating) -->
+            <g transform="translate(145, 30)">
+              <path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#f6e05e" />
+            </g>
+            <g transform="translate(57, 120)">
+              <path d="M 0 10 Q -10 10 -10 20 Q -10 10 -20 10 Q -10 10 -10 0 Q -10 10 0 10 Z" fill="#f6e05e"
+                transform="scale(0.6)" />
+            </g>
+
+            <!-- Clean UI Collar -->
+            <path d="M 70 120 L 130 120 L 120 140 L 80 140 Z" fill="#fff" opacity="0.3" />
+
+            <!-- Prop: Bank Card held in the middle (like Penny holds her coin) -->
+            <g transform="translate(100, 140)">
+              <!-- Hands wrapping around the card -->
+              <circle cx="-24" cy="-4" r="9" fill="#d9e6ff" />
+              <circle cx="24" cy="-4" r="9" fill="#d9e6ff" />
+              <!-- Bank card -->
+              <g transform="translate(0, 0) scale(0.72)">
+                <rect x="-24" y="-16" width="48" height="32" rx="6" fill="#ffffff" stroke="#b8c2d4" stroke-width="4" />
+                <rect x="-24" y="-16" width="48" height="13" rx="6" fill="#0072d5" />
+                <rect x="-24" y="-3" width="48" height="4" fill="#c9d3e2" />
+                <rect x="-16" y="-9" width="10" height="8" rx="2" fill="#f5c04a" />
+                <circle cx="8" cy="-7" r="1.6" fill="#8892a6" />
+                <circle cx="15" cy="-7" r="1.6" fill="#8892a6" />
+                <circle cx="22" cy="-7" r="1.6" fill="#8892a6" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h2>Nora</h2>
+      <p class="tier">Comfortable (5M – 20M)</p>
+      <p class="desc">Trợ lý AI chính. Hiện đại, cân bằng, toả ánh sáng hy vọng.</p>
+    </div>
+
+    <!-- 5. Jade: Wealthy / Smart -->
+    <div class="card" data-mascot="jade" style="--blob-color: #68d391; --accent: #276749;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Body Blob -->
+            <path d="M 40 80 Q 40 30 100 30 Q 160 30 160 80 Q 170 160 100 160 Q 30 160 40 80 Z" fill="#38a169" />
+
+            <!-- Sharp Blazer -->
+            <path d="M 40 100 L 100 150 L 160 100 L 170 160 L 30 160 Z" fill="#22543d" />
+            <!-- Inner shirt -->
+            <path d="M 80 100 L 100 140 L 120 100 Z" fill="#fff" />
+
+            <!-- Smart Glasses (Thick dark frames) -->
+            <rect x="55" y="65" width="40" height="28" rx="6" fill="#fff" opacity="0.9" stroke="#1a202c"
+              stroke-width="4" />
+            <rect x="105" y="65" width="40" height="28" rx="6" fill="#fff" opacity="0.9" stroke="#1a202c"
+              stroke-width="4" />
+            <line x1="95" y1="79" x2="105" y2="79" stroke="#1a202c" stroke-width="4" />
+
+            <!-- Eyes (Confident, looking up/forward) -->
+            <g transform="translate(75, 79)">
+              <circle cx="0" cy="0" r="6" fill="#2d3748" />
+              <circle cx="2" cy="-2" r="2" fill="#fff" />
+            </g>
+            <g transform="translate(125, 79)">
+              <circle cx="0" cy="0" r="6" fill="#2d3748" />
+              <circle cx="2" cy="-2" r="2" fill="#fff" />
+            </g>
+
+            <!-- Mouth (Confident smirk) -->
+            <path d="M 90 105 Q 100 110 112 100" fill="none" stroke="#2d3748" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Prop: Upward Chart Tablet -->
+            <g transform="translate(110, 110) rotate(10)">
+              <rect x="0" y="0" width="40" height="50" rx="4" fill="#f7fafc" stroke="#2d3748" stroke-width="2" />
+              <!-- Green upward line -->
+              <path d="M 5 40 L 15 30 L 25 35 L 35 15 L 35 45 Z" fill="#48bb78" opacity="0.5" />
+              <path d="M 5 40 L 15 30 L 25 35 L 35 15" fill="none" stroke="#2f855a" stroke-width="3"
+                stroke-linejoin="round" />
+              <!-- Hand holding it -->
+              <circle cx="0" cy="40" r="6" fill="#48bb78" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h2>Jade</h2>
+      <p class="tier">Wealthy (20M – 100M)</p>
+      <p class="desc">Áo vest trí thức, đeo kính, xem biểu đồ tăng trưởng.</p>
+    </div>
+
+    <!-- 6. Ruby: Rich / Luxury -->
+    <div class="card" data-mascot="ruby" style="--blob-color: #feb2b2; --accent: #9b2c2c;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Body Blob -->
+            <path d="M 35 80 Q 35 30 100 30 Q 165 30 165 80 Q 175 160 100 160 Q 25 160 35 80 Z" fill="#9b2c2c" />
+
+            <!-- Fur Cape / Boa -->
+            <path d="M 20 110 Q 50 80 100 100 Q 150 80 180 110 Q 170 140 100 130 Q 30 140 20 110 Z" fill="#fff5f5" />
+
+            <!-- Large Gold Crown -->
+            <path d="M 70 10 L 80 -15 L 100 5 L 120 -15 L 130 10 Z" fill="#ecc94b" />
+            <!-- Jewels on Crown -->
+            <circle cx="80" cy="-5" r="4" fill="#fc8181" />
+            <circle cx="100" cy="5" r="5" fill="#fc8181" />
+            <circle cx="120" cy="-5" r="4" fill="#fc8181" />
+
+            <!-- Eyes (Sultry / Elegant) -->
+            <g transform="translate(70, 70)">
+              <circle cx="0" cy="0" r="14" class="eye" />
+              <path d="M -15 -5 Q 0 -10 15 -5 L 15 -15 L -15 -15 Z" fill="#742a2a" /> <!-- Heavy eyelid -->
+              <path d="M 12 -8 L 20 -12" stroke="#742a2a" stroke-width="3" stroke-linecap="round" /> <!-- Eyelash -->
+              <circle cx="0" cy="3" r="6" class="pupil" />
+              <circle cx="2" cy="0" r="2" class="highlight" />
+            </g>
+            <g transform="translate(130, 70)">
+              <circle cx="0" cy="0" r="14" class="eye" />
+              <path d="M -15 -5 Q 0 -10 15 -5 L 15 -15 L -15 -15 Z" fill="#742a2a" />
+              <path d="M -12 -8 L -20 -12" stroke="#742a2a" stroke-width="3" stroke-linecap="round" />
+              <circle cx="0" cy="3" r="6" class="pupil" />
+              <circle cx="2" cy="0" r="2" class="highlight" />
+            </g>
+
+            <!-- Blushes -->
+            <ellipse cx="50" cy="85" rx="10" ry="5" fill="#f56565" opacity="0.6" />
+            <ellipse cx="150" cy="85" rx="10" ry="5" fill="#f56565" opacity="0.6" />
+
+            <!-- Mouth (Sophisticated smirk, red lips) -->
+            <path d="M 90 95 Q 100 102 112 90" fill="none" stroke="#742a2a" stroke-width="4" stroke-linecap="round" />
+            <path d="M 98 96 Q 100 93 102 96" fill="none" stroke="#f56565" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Prop: Giant Diamond Necklace -->
+            <path d="M 80 130 L 100 150 L 120 130" fill="none" stroke="#ecc94b" stroke-width="4" />
+            <polygon points="90,150 110,150 100,170" fill="#63b3ed" />
+            <polygon points="90,150 110,150 100,150" fill="#90cdf4" />
+          </g>
+        </svg>
+      </div>
+      <h2>Ruby</h2>
+      <p class="tier">Rich (100M – 500M)</p>
+      <p class="desc">Vương miện vàng, áo choàng lông thú, kim cương lấp lánh.</p>
+    </div>
+
+    <!-- 7. Sterling: Tycoon / Billionaire -->
+    <div class="card" data-mascot="bellingham" style="--blob-color: #ecc94b; --accent: #1a202c;">
+      <div class="mascot-container">
+        <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, 20)">
+            <!-- Floating Gold Bars Background -->
+            <g transform="translate(20, 20) rotate(-20)">
+              <rect x="0" y="0" width="30" height="15" rx="2" fill="#d69e2e" />
+              <rect x="2" y="2" width="26" height="6" rx="1" fill="#ecc94b" />
+            </g>
+            <g transform="translate(140, 50) rotate(15)">
+              <rect x="0" y="0" width="30" height="15" rx="2" fill="#d69e2e" />
+              <rect x="2" y="2" width="26" height="6" rx="1" fill="#ecc94b" />
+            </g>
+
+            <!-- Body Blob -->
+            <path d="M 30 80 Q 30 30 100 30 Q 170 30 170 80 Q 180 160 100 160 Q 20 160 30 80 Z" fill="#1a202c" />
+
+            <!-- Pinstripe Suit details -->
+            <line x1="60" y1="120" x2="50" y2="160" stroke="#4a5568" stroke-width="2" />
+            <line x1="80" y1="120" x2="70" y2="160" stroke="#4a5568" stroke-width="2" />
+            <line x1="120" y1="120" x2="130" y2="160" stroke="#4a5568" stroke-width="2" />
+            <line x1="140" y1="120" x2="150" y2="160" stroke="#4a5568" stroke-width="2" />
+
+            <!-- White collar & Gold Tie -->
+            <path d="M 80 110 L 100 135 L 120 110 Z" fill="#fff" />
+            <path d="M 95 115 L 105 115 L 100 155 Z" fill="#d69e2e" />
+
+            <!-- Solid Gold Top Hat -->
+            <path d="M 60 25 L 140 25 L 130 -15 L 70 -15 Z" fill="#d69e2e" />
+            <path d="M 50 25 L 150 25 L 150 35 L 50 35 Z" fill="#d69e2e" />
+            <rect x="65" y="15" width="70" height="10" fill="#b7791f" />
+
+            <!-- Eyes (Cool, sunglasses) -->
+            <g transform="translate(100, 70)">
+              <!-- Aviator sunglasses -->
+              <path d="M -40 0 Q -20 -10 0 0 Q 20 -10 40 0 L 35 15 Q 20 25 5 10 L 0 5 L -5 10 Q -20 25 -35 15 Z"
+                fill="#2d3748" />
+              <!-- Highlight on glasses -->
+              <path d="M -30 2 L -15 2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.5" />
+              <path d="M 15 2 L 30 2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.5" />
+              <!-- Bridge frame -->
+              <path d="M -45 -2 Q 0 -15 45 -2" fill="none" stroke="#d69e2e" stroke-width="3" />
+            </g>
+
+            <!-- Mouth (Very smug) -->
+            <path d="M 85 105 Q 100 112 115 98" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Prop: Gold cane -->
+            <line x1="150" y1="90" x2="165" y2="170" stroke="#d69e2e" stroke-width="6" stroke-linecap="round" />
+            <circle cx="150" cy="90" r="8" fill="#fff" stroke="#d69e2e" stroke-width="2" />
+            <!-- Hand holding cane -->
+            <circle cx="150" cy="110" r="7" fill="#1a202c" stroke="#4a5568" stroke-width="1" />
+          </g>
+        </svg>
+      </div>
+      <h2>Bellingham</h2>
+      <p class="tier">Tycoon (500M+)</p>
+      <p class="desc">Chủ tịch đích thực. Mũ phớt vàng, kính râm ngầu, gậy batoong.</p>
+    </div>
+
+  </div>
+
+  <section class="profile" id="profile">
+    <div class="profile-avatar" id="profileAvatar"></div>
+    <div class="profile-body">
+      <h2 id="pName">Nora</h2>
+      <span class="range" id="pRange">5M – 20M</span>
+      <span class="tier-chip" id="pRole">Huấn Luyện Viên Đời Sống</span>
+      <div class="row" style="--d: 0.05s">
+        <h4>Tính cách</h4><p id="pPersonality"></p>
+      </div>
+      <div class="row" style="--d: 0.12s">
+        <h4>Quan điểm tài chính</h4><p id="pFinance"></p>
+      </div>
+      <div class="row" style="--d: 0.19s">
+        <h4>Phong cách tư vấn</h4><p id="pAdvice"></p>
+      </div>
+      <div class="quotes">
+        <blockquote id="pQuote1" style="--d: 0.28s"></blockquote>
+        <blockquote id="pQuote2" style="--d: 0.34s"></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    var PROFILES = {
+      ash: {
+        name: 'Ash', role: 'Kẻ Sinh Tồn', range: 'Nợ · dưới 0', color: '#718096',
+        personality: 'Hay hoảng loạn, cẩn trọng thái quá, theo chủ nghĩa "thắt lưng buộc bụng" tuyệt đối.',
+        finance: 'Mọi khoản chi tiêu đều là mối đe dọa. Ưu tiên số 1 là trả nợ.',
+        advice: 'Khuyên ngăn mọi khoản chi tiêu không thiết yếu. Thường xuyên phóng đại hóa vấn đề để cảnh tỉnh bạn.',
+        q1: 'Khoan đã!! Ly trà sữa này bằng cả 3 bữa mì tôm của chúng ta đấy! Bỏ xuống, bỏ xuống ngay!',
+        q2: 'Hôm nay bạn chưa quẹt thẻ lần nào! Kỷ lục tuyệt vời, giữ vững nhé!'
+      },
+      penny: {
+        name: 'Penny', role: 'Kế Toán Săn Sale', range: '0 – 1M', color: '#d97706',
+        personality: 'Tỉ mỉ, chi li, nữ hoàng săn mã giảm giá, ám ảnh với việc tối ưu từng nghìn lẻ.',
+        finance: '"Tích tiểu thành đại", không lãng phí dù chỉ một đồng.',
+        advice: 'Luôn nhắc nhở về các mã freeship, voucher, và phân tích xem món đồ có thực sự "đáng tiền" (P/P) không.',
+        q1: 'Đợi đã, nếu áp mã này vào thứ 6 thì rẻ hơn được 15k! Đừng mua vội!',
+        q2: 'Hôm nay tiết kiệm được 20k tiền xe ôm. Tôi bỏ ngay vào ống heo đây!'
+      },
+      sage: {
+        name: 'Sage', role: 'Người Làm Vườn Nhẫn Nại', range: '1M – 5M', color: '#48bb78',
+        personality: 'Ấm áp, tích cực, kiên nhẫn. Coi tài chính như một cái cây cần được tưới nước mỗi ngày.',
+        finance: 'Xây dựng thói quen tốt quan trọng hơn là cắt giảm cực đoan.',
+        advice: 'Cân bằng giữa tiết kiệm và tự thưởng. Rất thích khen ngợi khi bạn đạt được những cột mốc nhỏ.',
+        q1: 'Quỹ dự phòng của chúng ta đang nhú mầm rất đẹp rồi. Cuối tuần này mua một cuốn sách tự thưởng nhé!',
+        q2: 'Chậm mà chắc. Hôm nay bạn tiêu xài rất có kỷ luật đấy.'
+      },
+      nora: {
+        name: 'Nora', role: 'Huấn Luyện Viên Đời Sống', range: '5M – 20M', color: '#0072d5',
+        personality: 'Điềm tĩnh, logic, chuyên nghiệp nhưng vẫn rất thân thiện (chuẩn AI hiện đại).',
+        finance: 'Quản lý tài chính theo các quy tắc rõ ràng (ví dụ: 50/30/20). Chất lượng cuộc sống và tài chính phải đi đôi với nhau.',
+        advice: 'Phân tích data, đưa ra lời khuyên dựa trên biểu đồ. Cho phép bạn tiêu tiền nhưng phải nằm trong kế hoạch.',
+        q1: 'Khoản chi 500k này vẫn nằm trong quỹ "Giải trí" của tháng. Bạn hoàn toàn có thể chi trả mà không ảnh hưởng mục tiêu chung.',
+        q2: 'Có vẻ dạo này bạn hơi tốn tiền ăn ngoài. Có muốn tôi lên kế hoạch nấu ăn tuần tới không?'
+      },
+      jade: {
+        name: 'Jade', role: 'Chiến Lược Gia', range: '20M – 100M', color: '#059669',
+        personality: 'Sắc sảo, thực tế, ghét việc tiền nằm im một chỗ.',
+        finance: 'Tiền là công cụ. Phải dùng tiền đẻ ra tiền, và dùng tiền để mua lại thời gian.',
+        advice: 'Thường xuyên gợi ý các quỹ đầu tư, gửi tiết kiệm sinh lời. Khuyến khích chi tiền cho các dịch vụ giúp tiết kiệm thời gian và công sức.',
+        q1: 'Số tiền này để không trong thẻ ATM làm gì? Chuyển ngay 10 triệu vào quỹ tích lũy sinh lời đi.',
+        q2: 'Bạn đang mất quá nhiều thời gian dọn dẹp. Thuê dịch vụ đi, thời gian của bạn kiếm được nhiều tiền hơn thế.'
+      },
+      ruby: {
+        name: 'Ruby', role: 'Quý Cô Hưởng Thụ', range: '100M – 500M', color: '#ec4899',
+        personality: 'Sang chảnh, tinh tế, thích đồ "Auth" và trải nghiệm cao cấp.',
+        finance: 'Cuộc đời quá ngắn để dùng đồ rẻ tiền. Đầu tư vào bản thân và trải nghiệm là khoản đầu tư tốt nhất.',
+        advice: 'Cổ vũ bạn "chốt đơn" những món đồ đắt tiền, chất lượng cao. Chê bai những khoản tiết kiệm vụn vặt.',
+        q1: 'Đừng mua cái túi fake đó nữa. Quẹt thẻ mua hẳn đồ Auth đi cưng, bạn dư sức mà.',
+        q2: 'Kỳ nghỉ này hãy book hạng thương gia nhé. Chúng ta không có thời gian cho việc mệt mỏi đâu.'
+      },
+      bellingham: {
+        name: 'Bellingham', role: 'Chủ Tịch', range: '500M+', color: '#b7791f',
+        personality: 'Tự mãn, vĩ mô, suy nghĩ kiểu "tỷ phú".',
+        finance: 'Tiền lẻ không quan trọng, đa dạng hóa danh mục đầu tư mới là chân ái. Tiền chỉ là điểm số của một trò chơi.',
+        advice: 'Bỏ qua hoàn toàn các phân tích chi tiêu lặt vặt (tiền cà phê, tiền ăn vặt). Luôn xúi bạn mua sắm tài sản lớn hoặc đầu tư mạo hiểm.',
+        q1: 'Ly cà phê 100k? Thích thì mua luôn cái chuỗi cà phê đó đi, cấn trừ vào quỹ đầu tư mạo hiểm.',
+        q2: 'Cảnh báo: Bạn đang có quá nhiều tiền mặt. Chuyển ngay vài trăm triệu vào bất động sản cho tôi!'
+      }
+    };
+
+    function showProfile(key) {
+      var p = PROFILES[key];
+
+      document.getElementById('pName').textContent = p.name;
+      document.getElementById('pRange').textContent = p.range;
+      document.getElementById('pRole').textContent = p.role;
+      document.getElementById('pPersonality').textContent = p.personality;
+      document.getElementById('pFinance').textContent = p.finance;
+      document.getElementById('pAdvice').textContent = p.advice;
+      document.getElementById('pQuote1').textContent = '"' + p.q1 + '"';
+      document.getElementById('pQuote2').textContent = '"' + p.q2 + '"';
+
+      var panel = document.getElementById('profile');
+      panel.style.setProperty('--pg', p.color);
+
+      var src = document.querySelector('.card[data-mascot="' + key + '"] .mascot-container svg');
+      document.getElementById('profileAvatar').innerHTML = src ? src.cloneNode(true).outerHTML : '';
+
+      document.querySelectorAll('.card').forEach(function (c) {
+        c.classList.toggle('active', c.dataset.mascot === key);
+      });
+
+      panel.classList.remove('go');
+      void panel.offsetWidth;
+      panel.classList.add('go');
+    }
+
+    document.querySelectorAll('.card').forEach(function (c) {
+      c.addEventListener('click', function () {
+        showProfile(c.dataset.mascot);
+      });
+    });
+
+    showProfile('nora');
+  </script>
+
+</body>
+
+</html>

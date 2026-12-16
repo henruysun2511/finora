@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · UI Showcase v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="showcase-header">
+  <div class="sh-eyebrow"><span></span> Rolly App · UI Showcase v2</div>
+  <h1>Rolly</h1>
+  <p>Design system · Xanh dương & Cam · Cá tính riêng · Full screens</p>
+</div>
+
+<!-- NAV -->
+<div class="nav-strip">
+  <button class="nav-btn on"  onclick="show('auth',this)">🔐 Auth</button>
+  <button class="nav-btn"     onclick="show('home',this)">🏠 Tổng quan</button>
+  <button class="nav-btn"     onclick="show('chat',this)">🤖 Chat AI</button>
+  <button class="nav-btn"     onclick="show('locket',this)">📸 Feed bạn bè</button>
+  <button class="nav-btn"     onclick="show('calendar',this)">📅 Lịch ảnh</button>
+  <button class="nav-btn"     onclick="show('stats',this)">📊 Báo cáo</button>
+  <button class="nav-btn"     onclick="show('budget',this)">🎯 Ngân sách</button>
+  <button class="nav-btn"     onclick="show('accounts',this)">💳 Tài khoản</button>
+  <button class="nav-btn"     onclick="show('settings',this)">⚙️ Cài đặt</button>
+  <button class="nav-btn"     onclick="show('addtx',this)">🧾 GD chi tiết</button>
+  <button class="nav-btn"     onclick="show('lock',this)">🔒 App Lock</button>
+  <button class="nav-btn"     onclick="show('notif',this)">🔔 Thông báo</button>
+  <button class="nav-btn"     onclick="show('addtx',this)">➕ Thêm GD</button>
+</div>
+
+<div class="screens-wrap">
+
+  <div id="sec-auth" class="screen-sec on">
+    <iframe class="sec-frame" src="screens/auth.html" title="Xác thực"></iframe>
+  </div>
+
+  <div id="sec-home" class="screen-sec">
+    <iframe class="sec-frame" src="screens/home.html" title="Tổng quan"></iframe>
+  </div>
+
+  <div id="sec-chat" class="screen-sec">
+    <iframe class="sec-frame" src="screens/chat.html" title="Chat AI"></iframe>
+  </div>
+
+  <div id="sec-locket" class="screen-sec">
+    <iframe class="sec-frame" src="screens/locket.html" title="Feed bạn bè"></iframe>
+  </div>
+
+  <div id="sec-calendar" class="screen-sec">
+    <iframe class="sec-frame" src="screens/calendar.html" title="Lịch ảnh"></iframe>
+  </div>
+
+  <div id="sec-stats" class="screen-sec">
+    <iframe class="sec-frame" src="screens/stats.html" title="Báo cáo"></iframe>
+  </div>
+
+  <div id="sec-budget" class="screen-sec">
+    <iframe class="sec-frame" src="screens/budget.html" title="Ngân sách"></iframe>
+  </div>
+
+  <div id="sec-accounts" class="screen-sec">
+    <iframe class="sec-frame" src="screens/accounts.html" title="Tài khoản"></iframe>
+  </div>
+
+  <div id="sec-settings" class="screen-sec">
+    <iframe class="sec-frame" src="screens/settings.html" title="Cài đặt"></iframe>
+  </div>
+
+  <div id="sec-lock" class="screen-sec">
+    <iframe class="sec-frame" src="screens/lock.html" title="App Lock"></iframe>
+  </div>
+
+  <div id="sec-notif" class="screen-sec">
+    <iframe class="sec-frame" src="screens/notif.html" title="Thông báo"></iframe>
+  </div>
+
+  <div id="sec-addtx" class="screen-sec">
+    <iframe class="sec-frame" src="screens/addtx.html" title="Thêm giao dịch"></iframe>
+  </div>
+
+</div><!-- /screens-wrap -->
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.screen-sec').forEach(function(s){ s.classList.remove('on'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('on'); });
+  document.getElementById('sec-' + id).classList.add('on');
+  btn.classList.add('on');
+  document.querySelector('.screens-wrap').scrollIntoView({behavior:'smooth', block:'start'});
+  fitFrames();
+}
+function fitFrames() {
+  document.querySelectorAll('.sec-frame').forEach(function(f){
+    try { f.contentWindow.postMessage({rollyResize:true}, '*'); } catch(e){}
+  });
+}
+window.addEventListener('message', function(e){
+  if (e.data && e.data.rolly) {
+    var h = parseInt(e.data.h, 10);
+    document.querySelectorAll('.sec-frame').forEach(function(f){
+      if (f.contentWindow === e.source && h) f.style.height = h + 'px';
+    });
+  }
+});
+</script>
+</body>
+</html>

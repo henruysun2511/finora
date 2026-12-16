@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Cài đặt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Cài đặt &amp; Tài khoản</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div style="font-size:18px;font-weight:900;padding:8px 18px 14px;letter-spacing:-.4px;background:#fff;border-bottom:1px solid var(--border);">Cài đặt</div>
+        <div class="set-profile">
+          <div class="set-av"><svg class="ic"><use href="#icon-user"/></svg></div>
+          <div class="set-nm">Nguyễn Văn A</div>
+          <div class="set-em">nguyenvana@gmail.com</div>
+          <button class="set-edit"><svg class="ic"><use href="#icon-pencil"/></svg> Chỉnh sửa hồ sơ</button>
+        </div>
+
+        <div class="set-sec">Tài chính</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+          <span class="set-lbl">Tiền tệ mặc định</span>
+          <span class="set-val">VND</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-folder"/></svg></div>
+          <span class="set-lbl">Danh mục tùy chỉnh</span>
+          <span class="set-val">12</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-download"/></svg></div>
+          <span class="set-lbl">Xuất dữ liệu</span>
+          <span class="set-val">PDF / Excel</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-repeat"/></svg></div>
+          <span class="set-lbl">Đồng bộ ngân hàng</span>
+          <span class="set-val">Casso</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+
+        <div class="set-sec">Rolly AI</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-bot"/></svg></div>
+          <span class="set-lbl">Cá tính Rolly</span>
+          <span class="set-val">Hài Hước</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-brain"/></svg></div>
+          <span class="set-lbl">Model AI</span>
+          <span class="set-val">Claude Sonnet</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+
+        <div class="set-sec">Giao diện</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-globe"/></svg></div>
+          <span class="set-lbl">Ngôn ngữ</span>
+          <span class="set-val">Tiếng Việt</span>
+          <span class="set-arr"><svg class="ic"><use href="#icon-chevron-right"/></svg></span>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-moon"/></svg></div>
+          <span class="set-lbl">Dark Mode</span>
+          <div class="toggle off"><div class="toggle-th"></div></div>
+        </div>
+
+        <div class="set-sec">Bảo mật</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-lock"/></svg></div>
+          <span class="set-lbl">App Lock (PIN)</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-fingerprint"/></svg></div>
+          <span class="set-lbl">Vân tay / Face ID</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+
+        <div class="set-sec">Thông báo</div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-bell-ring"/></svg></div>
+          <span class="set-lbl">Push Notification</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ic"><svg class="ic"><use href="#icon-bar-chart-3"/></svg></div>
+          <span class="set-lbl">Nhắc ngân sách</span>
+          <div class="toggle on"><div class="toggle-th"></div></div>
+        </div>
+
+        <div class="logout-wrap">
+          <button class="logout-btn"><svg class="ic"><use href="#icon-log-out"/></svg> Đăng xuất</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

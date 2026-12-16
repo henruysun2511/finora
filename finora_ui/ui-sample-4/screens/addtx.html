@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Thêm giao dịch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <!-- Add transaction -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Thêm giao dịch</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div class="tx-hdr">
+          <div class="tx-back"><svg class="ic"><use href="#icon-chevron-left"/></svg></div>
+          <div class="tx-hdr-title">Thêm giao dịch</div>
+          <div class="tx-hdr-link">Lưu</div>
+        </div>
+        <div class="addtx-photo">
+          <div class="addtx-photo-strip">
+            <img class="addtx-photo-img" src="assets/receipt-photo.svg" alt="Ảnh hóa đơn">
+            <span class="addtx-photo-tag"><svg class="ic"><use href="#icon-camera"/></svg> Hóa đơn · 12:30</span>
+            <div class="addtx-photo-cam"><svg class="ic"><use href="#icon-camera"/></svg></div>
+            <span class="addtx-photo-meta"><svg class="ic"><use href="#icon-check-circle-2"/></svg> Đã chụp</span>
+          </div>
+        </div>
+        <div class="type-toggle">
+          <div class="type-tab on"><svg class="ic"><use href="#icon-arrow-down"/></svg> Chi tiêu</div>
+          <div class="type-tab"><svg class="ic"><use href="#icon-arrow-up"/></svg> Thu nhập</div>
+        </div>
+        <div class="amt-wrap">
+          <div class="amt-lbl">Số tiền</div>
+          <div class="amt-val">₫150,000</div>
+        </div>
+        <div class="cat-label">Chọn danh mục</div>
+        <div class="cat-grid">
+          <div class="cat-cell on"><svg class="ic"><use href="#icon-utensils"/></svg><span>Ăn uống</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-shopping-bag"/></svg><span>Mua sắm</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-car"/></svg><span>Di chuyển</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-home"/></svg><span>Nhà cửa</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-stethoscope"/></svg><span>Sức khỏe</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-gamepad-2"/></svg><span>Giải trí</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-graduation-cap"/></svg><span>Học tập</span></div>
+          <div class="cat-cell"><svg class="ic"><use href="#icon-more-horizontal"/></svg><span>Khác</span></div>
+        </div>
+        <div class="tx-fields">
+          <div class="attach-row">
+            <div class="attach-lbl"><svg class="ic"><use href="#icon-wallet"/></svg> Ví</div>
+            <div class="attach-btn">Tiền mặt</div>
+          </div>
+          <div class="attach-row">
+            <div class="attach-lbl"><svg class="ic"><use href="#icon-calendar"/></svg> Ngày</div>
+            <div class="attach-btn">Hôm nay, 18/08</div>
+          </div>
+          <div class="attach-row">
+            <div class="attach-lbl"><svg class="ic"><use href="#icon-repeat"/></svg> Lặp lại</div>
+            <div class="attach-btn">Không</div>
+          </div>
+          <div class="attach-row">
+            <div class="attach-lbl"><svg class="ic"><use href="#icon-edit-3"/></svg> Ghi chú</div>
+            <div class="attach-btn">Cơm trưa Team</div>
+          </div>
+        </div>
+        <div style="padding:16px 16px 20px;">
+          <button class="btn btn-p">Lưu giao dịch</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Transaction detail -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Chi tiết giao dịch</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div class="tx-hdr">
+          <div class="tx-back"><svg class="ic"><use href="#icon-chevron-left"/></svg></div>
+          <div class="tx-hdr-title">Chi tiết giao dịch</div>
+          <div class="tx-hdr-link">Sửa</div>
+        </div>
+        <div class="detail-hero">
+          <div class="detail-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+          <div class="detail-amt">-₫150,000</div>
+          <div class="detail-name">Cơm trưa Team</div>
+          <div class="detail-badge"><svg class="ic"><use href="#icon-check-circle-2"/></svg> Đã ghi sổ</div>
+        </div>
+        <div class="detail-rows">
+          <div class="detail-row"><span class="detail-row-l">Ngày</span><span class="detail-row-v">18/08/2026 · 12:30</span></div>
+          <div class="detail-row"><span class="detail-row-l">Danh mục</span><span class="detail-row-v">Ăn uống</span></div>
+          <div class="detail-row"><span class="detail-row-l">Ví</span><span class="detail-row-v">Tiền mặt</span></div>
+          <div class="detail-row"><span class="detail-row-l">Lặp lại</span><span class="detail-row-v">Không</span></div>
+          <div class="detail-row"><span class="detail-row-l">Ghi chú</span><span class="detail-row-v">Quán Bếp Xanh</span></div>
+        </div>
+        <div class="split-card">
+          <div class="split-hdr"><b>Chia đều cho bạn bè</b><span>₫37,500 / người</span></div>
+          <div class="split-people">
+            <div class="split-p"><div class="split-av" style="background:linear-gradient(135deg,var(--primary),var(--violet));">T</div><span class="split-nm">Trung</span></div>
+            <div class="split-p"><div class="split-av" style="background:linear-gradient(135deg,var(--secondary),var(--orange));">H</div><span class="split-nm">Hoa</span></div>
+            <div class="split-p off"><div class="split-av" style="background:linear-gradient(135deg,var(--teal),var(--success));">L</div><span class="split-nm">Linh</span></div>
+            <div class="split-p"><div class="split-av add"><svg class="ic"><use href="#icon-plus"/></svg></div><span class="split-nm">Thêm</span></div>
+          </div>
+          <div class="split-foot"><span>3 người · mỗi người trả phần của mình</span><b>₫37,500</b></div>
+        </div>
+        <div class="detail-actions">
+          <button class="detail-del"><svg class="ic"><use href="#icon-trash-2"/></svg> Xóa</button>
+          <button class="detail-edit"><svg class="ic"><use href="#icon-pencil"/></svg> Chỉnh sửa</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

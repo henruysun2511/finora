@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Lịch ảnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">📅 Lưới Lịch — Ảnh xếp chồng</div>
+  <div class="grid">
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Calendar Grid · Ảnh xếp chồng theo ngày</div>
+      <div class="phone"><div class="si">
+        <div class="cal-wrap">
+          <div class="sbar" style="color:#fff;background:var(--blue);"><span>9:41</span><div style="display:flex;gap:3px;">📶 🔋</div></div>
+          <div class="cal-hdr">
+            <div class="cal-nav">
+              <button class="cal-nav-btn">‹</button>
+              <div class="cal-nav-title">Tháng 8 · 2025</div>
+              <button class="cal-nav-btn">›</button>
+            </div>
+            <div class="cal-sum-row">
+              <div class="cal-sum-box"><div class="cal-sum-lbl">↑ Thu</div><div class="cal-sum-val g">+15.0M</div></div>
+              <div class="cal-sum-box"><div class="cal-sum-lbl">↓ Chi</div><div class="cal-sum-val r">-8.3M</div></div>
+              <div class="cal-sum-box"><div class="cal-sum-lbl">📸 Ảnh</div><div class="cal-sum-val" style="color:#B0C4FF;">18</div></div>
+            </div>
+          </div>
+          <!-- Day of week headers -->
+          <div class="cal-dow-row">
+            <div class="cal-dow">CN</div><div class="cal-dow">T2</div><div class="cal-dow">T3</div><div class="cal-dow">T4</div><div class="cal-dow">T5</div><div class="cal-dow">T6</div><div class="cal-dow">T7</div>
+          </div>
+          <!-- Grid -->
+          <div class="cal-grid">
+            <!-- Row 1: Aug starts on Friday (index 5) -->
+            <div class="cal-cell empty"></div>
+            <div class="cal-cell empty"></div>
+            <div class="cal-cell empty"></div>
+            <div class="cal-cell empty"></div>
+            <div class="cal-cell empty"></div>
+            <!-- Aug 1: 1 photo -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot emoji-bg" style="background:linear-gradient(135deg,#FFE0C0,#FFC080);">🍜</div>
+              </div>
+              <div class="cell-date-badge">1</div>
+              <div class="tx-count">2</div>
+            </div>
+            <!-- Aug 2: empty -->
+            <div class="cal-cell can-add"><div class="cell-date-plain">2<div class="add-plus">+</div></div></div>
+
+            <!-- Row 2 -->
+            <!-- Aug 3: empty -->
+            <div class="cal-cell can-add"><div class="cell-date-plain">3<div class="add-plus">+</div></div></div>
+            <!-- Aug 4: 2 photos — split diagonal -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot left" style="background:linear-gradient(135deg,#C0D8FF,#8EAAFF);display:flex;align-items:center;justify-content:center;font-size:18px;">🛒</div>
+                <div class="photo-slot right" style="background:linear-gradient(135deg,#FFD0A0,#FFB060);display:flex;align-items:center;justify-content:center;font-size:18px;">☕</div>
+                <div class="split-v"></div>
+              </div>
+              <div class="cell-date-badge">4</div>
+              <div class="tx-count">2</div>
+            </div>
+            <!-- Aug 5: empty -->
+            <div class="cal-cell can-add"><div class="cell-date-plain">5<div class="add-plus">+</div></div></div>
+            <!-- Aug 6: 3 photos -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot top" style="background:linear-gradient(135deg,#C0FFE0,#80EEC0);display:flex;align-items:center;justify-content:center;font-size:18px;">💰</div>
+                <div class="photo-slot bot-l" style="background:linear-gradient(135deg,#FFD0D0,#FFB0B0);display:flex;align-items:center;justify-content:center;font-size:14px;">🚗</div>
+                <div class="photo-slot bot-r" style="background:linear-gradient(135deg,#D0D0FF,#B0B0FF);display:flex;align-items:center;justify-content:center;font-size:14px;">🍜</div>
+                <div class="split-h"></div>
+                <div class="split-v" style="top:50%;"></div>
+              </div>
+              <div class="cell-date-badge">6</div>
+              <div class="tx-count">3</div>
+            </div>
+            <!-- Aug 7: 1 photo -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot emoji-bg" style="background:linear-gradient(135deg,#FFE0F0,#FFC0D8);">🏥</div>
+              </div>
+              <div class="cell-date-badge">7</div>
+            </div>
+            <!-- Aug 8: empty -->
+            <div class="cal-cell can-add"><div class="cell-date-plain">8<div class="add-plus">+</div></div></div>
+
+            <!-- Row 3 -->
+            <!-- Aug 9: 4 photos -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot q-tl" style="background:linear-gradient(135deg,#FFE8B0,#FFD080);display:flex;align-items:center;justify-content:center;font-size:13px;">☕</div>
+                <div class="photo-slot q-tr" style="background:linear-gradient(135deg,#C0FFD8,#80EEB0);display:flex;align-items:center;justify-content:center;font-size:13px;">🎮</div>
+                <div class="photo-slot q-bl" style="background:linear-gradient(135deg,#C0D8FF,#A0B8FF);display:flex;align-items:center;justify-content:center;font-size:13px;">🛒</div>
+                <div class="photo-slot q-br" style="background:linear-gradient(135deg,#FFD0B0,#FFAA80);display:flex;align-items:center;justify-content:center;font-size:13px;">🍜</div>
+                <div class="split-v"></div><div class="split-h"></div>
+                <div class="more-overlay">+2</div>
+              </div>
+              <div class="cell-date-badge">9</div>
+              <div class="tx-count" style="background:var(--blue);">6</div>
+            </div>
+            <!-- Aug 10: 2 photos -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot left" style="background:linear-gradient(135deg,#D0D0FF,#A0A0FF);display:flex;align-items:center;justify-content:center;font-size:18px;">💊</div>
+                <div class="photo-slot right" style="background:linear-gradient(135deg,#FFE8C0,#FFC880);display:flex;align-items:center;justify-content:center;font-size:18px;">🍜</div>
+                <div class="split-v"></div>
+              </div>
+              <div class="cell-date-badge">10</div>
+              <div class="tx-count">2</div>
+            </div>
+            <div class="cal-cell can-add"><div class="cell-date-plain">11<div class="add-plus">+</div></div></div>
+            <!-- Aug 12: 1 photo -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot emoji-bg" style="background:linear-gradient(135deg,#C0FFE0,#60EEA0);">💰</div>
+              </div>
+              <div class="cell-date-badge">12</div>
+            </div>
+            <!-- Aug 13: TODAY — 3 photos -->
+            <div class="cal-cell has-photo today">
+              <div class="photo-stack">
+                <div class="photo-slot top" style="background:linear-gradient(135deg,var(--blue),#1A3FD0);display:flex;align-items:center;justify-content:center;font-size:18px;">🍜</div>
+                <div class="photo-slot bot-l" style="background:linear-gradient(135deg,var(--orange),#FF8C47);display:flex;align-items:center;justify-content:center;font-size:13px;">🚗</div>
+                <div class="photo-slot bot-r" style="background:linear-gradient(135deg,#7B5FDC,#9B7FFC);display:flex;align-items:center;justify-content:center;font-size:13px;">☕</div>
+                <div class="split-h"></div>
+                <div class="split-v" style="top:50%;"></div>
+              </div>
+              <div class="cell-date-badge" style="color:var(--orange);">13</div>
+              <div class="tx-count">3</div>
+            </div>
+            <div class="cal-cell can-add"><div class="cell-date-plain">14<div class="add-plus">+</div></div></div>
+            <!-- Aug 15: 2 photos -->
+            <div class="cal-cell has-photo">
+              <div class="photo-stack">
+                <div class="photo-slot left" style="background:linear-gradient(135deg,#D0FFE8,#A0EEC8);display:flex;align-items:center;justify-content:center;font-size:18px;">🎮</div>
+                <div class="photo-slot right" style="background:linear-gradient(135deg,#FFD8C0,#FFB890);display:flex;align-items:center;justify-content:center;font-size:18px;">🛒</div>
+                <div class="split-v"></div>
+              </div>
+              <div class="cell-date-badge">15</div>
+              <div class="tx-count">2</div>
+            </div>
+            <div class="cal-cell can-add"><div class="cell-date-plain" style="color:var(--border);">16</div></div>
+            <div class="cal-cell can-add"><div class="cell-date-plain" style="color:var(--border);">17</div></div>
+          </div><!-- /cal-grid -->
+          <!-- Day detail -->
+          <div style="background:#fff;border-top:1px solid var(--border);padding:14px;">
+            <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:10px;">13 tháng 8 · Hôm nay — 3 giao dịch</div>
+            <div style="display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);">
+                <div style="width:38px;height:38px;border-radius:12px;background:#FFF0E0;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🍜</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--ink);">Ăn trưa</div><div style="font-size:10px;color:var(--ink-soft);margin-top:2px;">12:30 · Tiền mặt</div></div>
+                <div style="font-size:14px;font-weight:900;color:var(--danger);">-₫55,000</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);">
+                <div style="width:38px;height:38px;border-radius:12px;background:var(--orange-light);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">🚗</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--ink);">Grab đi làm</div><div style="font-size:10px;color:var(--ink-soft);margin-top:2px;">08:15 · MoMo</div></div>
+                <div style="font-size:14px;font-weight:900;color:var(--danger);">-₫35,000</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;padding:10px 0;">
+                <div style="width:38px;height:38px;border-radius:12px;background:#F3F0FF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">☕</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--ink);">Cà phê sáng</div><div style="font-size:10px;color:var(--ink-soft);margin-top:2px;">09:00 · Tiền mặt</div></div>
+                <div style="font-size:14px;font-weight:900;color:var(--danger);">-₫45,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</body>
+</html>

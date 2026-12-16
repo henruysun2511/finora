@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Feed bạn bè</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Feed · Ảnh chi tiêu bạn bè</div>
+      <div class="phone"><div class="si" style="background:oklch(0.16 0.03 250);">
+        <div class="locket-feed">
+          <div class="lf-header">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="lf-logo">Roll<span>y</span></div>
+              <div class="lf-hdr-actions">
+                <div class="lf-icon-btn"><svg class="ic"><use href="#icon-search"/></svg></div>
+                <div class="lf-avatar"><svg class="ic" style="width:16px;height:16px;"><use href="#icon-user"/></svg></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lf-stories">
+            <div class="story-item">
+              <div class="story-add"><svg class="ic"><use href="#icon-plus"/></svg></div>
+              <div class="story-name add">Thêm</div>
+            </div>
+            <div class="story-item">
+              <div class="story-ring"><div class="story-av" style="background:oklch(0.45 0.15 260);">TN</div></div>
+              <div class="story-name">Trần Ngọc</div>
+            </div>
+            <div class="story-item">
+              <div class="story-ring"><div class="story-av" style="background:oklch(0.4 0.12 280);">HM</div></div>
+              <div class="story-name">Hùng Minh</div>
+            </div>
+            <div class="story-item">
+              <div class="story-ring seen"><div class="story-av" style="background:oklch(0.4 0.1 165);">PL</div></div>
+              <div class="story-name">Phạm Lan</div>
+            </div>
+            <div class="story-item">
+              <div class="story-ring seen"><div class="story-av" style="background:oklch(0.45 0.12 350);">AT</div></div>
+              <div class="story-name">Anh Thư</div>
+            </div>
+          </div>
+
+          <!-- Post 1 — Food -->
+          <div class="lf-post">
+            <div class="lf-photo" style="background:linear-gradient(145deg,#2B1E14,#4A2E1C);">
+              <div class="lf-big"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+              <div class="lf-main"><svg class="ic" style="color:var(--secondary);"><use href="#icon-utensils"/></svg></div>
+              <div class="lf-overlay"></div>
+              <div class="lf-top-bar">
+                <div class="lf-user-chip">
+                  <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--secondary),#E8A05A);">TN</div>
+                  <div><div class="lf-chip-name">Trần Ngọc</div><div class="lf-chip-time">5 phút trước</div></div>
+                </div>
+                <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+              </div>
+              <div class="lf-bottom-bar">
+                <div class="lf-amount-badge lf-amount-neg">
+                  <div class="lf-amount-label">Chi tiêu</div>
+                  <div class="lf-amount-val">-₫85,000</div>
+                </div>
+                <div class="lf-caption">Bún bò Huế quán quen, ngon như mọi khi</div>
+                <span class="lf-tag"><svg class="ic"><use href="#icon-utensils"/></svg> Ăn uống</span>
+              </div>
+            </div>
+            <div class="lf-reaction-row">
+              <div class="react-chip"><svg class="ic"><use href="#icon-flame"/></svg></div>
+              <div class="react-chip"><svg class="ic"><use href="#icon-smile-plus"/></svg></div>
+              <span class="react-count">12 reactions</span>
+            </div>
+            <div class="lf-actions">
+              <div class="lf-act-btn react"><svg class="ic"><use href="#icon-flame"/></svg> React</div>
+              <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+              <div class="lf-act-btn right"><svg class="ic"><use href="#icon-share-2"/></svg> Chia sẻ</div>
+            </div>
+          </div>
+
+          <!-- Post 2 — Income -->
+          <div class="lf-post">
+            <div class="lf-photo" style="background:linear-gradient(145deg,#33291F,#4A3A2C);">
+              <div class="lf-big"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+              <div class="lf-main"><svg class="ic" style="color:#58C08A;"><use href="#icon-banknote"/></svg></div>
+              <div class="lf-overlay"></div>
+              <div class="lf-top-bar">
+                <div class="lf-user-chip">
+                  <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--primary),oklch(0.45 0.16 250));">HM</div>
+                  <div><div class="lf-chip-name">Hùng Minh</div><div class="lf-chip-time">2 giờ trước</div></div>
+                </div>
+                <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+              </div>
+              <div class="lf-bottom-bar">
+                <div class="lf-amount-badge lf-amount-pos">
+                  <div class="lf-amount-label">Thu nhập</div>
+                  <div class="lf-amount-val">+₫15,000,000</div>
+                </div>
+                <div class="lf-caption">Nhận lương tháng 8 rồi. Tiết kiệm ngay 30%!</div>
+                <span class="lf-tag"><svg class="ic"><use href="#icon-banknote"/></svg> Thu nhập</span>
+              </div>
+            </div>
+            <div class="lf-reaction-row">
+              <div class="react-chip"><svg class="ic"><use href="#icon-party-popper"/></svg></div>
+              <div class="react-chip"><svg class="ic"><use href="#icon-dumbbell"/></svg></div>
+              <div class="react-chip"><svg class="ic"><use href="#icon-flame"/></svg></div>
+              <span class="react-count">28 reactions</span>
+            </div>
+            <div class="lf-actions">
+              <div class="lf-act-btn react"><svg class="ic"><use href="#icon-party-popper"/></svg> React</div>
+              <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+              <div class="lf-act-btn right"><svg class="ic"><use href="#icon-share-2"/></svg> Chia sẻ</div>
+            </div>
+          </div>
+
+          <!-- Post 3 — Travel -->
+          <div class="lf-post">
+            <div class="lf-photo" style="background:linear-gradient(145deg,#26331F,#33502C);">
+              <div class="lf-big"><svg class="ic"><use href="#icon-plane"/></svg></div>
+              <div class="lf-main"><svg class="ic" style="color:var(--secondary);"><use href="#icon-plane"/></svg></div>
+              <div class="lf-overlay"></div>
+              <div class="lf-top-bar">
+                <div class="lf-user-chip">
+                  <div class="lf-chip-av" style="background:linear-gradient(135deg,var(--success),oklch(0.6 0.2 155));">PL</div>
+                  <div><div class="lf-chip-name">Phạm Lan</div><div class="lf-chip-time">Hôm qua</div></div>
+                </div>
+                <div class="lf-more-btn"><svg class="ic" style="width:15px;height:15px;"><use href="#icon-more-horizontal"/></svg></div>
+              </div>
+              <div class="lf-bottom-bar">
+                <div class="lf-amount-badge lf-amount-neg">
+                  <div class="lf-amount-label">Chi tiêu</div>
+                  <div class="lf-amount-val">-₫2,400,000</div>
+                </div>
+                <div class="lf-caption">Book vé Đà Lạt xong rồi! Ai đi không?</div>
+                <span class="lf-tag"><svg class="ic"><use href="#icon-plane"/></svg> Du lịch</span>
+              </div>
+            </div>
+            <div class="lf-reaction-row">
+              <div class="react-chip"><svg class="ic"><use href="#icon-heart"/></svg></div>
+              <div class="react-chip"><svg class="ic"><use href="#icon-plane"/></svg></div>
+              <span class="react-count">7 reactions</span>
+            </div>
+            <div class="lf-actions">
+              <div class="lf-act-btn react"><svg class="ic"><use href="#icon-heart"/></svg> React</div>
+              <div class="lf-act-btn"><svg class="ic"><use href="#icon-message-circle"/></svg> Nhắn</div>
+            </div>
+          </div>
+
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

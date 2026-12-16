@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · App Lock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">🔒 App Lock</div>
+  <div class="grid">
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>PIN Lock</div>
+      <div class="phone"><div class="si">
+        <div class="lock-wrap">
+          <div class="lock-logo">💰</div>
+          <div class="lock-ttl">Rolly</div>
+          <div class="lock-sub">Nhập PIN để tiếp tục</div>
+          <div class="pin-dots">
+            <div class="pin-dot f orange"></div>
+            <div class="pin-dot f orange"></div>
+            <div class="pin-dot f"></div>
+            <div class="pin-dot"></div>
+          </div>
+          <div class="pin-grid">
+            <div class="pin-k">1</div><div class="pin-k">2</div><div class="pin-k">3</div>
+            <div class="pin-k">4</div><div class="pin-k">5</div><div class="pin-k">6</div>
+            <div class="pin-k">7</div><div class="pin-k">8</div><div class="pin-k">9</div>
+            <div class="pin-k" style="font-size:12px;opacity:.6;">👁</div>
+            <div class="pin-k">0</div>
+            <div class="pin-k">⌫</div>
+          </div>
+          <div class="bio-btn">🖐️ Vân tay / Face ID</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</body>
+</html>

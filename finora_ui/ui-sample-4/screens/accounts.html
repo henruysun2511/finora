@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Tài khoản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <!-- Accounts overview -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Tổng quan Tài khoản</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div class="acc-hdr">
+          <div class="acc-hdr-top">
+            <div class="acc-hdr-lbl">Tổng tài sản</div>
+            <div class="acc-hdr-hide"><svg class="ic"><use href="#icon-eye-off"/></svg> Ẩn</div>
+          </div>
+          <div class="acc-hdr-amt">₫ 24,850,000</div>
+          <div class="acc-hdr-boxes">
+            <div class="acc-hdr-box">
+              <div class="acc-hdr-box-lbl">Tiết kiệm</div>
+              <div class="acc-hdr-box-val" style="color:oklch(0.75 0.12 220);">₫4,000,000</div>
+            </div>
+            <div class="acc-hdr-box">
+              <div class="acc-hdr-box-lbl">Khả dụng</div>
+              <div class="acc-hdr-box-val">₫20,850,000</div>
+            </div>
+          </div>
+        </div>
+        <div class="acc-body">
+          <div class="wallet-card">
+            <div class="wallet-hdr">
+              <div class="wallet-ic"><svg class="ic"><use href="#icon-user"/></svg></div>
+              <div><div class="wallet-name">Ví Cá nhân</div><div class="wallet-meta">VND · 3 tài khoản</div></div>
+              <div class="wallet-total">₫20.85M</div>
+            </div>
+            <div class="wallet-rows">
+              <div class="wallet-row">
+                <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--success);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-wallet"/></svg> Tiền mặt</span></div>
+                <span class="wallet-row-amt">₫2,500,000</span>
+              </div>
+              <div class="wallet-row">
+                <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--primary);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-landmark"/></svg> Vietcombank</span></div>
+                <span class="wallet-row-amt">₫14,350,000</span>
+              </div>
+              <div class="wallet-row">
+                <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--secondary);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-smartphone"/></svg> MoMo</span></div>
+                <span class="wallet-row-amt">₫4,000,000</span>
+              </div>
+            </div>
+          </div>
+          <div class="wallet-card">
+            <div class="wallet-hdr">
+              <div class="wallet-ic"><svg class="ic"><use href="#icon-plane"/></svg></div>
+              <div><div class="wallet-name">Ví Du lịch</div><div class="wallet-meta">USD · 1 tài khoản</div></div>
+              <div class="wallet-total">$160.00</div>
+            </div>
+            <div class="wallet-rows">
+              <div class="wallet-row">
+                <div class="wallet-row-l"><div class="wallet-dot" style="background:var(--success);"></div><span class="wallet-row-name"><svg class="ic"><use href="#icon-wallet"/></svg> Tiền mặt USD</span></div>
+                <span class="wallet-row-amt">$160.00</span>
+              </div>
+            </div>
+          </div>
+          <button class="dashed-add" style="margin-bottom:16px;"><svg class="ic"><use href="#icon-plus"/></svg> Thêm ví mới</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Loans -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Vay / Nợ</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+        <div style="padding:14px 18px 0;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:18px;font-weight:900;letter-spacing:-.5px;">Vay / Nợ</div>
+          <button class="btn-sm"><svg class="ic"><use href="#icon-plus"/></svg> Thêm</button>
+        </div>
+        <div class="net-card">
+          <div>
+            <div class="net-lbl">Net (Cho vay − Đi vay)</div>
+            <div class="net-amt">+₫2,500,000</div>
+          </div>
+          <div class="net-side">
+            <div class="net-side-lbl">Người nợ bạn</div>
+            <div class="net-side-val pos">+₫5,000,000</div>
+            <div class="net-side-lbl" style="margin-top:4px;">Bạn đang nợ</div>
+            <div class="net-side-val neg">-₫2,500,000</div>
+          </div>
+        </div>
+        <div class="loan-tabs">
+          <div class="loan-tab on">Cho vay</div>
+          <div class="loan-tab">Đi vay</div>
+          <div class="loan-tab">Trả góp</div>
+        </div>
+        <div style="padding:14px 18px 0;">
+          <div class="loan-card">
+            <div class="loan-hdr">
+              <div class="loan-av">TN</div>
+              <div><div class="loan-name">Trần Ngọc</div><div class="loan-meta">Cho vay · 15/07/2025</div></div>
+              <div class="loan-amt">₫3,000,000</div>
+            </div>
+            <div class="loan-prog"><div class="loan-fill" style="width:40%;"></div></div>
+            <div class="loan-foot"><span>Đã trả: ₫1,200,000</span><span style="color:var(--success);">Còn: ₫1,800,000</span></div>
+          </div>
+          <div class="loan-card">
+            <div class="loan-hdr">
+              <div class="loan-av">HM</div>
+              <div><div class="loan-name">Hùng Minh</div><div class="loan-meta">Cho vay · 20/07/2025</div></div>
+              <div class="loan-amt">₫2,000,000</div>
+            </div>
+            <div class="loan-prog"><div class="loan-fill" style="width:100%;"></div></div>
+            <div class="loan-foot"><span style="color:var(--success);"><svg class="ic" style="width:12px;height:12px;vertical-align:-2px;"><use href="#icon-check-circle-2"/></svg> Đã tất toán</span><span>05/08/2025</span></div>
+          </div>
+          <div style="height:8px;"></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

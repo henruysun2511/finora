@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Khóa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Màn hình khóa PIN</div>
+      <div class="phone"><div class="si">
+        <div class="lock-wrap">
+          <div class="sbar dark"><span>9:41</span><span>● ● ●</span></div>
+          <div class="lock-logo"><svg class="ic"><use href="#icon-wallet"/></svg></div>
+          <div class="lock-ttl">Rolly</div>
+          <div class="lock-sub">Nhập mã PIN để mở khóa</div>
+          <div class="pin-dots">
+            <div class="pin-dot f"></div>
+            <div class="pin-dot f"></div>
+            <div class="pin-dot f"></div>
+            <div class="pin-dot"></div>
+          </div>
+          <div class="pin-grid">
+            <div class="pin-k">1</div>
+            <div class="pin-k">2</div>
+            <div class="pin-k">3</div>
+            <div class="pin-k">4</div>
+            <div class="pin-k">5</div>
+            <div class="pin-k">6</div>
+            <div class="pin-k">7</div>
+            <div class="pin-k">8</div>
+            <div class="pin-k">9</div>
+            <div class="pin-k muted"></div>
+            <div class="pin-k">0</div>
+            <div class="pin-k"><svg class="ic"><use href="#icon-delete"/></svg></div>
+          </div>
+          <div class="bio-btn"><svg class="ic"><use href="#icon-fingerprint"/></svg> Dùng vân tay / Face ID</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

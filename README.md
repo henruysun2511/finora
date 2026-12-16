@@ -100,7 +100,8 @@ Bên cạnh ứng dụng người dùng, FINORA cung cấp website quản trị 
 | Backend | [`finora_be/`](./finora_be) | `henruysun2511/finora_backend` | NestJS Backend REST API & WebSocket |
 | Web Admin | [`finora_fe/`](./finora_fe) | `henruysun2511/finora_web` | Next.js Admin Portal |
 | AI Service | [`finora_ai/`](./finora_ai) | `thanhbinh2304/AI_ANDROID` | FastAPI STT (PhoWhisper) & OCR (PaddleOCR) |
-| UI Prototype | [`finora_ui/`](./finora_ui) | `henruysun2511/finora_ui` | Prototype giao diện Solarn |
+| UI Prototype | [`finora_ui/`](./finora_ui) | `henruysun2511/finora_ui` + `static-ui` | Prototype giao diện Solarn, Mascot SVG/HTML & Device Preview |
+| Tài liệu nghiệp vụ | [`finora_docx/`](./finora_docx) | `business logic` | Đặc tả nghiệp vụ, kiến trúc AI & mô tả giao diện các module |
 
 ```mermaid
 flowchart TD
@@ -150,7 +151,8 @@ finora/
 ├── finora_be/               # NestJS Backend REST API & Socket.IO
 ├── finora_fe/               # Next.js Admin Portal
 ├── finora_ai/               # FastAPI AI Microservice (STT & OCR)
-├── finora_ui/               # HTML/CSS UI Prototype
+├── finora_ui/               # HTML/CSS UI Prototype (đầy đủ static-ui)
+├── finora_docx/             # Tài liệu nghiệp vụ, luồng AI & đặc tả UI
 └── README.md                # Tài liệu tổng quan hệ thống
 ```
 
@@ -229,7 +231,7 @@ finora_fe/
 └── package.json
 ```
 
-### AI Service & UI Prototype (`finora_ai/`, `finora_ui/`)
+### AI Service, UI Prototype & Tài liệu (`finora_ai/`, `finora_ui/`, `finora_docx/`)
 
 ```text
 finora_ai/
@@ -240,9 +242,17 @@ finora_ai/
 └── requirements.txt
 
 finora_ui/
-├── components/
-├── screens/
-└── index.html
+├── ai-mascot/               # Mascot showcase & assets
+├── device-preview/          # Prototype tương tác trên khung thiết bị
+├── logo/                    # Logo SVG thương hiệu
+├── ui-sample-1..4/          # Các phiên bản giao diện mẫu HTML/CSS
+└── widget-ui/               # Showcase color system & core widgets
+
+finora_docx/
+├── ai/                      # Đặc tả luồng AI Chatbot, OCR, STT, Mascot
+├── mo-ta-nghiep-vu/         # Đặc tả nghiệp vụ từng module & ma trận liên kết
+├── mo-ta-ui/                # Mô tả giao diện các màn hình theo module
+└── THIET_KE_CO_SO_DU_LIEU_HE_THONG_FINORA.md
 ```
 
 ---

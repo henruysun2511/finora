@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Tổng quan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script src="../icons.js"></script>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="frame-grid">
+
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Dashboard · Trang chủ</div>
+      <div class="phone"><div class="si">
+        <div class="home-hdr">
+          <div class="sbar"><span>9:41</span><span>● ● ●</span></div>
+          <div class="home-top">
+            <div>
+              <div class="greeting-line">Chào buổi sáng</div>
+              <div class="user-name">Nguyễn Văn <b>A</b></div>
+            </div>
+            <div class="hdr-actions">
+              <div class="hdr-chip"><div class="dot"></div><svg class="ic"><use href="#icon-bell"/></svg></div>
+              <div class="hdr-avatar"><svg class="ic"><use href="#icon-user"/></svg></div>
+            </div>
+          </div>
+          <div class="balance-card">
+            <div class="bal-label"><svg class="ic"><use href="#icon-wallet"/></svg> Tổng tài sản</div>
+            <div class="bal-amount">₫ 24,850,000</div>
+            <div class="bal-row">
+              <div class="bal-col">
+                <div class="bal-icon"><svg class="ic"><use href="#icon-arrow-up"/></svg></div>
+                <div><div class="bal-col-label">Thu tháng này</div><div class="bal-col-val">₫ 15,000,000</div></div>
+              </div>
+              <div class="bal-col">
+                <div class="bal-icon"><svg class="ic"><use href="#icon-arrow-down"/></svg></div>
+                <div><div class="bal-col-label">Chi tháng này</div><div class="bal-col-val">₫ 8,320,000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hbody">
+          <div class="sec-h">Tài khoản <span class="r">Xem tất cả</span></div>
+          <div class="acc-scroll">
+            <div class="acc-card">
+              <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-wallet"/></svg></div><div class="acc-name">Tiền mặt</div></div>
+              <div class="acc-balance">₫ 2,500,000</div>
+              <div class="acc-chip"><i style="background:var(--success);"></i>Ví tiền mặt</div>
+            </div>
+            <div class="acc-card on">
+              <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-landmark"/></svg></div><div class="acc-name">Vietcombank</div></div>
+              <div class="acc-balance">₫ 18,350,000</div>
+              <div class="acc-chip"><i style="background:var(--primary);"></i>Tài khoản NH</div>
+            </div>
+            <div class="acc-card">
+              <div class="acc-top"><div class="acc-ic"><svg class="ic"><use href="#icon-smartphone"/></svg></div><div class="acc-name">MoMo</div></div>
+              <div class="acc-balance">₫ 4,000,000</div>
+              <div class="acc-chip"><i style="background:var(--secondary);"></i>Ví điện tử</div>
+            </div>
+          </div>
+
+          <div class="sec-h">Thao tác nhanh</div>
+          <div class="quick-grid">
+            <div class="qk-item"><div class="qk-icon pri"><svg class="ic"><use href="#icon-plus"/></svg></div><span class="qk-label">Thu/Chi</span></div>
+            <div class="qk-item"><div class="qk-icon teal"><svg class="ic"><use href="#icon-repeat"/></svg></div><span class="qk-label">Chuyển</span></div>
+            <div class="qk-item"><div class="qk-icon orange"><svg class="ic"><use href="#icon-pie-chart"/></svg></div><span class="qk-label">Báo cáo</span></div>
+            <div class="qk-item"><div class="qk-icon violet"><svg class="ic"><use href="#icon-target"/></svg></div><span class="qk-label">Ngân sách</span></div>
+          </div>
+
+          <div class="sec-h">Giao dịch gần đây <span class="r">Tất cả</span></div>
+          <div class="card">
+            <div class="tx-list">
+              <div class="tx-row">
+                <div class="tx-ic"><svg class="ic"><use href="#icon-utensils"/></svg></div>
+                <div class="tx-info-col"><div class="tx-name">Ăn trưa văn phòng</div><div class="tx-meta">Ăn uống · Hôm nay 12:30</div></div>
+                <div class="tx-amt neg">-₫55,000</div>
+              </div>
+              <div class="tx-row">
+                <div class="tx-ic"><svg class="ic"><use href="#icon-banknote"/></svg></div>
+                <div class="tx-info-col"><div class="tx-name">Lương tháng 8</div><div class="tx-meta">Thu nhập · Hôm qua</div></div>
+                <div class="tx-amt pos">+₫15,000,000</div>
+              </div>
+              <div class="tx-row">
+                <div class="tx-ic"><svg class="ic"><use href="#icon-shopping-bag"/></svg></div>
+                <div class="tx-info-col"><div class="tx-name">Siêu thị VinMart</div><div class="tx-meta">Mua sắm · 08/08</div></div>
+                <div class="tx-amt neg">-₫420,000</div>
+              </div>
+              <div class="tx-row">
+                <div class="tx-ic"><svg class="ic"><use href="#icon-wifi"/></svg></div>
+                <div class="tx-info-col"><div class="tx-name">Cước Internet</div><div class="tx-meta">Hóa đơn · 07/08</div></div>
+                <div class="tx-amt neg">-₫230,000</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:8px;"></div>
+        </div>
+        <div class="bnav">
+          <div class="bni on"><svg class="ic"><use href="#icon-layout-dashboard"/></svg>Tổng quan</div>
+          <div class="bni"><svg class="ic"><use href="#icon-calendar"/></svg>Lịch</div>
+          <div class="bnav-fab"><div class="fab"><svg class="ic"><use href="#icon-plus"/></svg></div></div>
+          <div class="bni"><svg class="ic"><use href="#icon-bot"/></svg>Rolly AI</div>
+          <div class="bni"><svg class="ic"><use href="#icon-user"/></svg>Cá nhân</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</body>
+</html>

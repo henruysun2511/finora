@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rolly · Ngân sách</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../styles.css"/>
+<script>
+function __sendH(){var d=document.documentElement,b=document.body;parent.postMessage({rolly:true,h:Math.max(d.scrollHeight,b.scrollHeight)},'*');}
+window.addEventListener('load',__sendH);
+window.addEventListener('message',function(e){if(e.data&&e.data.rollyResize)__sendH();});
+</script>
+</head>
+<body class="frame-page">
+  <div class="sec-label">🎯 Ngân sách</div>
+  <div class="grid">
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Quản lý ngân sách tháng</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><div style="display:flex;gap:3px;">📶🔋</div></div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="font-size:18px;font-weight:900;color:var(--ink);letter-spacing:-.5px;">Ngân sách</div>
+            <button style="padding:8px 14px;border-radius:10px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;">+ Thêm</button>
+          </div>
+          <div class="bud-ov">
+            <div style="font-size:11px;opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Ngân sách tổng · Tháng 8</div>
+            <div style="font-size:28px;font-weight:900;margin:6px 0;letter-spacing:-.7px;">₫12,000,000</div>
+            <div class="bud-prog-track"><div class="bud-prog-fill" style="width:69%;"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.75;font-weight:700;">
+              <span>Đã dùng: ₫8,320,000 (69%)</span><span>Còn: ₫3,680,000</span>
+            </div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row"><div class="bud-ic" style="background:#FFF0E0;">🍜</div><span class="bud-nm">Ăn uống</span><span class="bud-pct" style="color:var(--warn);">80%</span></div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:80%;background:var(--warn);"></div></div>
+            <div class="bud-foot"><span>₫960,000 / ₫1,200,000</span><span class="pill warn" style="padding:3px 8px;font-size:10px;">⚠️ Gần vượt</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row"><div class="bud-ic" style="background:#F0EEFF;">🛒</div><span class="bud-nm">Mua sắm</span><span class="bud-pct" style="color:var(--danger);">105%</span></div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:100%;background:var(--danger);"></div></div>
+            <div class="bud-foot"><span>₫2,100,000 / ₫2,000,000</span><span class="pill red" style="padding:3px 8px;font-size:10px;">🔴 Vượt</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row"><div class="bud-ic" style="background:#EEF6FF;">🚗</div><span class="bud-nm">Di chuyển</span><span class="bud-pct" style="color:var(--success);">45%</span></div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:45%;background:var(--success);"></div></div>
+            <div class="bud-foot"><span>₫450,000 / ₫1,000,000</span><span class="pill green" style="padding:3px 8px;font-size:10px;">✅ Ổn</span></div>
+          </div>
+          <div class="bud-card">
+            <div class="bud-row"><div class="bud-ic" style="background:#E6FBF5;">🏠</div><span class="bud-nm">Hóa đơn</span><span class="bud-pct" style="color:var(--blue);">60%</span></div>
+            <div class="bud-bar-t"><div class="bud-bar-f" style="width:60%;background:var(--blue);"></div></div>
+            <div class="bud-foot"><span>₫1,800,000 / ₫3,000,000</span><span style="color:var(--ink-soft);">Còn ₫1,200,000</span></div>
+          </div>
+          <button style="width:100%;padding:13px;border-radius:13px;background:var(--surface);border:2px dashed var(--border);color:var(--ink-soft);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">+ Thêm ngân sách mới</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- Savings goals -->
+    <div class="frame-wrap">
+      <div class="frame-label"><b></b>Quỹ Tiết kiệm — Mục tiêu</div>
+      <div class="phone"><div class="si">
+        <div class="sbar"><span>9:41</span><div style="display:flex;gap:3px;">📶🔋</div></div>
+        <div style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="font-size:18px;font-weight:900;color:var(--ink);letter-spacing:-.5px;">Tiết kiệm</div>
+            <button style="padding:8px 14px;border-radius:10px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;">+ Mục tiêu</button>
+          </div>
+          <!-- Summary banner -->
+          <div style="background:linear-gradient(135deg,var(--success),#00A86B);border-radius:20px;padding:18px;color:#fff;margin-bottom:16px;">
+            <div style="font-size:11px;opacity:.8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Tổng đang tiết kiệm</div>
+            <div style="font-size:30px;font-weight:900;margin:6px 0;letter-spacing:-1px;">₫ 4,000,000</div>
+            <div style="font-size:12px;opacity:.8;">Trên 3 mục tiêu · Target ₫26M</div>
+          </div>
+          <!-- Goal 1 -->
+          <div style="background:#fff;border-radius:16px;border:1px solid var(--border);padding:14px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="font-size:28px;">📱</div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:800;color:var(--ink);">iPhone 16 Pro</div>
+                <div style="font-size:10px;color:var(--ink-soft);font-weight:600;">Hạn: 31/12/2025 · còn 144 ngày</div>
+              </div>
+              <div style="font-size:13px;font-weight:900;color:var(--success);">58%</div>
+            </div>
+            <div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:7px;">
+              <div style="width:58%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--success),var(--blue));"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+              <span style="color:var(--success);">₫8,700,000</span><span style="color:var(--ink-soft);">₫15,000,000</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button style="flex:1;padding:9px;border-radius:10px;background:#E6FBF5;color:var(--success);font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;">+ Nạp tiền</button>
+              <button style="flex:1;padding:9px;border-radius:10px;background:var(--surface);color:var(--ink-mid);font-size:12px;font-weight:700;border:1px solid var(--border);cursor:pointer;font-family:inherit;">Xem chi tiết</button>
+            </div>
+          </div>
+          <!-- Goal 2 -->
+          <div style="background:#fff;border-radius:16px;border:1px solid var(--border);padding:14px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="font-size:28px;">✈️</div>
+              <div style="flex:1;"><div style="font-size:14px;font-weight:800;color:var(--ink);">Du lịch Đà Lạt</div><div style="font-size:10px;color:var(--ink-soft);font-weight:600;">Hạn: 30/11/2025 · còn 83 ngày</div></div>
+              <div style="font-size:13px;font-weight:900;color:var(--warn);">26%</div>
+            </div>
+            <div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:7px;">
+              <div style="width:26%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--warn));"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span style="color:var(--orange);">₫1,300,000</span><span style="color:var(--ink-soft);">₫5,000,000</span></div>
+          </div>
+          <!-- Goal 3 -->
+          <div style="background:#fff;border-radius:16px;border:1px solid var(--border);padding:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="font-size:28px;">🏠</div>
+              <div style="flex:1;"><div style="font-size:14px;font-weight:800;color:var(--ink);">Quỹ khẩn cấp</div><div style="font-size:10px;color:var(--ink-soft);font-weight:600;">Không có hạn</div></div>
+              <div style="font-size:13px;font-weight:900;color:var(--ink-mid);">17%</div>
+            </div>
+            <div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:7px;">
+              <div style="width:17%;height:100%;border-radius:99px;background:var(--blue-mid);"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span style="color:var(--blue);">₫1,000,000</span><span style="color:var(--ink-soft);">₫6,000,000</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</body>
+</html>
