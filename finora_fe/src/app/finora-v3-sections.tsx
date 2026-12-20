@@ -322,6 +322,8 @@ function addMoneyPlanScreens(content: Document) {
         const image = content.createElement("img");
         image.src = `/landing/${screen.image}`;
         image.alt = `Màn hình Finora: ${screen.title}`;
+        image.width = 860;
+        image.height = 1864;
         image.loading = "lazy";
         image.decoding = "async";
         const imageLink = content.createElement("a");
@@ -510,6 +512,7 @@ export default function FinoraV3Sections() {
     content.querySelector(".quicknav")?.remove();
     loadedDocumentRef.current = content;
     content.body.style.setProperty("margin", "0");
+    content.documentElement.style.setProperty("overflow", "hidden");
     updateAIContent(content);
     addMascotDetailsStyles(content);
     updateMascotDetails(content);
