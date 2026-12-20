@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finora · Quản lý tài chính cá nhân có AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:oklch(.55 .18 250);--primary-fore:#fff;--secondary:oklch(.78 .16 65);
+  --bg:oklch(.99 .01 230);--dash:oklch(.97 .01 240);--fg:oklch(.25 .06 240);--card:#fff;
+  --muted:oklch(.96 .01 240);--mutedfg:oklch(.55 .02 240);--border:oklch(.92 .01 240);
+  --success:oklch(.68 .18 155);--warn:oklch(.78 .16 85);--danger:oklch(.62 .22 25);
+  --tint:oklch(.55 .18 250/.12);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--dash);color:var(--fg);-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:900;letter-spacing:-.03em;line-height:1.05}
+h2{font-size:clamp(30px,4.2vw,48px)}
+p.lead{color:var(--mutedfg);font-weight:500;font-size:17px;max-width:46ch}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 26px;border-radius:999px;font-weight:700;font-size:15px;background:var(--primary);color:#fff;box-shadow:0 8px 20px -6px var(--primary);transition:transform .15s,box-shadow .15s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,a:focus-visible,.step:focus-visible{outline:3px solid oklch(.55 .18 250/.4);outline-offset:3px}
+.btn.out{background:var(--card);color:var(--fg);border:1px solid var(--border);box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--primary);border:1px solid oklch(.55 .18 250/.2)}
+.chip.g{background:oklch(.68 .18 155/.15);color:oklch(.5 .15 155);border-color:oklch(.68 .18 155/.3)}
+.chip.a{background:oklch(.78 .16 85/.2);color:oklch(.5 .12 70);border-color:oklch(.78 .16 85/.4)}
+.chip.r{background:oklch(.62 .22 25/.12);color:var(--danger);border-color:oklch(.62 .22 25/.25)}
+.bar{width:10px;height:34px;border-radius:99px;background:var(--primary);box-shadow:0 2px 8px oklch(.55 .18 250/.4);flex:none}
+.tag{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.tag span{font-size:13px;font-weight:800;color:var(--primary)}
+
+/* nav */
+nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1132px;padding:0 24px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 10px 0 20px;border-radius:999px;background:oklch(1 0 0/.85);backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:0 10px 30px -14px oklch(.25 .06 240/.25)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.03em}
+.logo i{width:34px;height:34px;border-radius:12px;background:var(--primary);display:grid;place-items:center;box-shadow:0 6px 14px -4px var(--primary)}
+.logo b{color:#38bdf8}
+.links{display:flex;gap:26px;font-size:14px;font-weight:700;color:var(--mutedfg)}
+.links a:hover{color:var(--primary)}
+.nav .btn{height:42px;padding:0 20px;font-size:14px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:70px 0 40px}
+.hero:before,.hero:after{content:"";position:absolute;width:45vw;height:45vw;border-radius:50%;filter:blur(120px);pointer-events:none}
+.hero:before{left:-8%;top:-20%;background:oklch(.55 .18 250/.14)}
+.hero:after{right:-8%;bottom:-25%;background:oklch(.7 .12 230/.18)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,74px);margin:18px 0 20px}
+.hero h1 em{font-style:normal;background:var(--primary);color:#fff;padding:0 .18em;border-radius:.28em;display:inline-block;transform:rotate(-2deg)}
+.hero .cta{display:flex;gap:12px;margin:30px 0 26px;flex-wrap:wrap}
+.proof{display:flex;gap:10px;flex-wrap:wrap}
+
+/* phone */
+.stage{position:relative;display:flex;justify-content:center}
+.phone{width:300px;border-radius:42px;background:var(--bg);border:9px solid oklch(.25 .06 240);box-shadow:0 40px 70px -30px oklch(.25 .06 240/.5);overflow:hidden;position:relative}
+.phone:before{content:"";position:absolute;top:7px;left:50%;width:84px;height:20px;background:oklch(.25 .06 240);border-radius:99px;transform:translateX(-50%);z-index:3}
+.scr{padding:40px 14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:520px}
+.sh{display:flex;align-items:center;gap:10px;font-weight:800}
+.sh small{display:block;font-weight:600;color:var(--mutedfg);font-size:11px}
+.msg{padding:10px 14px;border-radius:20px;font-weight:500;max-width:86%}
+.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.ai{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:6px}
+.draft{background:var(--card);border:1px solid oklch(.55 .18 250/.3);border-radius:22px;padding:12px;box-shadow:0 10px 24px -14px var(--primary)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--border);font-weight:700}
+.row:last-of-type{border:0}
+.row span{color:var(--mutedfg);font-weight:600}
+.acts{display:flex;gap:8px;margin-top:8px}
+.acts b{flex:1;text-align:center;padding:8px;border-radius:99px;font-size:12px}
+.ok{background:var(--primary);color:#fff}.no{border:1px solid var(--border)}
+.float{position:absolute;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:12px 14px;box-shadow:0 18px 36px -18px oklch(.25 .06 240/.4);font-size:12px;font-weight:700}
+.float big{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em}
+
+/* mascot */
+.mc{--c:#a0aec0;width:var(--s,56px);height:var(--s,56px);border-radius:46% 46% 42% 42%;background:var(--c);position:relative;flex:none;box-shadow:inset 0 -6px 0 oklch(0 0 0/.08)}
+.mc:before,.mc:after{content:"";position:absolute;top:38%;width:22%;height:22%;border-radius:50%;background:#fff;box-shadow:inset 3px 2px 0 -0px #2d3748}
+.mc:before{left:20%}.mc:after{right:20%}
+.mc i{position:absolute;left:50%;bottom:24%;width:20%;height:9%;border-bottom:3px solid #2d3748;border-radius:0 0 99px 99px;transform:translateX(-50%)}
+
+/* sections */
+section{padding:90px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.split.rev .txt{order:2}
+.txt h2{margin-bottom:16px}
+.list{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
+.list li{display:flex;gap:10px;font-weight:600;font-size:15px}
+.list li:before{content:"";width:20px;height:20px;border-radius:50%;background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.8 2.8L14 7.5' fill='none' stroke='%231f6fe0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");flex:none;margin-top:2px}
+.voice{display:flex;gap:3px;align-items:center;height:26px}
+.voice i{width:4px;border-radius:9px;background:var(--primary);animation:w 1.1s ease-in-out infinite}
+.voice i:nth-child(2n){animation-delay:.2s}.voice i:nth-child(3n){animation-delay:.45s}
+@keyframes w{50%{height:6px}0%,100%{height:22px}}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:44px}
+.bx{background:var(--card);border:1px solid var(--border);border-radius:32px;padding:26px;position:relative;overflow:hidden}
+.bx h3{font-size:22px;margin:14px 0 6px}
+.bx p{color:var(--mutedfg);font-size:14px;font-weight:500}
+.b1{grid-column:span 5;grid-row:span 2;background:linear-gradient(170deg,var(--primary),#0062b8 55%,#004b91);color:#fff;border:0}
+.b1 p{color:oklch(1 0 0/.75)}
+.b2{grid-column:span 7}.b3{grid-column:span 4}.b4{grid-column:span 3}
+.wal{margin-top:20px;padding:16px;border-radius:24px;background:oklch(1 0 0/.12);backdrop-filter:blur(6px)}
+.wal big{font-size:32px;font-weight:900;letter-spacing:-.03em}
+.acc{display:flex;justify-content:space-between;padding:10px 14px;margin-top:8px;border-radius:16px;background:oklch(1 0 0/.14);font-weight:700;font-size:13px}
+.pg{height:12px;border-radius:99px;background:var(--muted);overflow:hidden;margin:8px 0 16px}
+.pg i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.bl{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.swap{display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:900;font-size:15px}
+.swap span{flex:1;padding:12px;border-radius:18px;background:var(--muted)}
+.swap small{display:block;color:var(--mutedfg);font-weight:600;font-size:11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}
+.cal i{aspect-ratio:1;border-radius:9px;background:var(--muted)}.cal i.on{background:var(--primary)}
+
+/* split expense band */
+.band{background:linear-gradient(135deg,var(--primary),#0062b8 55%,#004b91);color:#fff;border-radius:48px;margin:0 24px;position:relative;overflow:hidden}
+.band .wrap{padding:70px 24px}
+.band p.lead{color:oklch(1 0 0/.78)}
+.band .chip{background:oklch(1 0 0/.16);color:#fff;border-color:oklch(1 0 0/.25)}
+.flow{display:flex;align-items:stretch;gap:0;margin-top:44px;position:relative}
+.flow:before{content:"";position:absolute;left:8%;right:8%;top:34px;border-top:3px dashed oklch(1 0 0/.35)}
+.fs{flex:1;text-align:center;position:relative}
+.fs .n{width:68px;height:68px;border-radius:24px;background:#fff;color:var(--primary);display:grid;place-items:center;margin:0 auto 14px;font-weight:900;box-shadow:0 12px 24px -10px #000a}
+.fs b{display:block;font-size:16px}.fs span{font-size:13px;color:oklch(1 0 0/.75);font-weight:500}
+.sheet{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sheet div{background:oklch(1 0 0/.12);border:1px solid oklch(1 0 0/.2);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;font-weight:700;font-size:14px}
+.sheet small{font-weight:600;opacity:.75}
+
+/* mascot stairs */
+.stairs{display:flex;align-items:flex-end;gap:10px;margin-top:50px;height:340px}
+.step{flex:1;border-radius:24px 24px 0 0;background:var(--card);border:1px solid var(--border);border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;gap:8px;cursor:pointer;transition:background .2s,transform .2s;font:inherit;color:inherit}
+.step:nth-child(1){height:34%}.step:nth-child(2){height:44%}.step:nth-child(3){height:55%}.step:nth-child(4){height:66%}.step:nth-child(5){height:77%}.step:nth-child(6){height:88%}.step:nth-child(7){height:100%}
+.step small{font-size:11px;font-weight:700;color:var(--mutedfg)}
+.step b{font-size:14px;font-weight:900}
+.step[aria-pressed=true]{background:var(--primary);color:#fff;transform:translateY(-8px)}
+.step[aria-pressed=true] small{color:oklch(1 0 0/.8)}
+.say{margin-top:0;display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:32px;padding:22px 26px}
+.say p{font-weight:600;font-size:16px}.say small{color:var(--mutedfg);font-weight:700}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:16px}
+.chart i{flex:1;border-radius:12px 12px 4px 4px;background:var(--tint)}
+.chart i.h{background:var(--primary)}
+.donut{width:130px;height:130px;border-radius:50%;background:conic-gradient(var(--primary) 0 42%,oklch(.7 .19 45) 0 66%,oklch(.63 .13 190) 0 84%,oklch(.55 .2 285) 0 100%);display:grid;place-items:center;margin:8px auto 14px}
+.donut:after{content:"";width:78px;height:78px;border-radius:50%;background:var(--card)}
+.kpi{display:flex;gap:18px;margin-bottom:6px}.kpi div{font-size:12px;font-weight:700;color:var(--mutedfg)}.kpi b{display:block;font-size:24px;color:var(--fg);letter-spacing:-.03em;font-weight:900}
+
+/* admin */
+.browser{background:var(--card);border:1px solid var(--border);border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px oklch(.25 .06 240/.35)}
+.bt{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--muted)}
+.bt i{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.bb{display:grid;grid-template-columns:130px 1fr;min-height:230px}
+.sb{background:linear-gradient(180deg,var(--primary),#004b91);padding:14px 10px;display:grid;gap:6px;align-content:start}
+.sb i{height:26px;border-radius:12px;background:oklch(1 0 0/.14)}.sb i:nth-child(2){background:#fff}
+.tb{padding:14px 16px;font-size:12px;font-weight:700}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+
+.mini{display:flex;align-items:flex-end;gap:6px;height:64px;margin:10px 0 4px}.mini i{flex:1;border-radius:8px 8px 3px 3px;background:var(--tint)}.mini i.h{background:var(--primary)}
+.qc{display:flex;gap:6px;flex-wrap:wrap}.qc b{padding:7px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);font-size:12px}
+.mem{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;background:var(--muted);font-weight:700;font-size:14px;margin-top:10px}
+.mem .chip{margin-left:auto}
+.toast{position:absolute;right:18px;top:18px;background:var(--fg);color:#fff;border-radius:18px;padding:10px 14px;font-size:12px;font-weight:700;box-shadow:0 14px 30px -14px #000}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;align-items:start}
+.tri .bx:nth-child(2){margin-top:46px}.tri .bx:nth-child(3){margin-top:16px}
+.post{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px}.post small{display:block;color:var(--mutedfg);font-weight:600}
+.bub{padding:9px 13px;border-radius:18px;background:var(--muted);font-size:13px;font-weight:600;margin-top:8px;width:fit-content;max-width:90%}
+.bub.me{background:var(--primary);color:#fff;margin-left:auto}
+.nt{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;font-weight:600}.nt:last-child{border:0}
+.nt i{width:9px;height:9px;border-radius:50%;background:var(--primary);margin-top:6px;flex:none}
+.pin{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin-top:16px}
+.pin b{height:52px;border-radius:20px;background:var(--muted);display:grid;place-items:center;font-size:18px}
+.dots{display:flex;gap:12px;justify-content:center}.dots i{width:14px;height:14px;border-radius:50%;background:var(--border)}.dots i.on{background:var(--primary)}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-weight:700;font-size:14px}.tg:last-child{border:0}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--border);position:relative}.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--primary)}.sw.on:after{left:21px}
+.seg{display:flex;height:34px;border-radius:99px;overflow:hidden;margin:14px 0 10px;font-size:12px;font-weight:800;color:#fff}.seg span{display:grid;place-items:center}
+.rows{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:900px){.tri{grid-template-columns:1fr}.tri .bx{margin-top:0!important}}
+.share{display:grid;grid-template-columns:1fr 56px 1fr;gap:18px;align-items:center;margin-top:40px}
+.arr{width:56px;height:56px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 10px 22px -8px var(--primary)}
+.idx{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
+.idx div{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:18px 20px}
+.idx b{display:block;font-size:15px;font-weight:800;margin-bottom:4px}.idx span{font-size:13px;color:var(--mutedfg);font-weight:500}
+.rx{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.rx span{padding:5px 11px;border-radius:99px;background:var(--muted);font-size:12px;font-weight:700}
+@media(max-width:900px){.share{grid-template-columns:1fr}.arr{transform:rotate(90deg);justify-self:center}.idx{grid-template-columns:1fr}}
+/* cta */
+.cta2{text-align:center;padding:100px 0 70px}
+.cta2 h2{font-size:clamp(34px,5.4vw,64px);max-width:15ch;margin:16px auto 28px}
+footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--mutedfg);font-size:13px;font-weight:600}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media(max-width:900px){
+  .links{display:none}
+  .hero .wrap,.split,.dash,.soc{grid-template-columns:1fr}
+  .split.rev .txt{order:0}
+  .bento{grid-template-columns:1fr}.bx{grid-column:auto!important;grid-row:auto!important}
+  .flow{flex-direction:column;gap:22px}.flow:before{display:none}
+  .sheet{grid-template-columns:1fr 1fr}
+  .stairs{height:300px;gap:6px}.step{padding-top:10px}.step small{display:none}.step b{font-size:11px}
+  .float{display:none}
+}
+@media(prefers-reduced-motion:reduce){.voice i{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="nav">
+  <a class="logo" href="#"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14v13H5a2 2 0 0 1-2-2V5"/><path d="M16 14h.01"/></svg></i><span>FINORA<b>.</b></span></a>
+  <div class="links"><a href="#ai">Trợ lý AI</a><a href="#tong-quan">Quản lý tiền</a><a href="#chia-tien">Chia tiền</a><a href="#linh-vat">Linh vật</a><a href="#bao-cao">Báo cáo</a><a href="#cong-dong">Cộng đồng</a></div>
+  <a class="btn" href="#tai">Dùng thử miễn phí</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="chip">Quản lý tài chính cá nhân có AI</span>
+    <h1>Nói một câu,<br>tiền tự <em>vào sổ</em></h1>
+    <p class="lead">Gõ, nói hoặc chụp hóa đơn. Finora hiểu bạn vừa tiêu gì, soạn sẵn giao dịch và chờ bạn xác nhận. Ví, ngân sách, sổ nợ và chia tiền nhóm nằm chung một chỗ.</p>
+    <div class="cta"><a class="btn" href="#tai">Tải ứng dụng</a><a class="btn out" href="#ai">Xem cách hoạt động</a></div>
+    <div class="proof"><span class="chip g">Bạn luôn là người bấm xác nhận</span><span class="chip a">Đa tiền tệ</span><span class="chip">Android · iOS · Web</span></div>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="scr">
+      <div class="sh"><div class="mc" style="--c:#0072d5;--s:38px"><i></i></div><div>Nora<small>Huấn luyện viên đời sống</small></div></div>
+      <div class="msg me">Sáng nay ăn phở 45 nghìn, cà phê 30 nghìn</div>
+      <div class="msg ai">Mình ghi nhận 2 khoản chi. Bạn kiểm tra giúp mình nhé.</div>
+      <div class="draft">
+        <div class="chip" style="margin-bottom:6px">Bản nháp giao dịch</div>
+        <div class="row">Phở <span>Ăn uống</span><b>−45.000₫</b></div>
+        <div class="row">Cà phê <span>Ăn uống</span><b>−30.000₫</b></div>
+        <div class="acts"><b class="no">Từ chối</b><b class="ok">Xác nhận</b></div>
+      </div>
+      <div class="msg ai">Ăn uống tuần này đã dùng 62% ngân sách.</div>
+    </div></div>
+    <div class="float" style="left:0;top:70px">Số dư ví<big>24.580.000₫</big></div>
+    <div class="float" style="right:0;bottom:90px;display:flex;gap:10px;align-items:center"><div class="voice"><i></i><i></i><i></i><i></i><i></i><i></i></div>Đang nghe…</div>
+  </div>
+</div></header>
+
+<!-- AI: màn hình trái, chữ phải -->
+<section id="ai"><div class="wrap split">
+  <div class="stage">
+    <div class="phone" style="width:290px"><div class="scr" style="gap:12px">
+      <div class="sh">Quét hóa đơn<small style="margin-left:auto">OCR</small></div>
+      <div style="height:170px;border-radius:24px;background:repeating-linear-gradient(0deg,#fff 0 14px,var(--muted) 14px 16px);border:1px solid var(--border);padding:16px;font-weight:800;position:relative"><div style="text-align:center;margin-bottom:8px">HIGHLANDS COFFEE</div>Cà phê sữa<span style="float:right">49.000</span><br>Bánh mì<span style="float:right">35.000</span><br><div style="position:absolute;left:10px;right:10px;top:40%;height:3px;border-radius:9px;background:var(--primary);box-shadow:0 0 14px var(--primary)"></div></div>
+      <div class="draft"><div class="row">Cửa hàng<b>Highlands</b></div><div class="row">Tổng<b>84.000₫</b></div><div class="row">Danh mục<b>Ăn uống</b></div><div class="acts"><b class="ok">Xác nhận</b></div></div>
+      <div class="chip g" style="align-self:flex-start">Tự khớp danh mục trong ví của bạn</div>
+    </div></div>
+  </div>
+  <div class="txt">
+    <div class="tag"><div class="bar"></div><span>Trợ lý AI</span></div>
+    <h2>Ba cách ghi sổ, không cần mở form</h2>
+    <p class="lead">Viết như nhắn tin, nói như gọi điện, hoặc chụp tờ hóa đơn. Finora tách số tiền, ngày và danh mục rồi đưa bạn bản nháp.</p>
+    <ul class="list"><li>Hiểu câu tiếng Việt tự nhiên, nhiều khoản trong một câu</li><li>Hỏi lại khi chưa chắc, không tự đoán thay bạn</li><li>Hỏi ngược được: "Tháng này tôi tiêu gì nhiều nhất?"</li><li>Mỗi giao dịch nhớ nguồn gốc: nhập tay, chat, giọng nói, hóa đơn, thông báo ngân hàng hoặc định kỳ</li></ul>
+  </div>
+</div></section>
+
+<!-- Hỏi AI: chữ trái, màn hình phải -->
+<section style="padding-top:0"><div class="wrap split">
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Hỏi AI về chi tiêu</span></div><h2>Hỏi tiền mình như hỏi một người bạn</h2><p class="lead">Không cần mở báo cáo. Hỏi một câu, Finora trả lời bằng số liệu thật trong ví của bạn, kèm biểu đồ.</p>
+    <ul class="list"><li>Tổng chi, danh mục chi nhiều nhất, so sánh với kỳ trước</li><li>Số dư ví, tình trạng ngân sách, tổng quan nợ</li><li>Chỉ chạy các truy vấn có sẵn, không để AI tự viết lệnh vào dữ liệu của bạn</li></ul></div>
+  <div class="stage"><div class="phone" style="width:290px"><div class="scr">
+    <div class="msg me">Tháng này tôi tiêu nhiều nhất vào đâu?</div>
+    <div class="msg ai" style="max-width:94%">Ăn uống chiếm 42% tổng chi, tăng 8% so với tháng trước.<div class="mini"><i style="height:40%"></i><i style="height:55%"></i><i class="h" style="height:100%"></i><i style="height:48%"></i><i style="height:30%"></i></div><small style="color:var(--mutedfg);font-weight:600">Ăn uống · Nhà ở · Đi lại · Giải trí</small></div>
+    <div class="msg me">So với tháng trước thì sao?</div>
+    <div class="msg ai">Tổng chi giảm 5%. Riêng Đi lại vượt ngân sách 12%.</div>
+    <div class="qc"><b>Ngân sách còn bao nhiêu?</b><b>Tôi nợ ai?</b></div>
+  </div></div></div>
+</div></section>
+
+<!-- Ví chung: thẻ rộng trái -->
+<section style="padding-top:0"><div class="wrap split">
+  <div class="bx" style="padding:30px;min-height:340px"><div class="toast">Minh vừa thêm 120.000₫ · số dư đã cập nhật</div>
+    <span class="chip">Ví gia đình</span><div style="font-size:34px;font-weight:900;letter-spacing:-.03em;margin:12px 0 6px">24.580.000₫</div>
+    <div class="mem"><div class="mc" style="--c:#0072d5;--s:34px"><i></i></div>Bạn<span class="chip">Chủ ví</span></div>
+    <div class="mem"><div class="mc" style="--c:#38a169;--s:34px"><i></i></div>Minh<span class="chip g">Chỉnh sửa</span></div>
+    <div class="mem"><div class="mc" style="--c:#ecc94b;--s:34px"><i></i></div>Lan<span class="chip a">Chỉ xem</span></div></div>
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Ví chung</span></div><h2>Cả nhà cùng một ví, mỗi người một quyền</h2><p class="lead">Mời người thân vào ví, phân vai chủ ví, chỉnh sửa hoặc chỉ xem. Quyền được kiểm tra ở máy chủ, không chỉ ẩn nút trên màn hình.</p>
+    <ul class="list"><li>Lời mời có thể đồng ý hoặc từ chối</li><li>Số dư, thành viên và cảnh báo ngân sách cập nhật tức thì cho cả nhóm</li><li>Một ví có nhiều tài khoản, điều chỉnh số dư khi cần</li><li>Chuyển quyền chủ ví hoặc rời ví bất cứ lúc nào</li></ul></div>
+</div></section>
+
+<!-- Tài khoản và tỷ giá: chữ trái, thẻ phải -->
+<section style="padding-top:0"><div class="wrap split">
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Tài khoản và tỷ giá</span></div><h2>Tiền mặt, ngân hàng, ví điện tử, thẻ: đủ cả</h2><p class="lead">Mỗi ví có nhiều tài khoản thuộc đủ loại. Chuyển tiền giữa các tài khoản và xem tỷ giá ngoại tệ ngay trong ứng dụng.</p>
+    <ul class="list"><li>Điều chỉnh số dư khi lệch so với thực tế, mọi lần chỉnh đều có lịch sử</li><li>Lưu trữ tài khoản không dùng nữa, khôi phục khi cần</li><li>Chuyển khác tiền tệ: xem trước số nhận, tỷ giá đổi thì được báo lại trước khi chuyển</li></ul></div>
+  <div class="bx" style="padding:28px"><div class="rows" style="margin:0 0 6px"><span class="chip">Tiền mặt</span><span class="chip">Ngân hàng</span><span class="chip">Ví điện tử</span><span class="chip">Thẻ tín dụng</span></div>
+    <div class="mem"><b>Vietcombank</b><span style="margin-left:auto">18.200.000₫</span></div>
+    <div class="mem"><b>MoMo</b><span style="margin-left:auto">4.000.000₫</span></div>
+    <div class="mem" style="background:var(--tint)"><b>Tỷ giá</b><span style="margin-left:auto;font-weight:900">1 USD ≈ 25.300₫</span></div>
+    <div class="swap"><span><small>Từ Vietcombank</small>5.000.000 VND</span><i class="arr" style="width:40px;height:40px;font-size:15px;font-style:normal;flex:none">→</i><span><small>Sang ví USD</small>197,6 USD</span></div></div>
+</div></section>
+
+<!-- Bento: không so le -->
+<section id="tong-quan" style="padding-top:20px"><div class="wrap">
+  <div class="tag"><div class="bar"></div><span>Quản lý tiền</span></div>
+  <h2 style="max-width:16ch">Mọi dòng tiền, một bức tranh</h2>
+  <div class="bento">
+    <div class="bx b1">
+      <span class="chip" style="background:oklch(1 0 0/.18);color:#fff;border-color:oklch(1 0 0/.3)">Giao dịch</span>
+      <h3>Mọi khoản thu chi, lọc trong một chạm</h3>
+      <p>Lọc theo tài khoản, danh mục, thời gian. Sửa, xóa và xem chi tiết từng giao dịch.</p>
+      <div class="wal"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:#fff;color:var(--primary)">Tất cả</span><span class="chip" style="background:oklch(1 0 0/.16);color:#fff;border-color:oklch(1 0 0/.25)">Chi</span><span class="chip" style="background:oklch(1 0 0/.16);color:#fff;border-color:oklch(1 0 0/.25)">Thu</span><span class="chip" style="background:oklch(1 0 0/.16);color:#fff;border-color:oklch(1 0 0/.25)">Tuần này</span></div>
+        <div class="acc"><span>Phở · Ăn uống</span><span>−45.000₫</span></div>
+        <div class="acc"><span>Lương tháng 12 · Thu nhập</span><span>+32.000.000₫</span></div>
+        <div class="acc"><span>Netflix · Định kỳ</span><span>−260.000₫</span></div>
+        <div class="acc"><span>Đổ xăng · Đi lại</span><span>−90.000₫</span></div></div>
+    </div>
+    <div class="bx b2">
+      <span class="chip">Ngân sách</span><h3>Biết trước khi vượt</h3>
+      <p>Hạn mức theo danh mục và chu kỳ, phần dư tự chuyển sang kỳ sau.</p>
+      <div style="margin-top:18px"><div class="bl"><span>Ăn uống</span><span>3.100.000 / 4.000.000₫</span></div><div class="pg"><i style="width:78%"></i></div>
+      <div class="bl"><span>Đi lại</span><span style="color:var(--danger)">Vượt 12%</span></div><div class="pg"><i style="width:100%;background:var(--danger)"></i></div></div>
+    </div>
+    <div class="bx b3">
+      <span class="chip a">Chuyển tiền</span><h3>Xem trước tỷ giá</h3><p>Tỷ giá ngoại tệ cập nhật, lịch sử chuyển tiền đầy đủ.</p>
+      <div class="swap"><span><small>Gửi</small>1.000.000 VND</span>→<span><small>Nhận</small>38,2 USD</span></div>
+    </div>
+    <div class="bx b4">
+      <span class="chip g">Định kỳ</span><h3>Tự chạy</h3><p>Tiền nhà, Netflix, lương.</p>
+      <div class="cal"><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="bx" style="grid-column:span 12;display:flex;gap:30px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px"><span class="chip r">Sổ nợ</span><h3>Ai nợ ai, bao giờ trả</h3><p>Cho vay, đi vay và trả góp. Khoản quá hạn được đánh dấu, khoản đã trả không bị sửa nhầm. Có nút nhắc nợ và ghi từng lần thanh toán.</p></div>
+      <div style="flex:1.4;min-width:280px;display:grid;gap:10px;font-weight:700;font-size:14px">
+        <div class="row" style="padding:14px 18px;background:var(--muted);border-radius:20px;border:0">Minh · Phải thu <b style="color:oklch(.5 .15 155)">+2.000.000₫</b></div>
+        <div class="row" style="padding:14px 18px;background:var(--muted);border-radius:20px;border:0">Ngân hàng · Trả góp 5/12 <b>−1.500.000₫</b></div>
+        <div class="row" style="padding:14px 18px;background:oklch(.62 .22 25/.1);border-radius:20px;border:0">Lan · Quá hạn 3 ngày <b style="color:var(--danger)">+500.000₫</b></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- Chia tiền: dải xanh toàn chiều ngang, flow ngang -->
+<section id="chia-tien" style="padding:20px 0"><div class="band"><div class="wrap">
+  <div class="split" style="gap:40px">
+    <div><span class="chip">Chia tiền nhóm</span><h2 style="margin:16px 0">Trả hộ cả bàn, đòi lại không ngại</h2></div>
+    <p class="lead">Chọn một khoản chi, chọn bạn bè, chia đều hoặc nhập từng phần. Mọi người đồng ý rồi bạn mới chốt, và khoản phải thu tự vào sổ nợ.</p>
+  </div>
+  <div class="flow">
+    <div class="fs"><div class="n">1</div><b>Tạo phiên</b><span>Từ khoản chi có sẵn</span></div>
+    <div class="fs"><div class="n">2</div><b>Bạn bè phản hồi</b><span>Đồng ý hoặc đề xuất lại</span></div>
+    <div class="fs"><div class="n">3</div><b>Chốt phiên</b><span>Khi tất cả đã đồng ý</span></div>
+    <div class="fs"><div class="n">4</div><b>Vào sổ nợ</b><span>Mỗi người một khoản</span></div>
+  </div>
+  <div class="sheet">
+    <div>Hóa đơn lẩu<small>100.000₫ · chia đều 3 người</small></div>
+    <div>Bạn (chủ phiên)<small>33.334₫</small></div>
+    <div>Minh <span class="chip g" style="align-self:flex-start">Đã đồng ý</span><small>33.333₫</small></div>
+    <div>Lan <span class="chip a" style="align-self:flex-start">Chờ phản hồi</span><small>33.333₫</small></div>
+  </div>
+</div></div></section>
+
+<!-- Linh vật: cầu thang tương tác -->
+<section id="linh-vat"><div class="wrap">
+  <div class="tag"><div class="bar"></div><span>Linh vật AI</span></div>
+  <h2 style="max-width:18ch">Càng giàu lên, linh vật càng lên đời</h2>
+  <p class="lead" style="margin-top:14px">Bảy linh vật, mỗi bậc là một mốc tài sản ròng. Mỗi bạn có giọng nói và lời khuyên riêng. Bấm từng bậc để làm quen.</p>
+  <div class="stairs" id="stairs"></div>
+  <div class="say" id="say"></div>
+</div></section>
+
+<!-- Báo cáo: tiêu đề giữa, màn hình rộng -->
+<section id="bao-cao" style="padding-top:30px"><div class="wrap">
+  <div style="text-align:center;margin-bottom:40px"><div class="tag" style="justify-content:center"><div class="bar"></div><span>Báo cáo</span></div><h2>Hiểu tiền mình đi đâu</h2><p class="lead" style="margin:14px auto 0">Dòng tiền, cơ cấu chi tiêu, sức khỏe ngân sách và tài sản ròng. Số liệu lấy từ giao dịch thật của bạn.</p></div>
+  <div class="dash">
+    <div class="bx"><div class="kpi"><div>Thu<b style="color:oklch(.5 .15 155)">32,0tr</b></div><div>Chi<b>18,4tr</b></div><div>Tiết kiệm<b style="color:var(--primary)">13,6tr</b></div></div>
+      <div class="chart"><i style="height:45%"></i><i style="height:62%"></i><i class="h" style="height:88%"></i><i style="height:52%"></i><i style="height:70%"></i><i class="h" style="height:95%"></i><i style="height:58%"></i><i style="height:40%"></i></div></div>
+    <div class="bx"><div class="donut"></div><div class="bl"><span>Ăn uống</span><span>42%</span></div><div class="bl" style="margin-top:6px"><span>Nhà ở</span><span>24%</span></div><div class="bl" style="margin-top:6px"><span>Đi lại</span><span>18%</span></div></div>
+  </div>
+  <div class="bx" style="margin-top:18px"><span class="chip">Sức khỏe tài chính</span><h3>Chi tiêu của bạn có cân đối không?</h3><p>Đối chiếu nhóm Thiết yếu, Mong muốn, Tiết kiệm với mốc 50/30/20.</p>
+    <div class="seg"><span style="width:54%;background:var(--primary)">Thiết yếu 54%</span><span style="width:31%;background:oklch(.7 .19 45)">Mong muốn 31%</span><span style="width:15%;background:oklch(.63 .13 190)">15%</span></div>
+    <div class="rows"><span class="chip g">Tiết kiệm tốt</span><span class="chip a">Chi hơi nhanh so với tiến độ</span><span class="chip r">Có ngày chi gấp 2 lần trung bình</span><span class="chip">Nợ / tài sản ròng: 18%</span><span class="chip">Lịch chi tiêu theo ngày</span><span class="chip">Báo cáo riêng cho ví chung</span></div></div>
+</div></section>
+
+<!-- Cộng đồng: ba thẻ so le độ cao -->
+<section id="cong-dong" style="padding-top:20px"><div class="wrap">
+  <div class="tag"><div class="bar"></div><span>Cộng đồng</span></div><h2 style="max-width:18ch">Tài chính đỡ cô đơn khi có bạn bè</h2>
+  <p class="lead" style="margin-top:14px">Kết bạn, khoe cột mốc, nhắn tin và nhận thông báo ngay khi có biến động.</p>
+  <div class="tri">
+    <div class="bx"><span class="chip">Bảng tin</span><div class="post" style="margin-top:16px"><div class="mc" style="--c:#38a169;--s:42px"><i></i></div><div>Minh<small>vừa lên cấp Jade</small></div></div><p style="margin:12px 0;color:var(--fg);font-weight:600">Sau 6 tháng ghi sổ đều, tài sản ròng vượt 20 triệu.</p><span class="chip g">12 lượt thích</span></div>
+    <div class="bx"><span class="chip a">Tin nhắn</span><div class="bub">Tối nay chia tiền lẩu nhé</div><div class="bub me">Ok, mình tạo phiên rồi</div><div class="bub" style="margin-top:8px">Đã đồng ý</div><span class="chip" style="margin-top:12px">Thả cảm xúc · Thu hồi tin nhắn</span></div>
+    <div class="bx"><span class="chip r">Thông báo</span><div style="margin-top:12px"><div class="nt"><i></i>Ngân sách Ăn uống đã dùng 90%</div><div class="nt"><i></i>Lan mời bạn vào ví Gia đình</div><div class="nt"><i></i>Minh đồng ý phần chia tiền lẩu</div><div class="nt"><i></i>Khoản vay của Lan đến hạn ngày mai</div><div class="nt"><i></i>Giao dịch định kỳ Tiền nhà đã chạy</div></div><span class="chip" style="margin-top:12px">Hơn 20 loại thông báo</span></div>
+  </div>
+<div class="rows" style="margin-top:26px"><span class="chip">Gửi và nhận lời mời kết bạn</span><span class="chip">Chặn và bỏ chặn</span><span class="chip">Số tin chưa đọc</span><span class="chip">Đánh dấu đã đọc tất cả</span></div>
+</div></section>
+
+<!-- Chia sẻ giao dịch: trước và sau -->
+<section style="padding:20px 0"><div class="wrap">
+  <div class="tag"><div class="bar"></div><span>Chia sẻ giao dịch</span></div><h2 style="max-width:20ch">Một khoản chi, kể thành câu chuyện</h2>
+  <p class="lead" style="margin-top:14px">Gắn vị trí và ảnh khoảnh khắc cho giao dịch, chọn riêng tư hoặc chia sẻ với bạn bè. Bạn quyết định có hiện số tiền hay không.</p>
+  <div class="share">
+    <div class="bx"><span class="chip">Chi tiết giao dịch</span><div style="font-size:26px;font-weight:900;letter-spacing:-.03em;margin:12px 0 4px">Ăn tối cùng nhóm</div><div style="font-weight:800;color:var(--danger)">−450.000₫</div>
+      <div class="tg" style="margin-top:12px">Vị trí<span class="chip g">Quán Ngon, Q.1</span></div><div class="tg">Ảnh khoảnh khắc<span class="chip">1 ảnh</span></div><div class="tg">Chia sẻ với bạn bè<div class="sw on"></div></div><div class="tg">Ẩn số tiền<div class="sw on"></div></div><div class="tg">Loại khỏi báo cáo<div class="sw"></div></div></div>
+    <div class="arr">→</div>
+    <div class="bx"><span class="chip a">Bảng tin bạn bè</span><div class="post" style="margin-top:14px"><div class="mc" style="--c:#38a169;--s:42px"><i></i></div><div>Minh<small>vừa chi tại Quán Ngon, Q.1</small></div></div>
+      <div style="height:90px;border-radius:20px;margin:14px 0;background:linear-gradient(135deg,var(--tint),oklch(.78 .16 65/.25))"></div><div style="font-weight:800">Ăn tối cùng nhóm · <span style="letter-spacing:.2em">•••••</span></div>
+      <div class="rx"><span>Thích</span><span>Yêu thích</span><span>Haha</span><span>Cười</span><span>Wow</span><span>Buồn</span><span>Vỗ tay</span><span>Giận</span></div></div>
+  </div>
+</div></section>
+
+<!-- Danh mục và định kỳ: hai thẻ ngang hàng -->
+<section style="padding:0 0 60px"><div class="wrap"><div class="soc" style="margin-top:0">
+  <div class="bx"><span class="chip">Danh mục</span><h3>Gắn nhãn cho mọi khoản tiền</h3><p>Danh mục cho chi, thu hoặc cả hai. Quản trị viên chuẩn bị bộ danh mục sẵn có, bạn thêm hoặc chỉnh theo ví của mình.</p>
+    <div class="rows"><span class="chip">Ăn uống · Chi</span><span class="chip">Nhà ở · Chi</span><span class="chip">Đi lại · Chi</span><span class="chip g">Lương · Thu</span><span class="chip g">Thưởng · Thu</span><span class="chip a">Hoàn tiền · Cả hai</span></div></div>
+  <div class="bx"><span class="chip g">Giao dịch định kỳ</span><h3>Đặt một lần, tự chạy mãi</h3><p>Chọn chu kỳ từ hằng ngày đến hằng năm. Tạm dừng khi cần hoặc bấm chạy ngay.</p>
+    <div class="rows"><span class="chip">Hằng ngày</span><span class="chip">Hằng tuần</span><span class="chip">Hai tuần</span><span class="chip">Hằng tháng</span><span class="chip">Hằng quý</span><span class="chip">Hằng năm</span></div>
+    <div class="mem"><b>Tiền nhà · hằng tháng</b><span class="chip a" style="margin-left:auto">Chạy ngay</span><div class="sw on"></div></div></div>
+</div></div></section>
+
+<!-- Bảo mật & cài đặt: chữ phải, màn hình trái -->
+<section style="padding-top:20px"><div class="wrap split">
+  <div class="bx" style="padding:30px"><div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="pin"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b></div>
+    <div style="margin-top:20px"><div class="tg">Đăng nhập bằng Google<div class="sw on"></div></div><div class="tg">Yêu cầu PIN khi chuyển tiền<div class="sw on"></div></div><div class="tg">Thông báo cảnh báo ngân sách<div class="sw on"></div></div><div class="tg">Giao diện tối<div class="sw"></div></div></div></div>
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Bảo mật và cài đặt</span></div><h2>Tiền của bạn, khóa của bạn</h2><p class="lead">Đăng nhập bằng tài khoản hoặc Google, đặt mã PIN cho các thao tác tài chính, tự chọn thông báo, giao diện và thao tác nhanh.</p>
+    <ul class="list"><li>Thiết lập ban đầu chỉ vài bước: hồ sơ, ví đầu tiên, chọn linh vật</li><li>Khôi phục mật khẩu qua email</li><li>Mọi quyền truy cập ví đều được máy chủ kiểm tra lại</li></ul></div>
+</div></section>
+
+<!-- Cài đặt AI và linh vật -->
+<section style="padding:20px 0"><div class="wrap split">
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Cài đặt cá nhân</span></div><h2>Chỉnh Finora theo cách bạn dùng tiền</h2><p class="lead">Chọn giọng điệu và mức độ lên tiếng của linh vật, tự mang khóa API Gemini hoặc OpenAI, đặt sẵn quyền riêng tư cho mọi giao dịch mới.</p>
+    <ul class="list"><li>Linh vật chỉ lên tiếng khi chi bất thường, hoặc sau mỗi giao dịch nếu bạn thích</li><li>Tiền tệ mặc định, tiếng Việt hoặc tiếng Anh, giao diện sáng, tối hay theo hệ thống</li><li>Tùy chỉnh thông báo và thao tác nhanh trên trang chủ</li></ul></div>
+  <div class="bx" style="padding:26px"><div class="tg">Giọng điệu linh vật<span class="chip">Nhẹ nhàng</span></div><div class="tg">Linh vật lên tiếng<span class="chip g">Khi bất thường</span></div><div class="tg">Nhà cung cấp AI<span class="chip">Gemini</span></div><div class="tg">Dùng khóa API riêng<div class="sw on"></div></div><div class="tg">Tiền tệ mặc định<span class="chip">VND</span></div><div class="tg">Ngôn ngữ<span class="chip">Tiếng Việt</span></div><div class="tg">Giao dịch mới mặc định<span class="chip a">Riêng tư</span></div><div class="tg">Ẩn số tiền mặc định<div class="sw"></div></div></div>
+</div></section>
+
+<!-- Admin: chữ trái, trình duyệt phải, nhỏ gọn -->
+<section style="padding-top:20px"><div class="wrap split">
+  <div class="txt"><div class="tag"><div class="bar"></div><span>Dành cho đội vận hành</span></div><h2>Cổng quản trị riêng</h2><p class="lead">Quản lý người dùng và vai trò, danh mục hệ thống, cấu hình linh vật và xem nhật ký hoạt động ngay trên web.</p><div class="rows"><span class="chip">Tổng quan</span><span class="chip">Người dùng và phân quyền</span><span class="chip">Danh mục hệ thống</span><span class="chip">Linh vật AI</span><span class="chip">Nhật ký hoạt động</span></div></div>
+  <div class="browser"><div class="bt"><i></i><i></i><i></i></div><div class="bb"><div class="sb"><i></i><i></i><i></i><i></i></div>
+    <div class="tb"><div style="font-size:16px;font-weight:900;margin-bottom:6px">Quản lý người dùng</div>
+      <div class="tr">Nguyễn An<span class="chip g">Hoạt động</span></div><div class="tr">Trần Bình<span class="chip g">Hoạt động</span></div><div class="tr">Lê Chi<span class="chip r">Đã chặn</span></div><div class="tr">Phạm Dũng<span class="chip a">Không hoạt động</span></div></div></div></div>
+</div></section>
+
+<section style="padding:20px 0 0"><div class="wrap"><div class="tag"><div class="bar"></div><span>Toàn bộ chức năng</span></div><h2 style="max-width:18ch">Tất cả những gì Finora làm được</h2><div class="idx"><div><b>Chuyển tiền giữa các tài khoản</b><span>Xem trước tỷ giá, xác nhận PIN, lưu lịch sử.</span></div><div><b>Quản lý giao dịch</b><span>Thu, chi, phí, ghi chú, vị trí và ảnh.</span></div><div><b>Chia sẻ giao dịch</b><span>Đăng cho bạn bè, tùy chọn ẩn số tiền.</span></div><div><b>AI chatbot</b><span>Văn bản, giọng nói, hóa đơn và truy vấn chi tiêu.</span></div><div><b>Tỷ giá</b><span>Tỷ giá ngoại tệ để quy đổi khi chuyển tiền.</span></div><div><b>Thông báo</b><span>Ngân sách, nợ, bạn bè, chia tiền và bảo mật.</span></div><div><b>Bảng tin</b><span>Xem giao dịch bạn bè chia sẻ, thả cảm xúc.</span></div><div><b>Quản lý danh mục</b><span>Danh mục chi, thu hoặc cả hai.</span></div><div><b>Quản lý vay nợ</b><span>Cho vay, đi vay, trả góp, nhắc nợ.</span></div><div><b>Dashboard báo cáo</b><span>Dòng tiền, cơ cấu chi, ngân sách, nợ, lịch.</span></div><div><b>Giao dịch định kỳ</b><span>Từ hằng ngày đến hằng năm, tạm dừng hoặc chạy ngay.</span></div><div><b>Quản lý bạn bè</b><span>Lời mời, chặn và bỏ chặn.</span></div><div><b>Xác thực và phân quyền</b><span>JWT, Google, khôi phục mật khẩu, vai trò.</span></div><div><b>Ví và tài khoản</b><span>Nhiều tài khoản mỗi ví, điều chỉnh, lưu trữ.</span></div><div><b>Ví chung</b><span>Chủ ví, chỉnh sửa, chỉ xem, cập nhật tức thì.</span></div><div><b>Quản lý ngân sách</b><span>Hạn mức theo kỳ, chuyển tiếp, đặt lại kỳ.</span></div><div><b>Nhắn tin</b><span>Tin trực tiếp, thu hồi, cảm xúc, chưa đọc.</span></div><div><b>Cài đặt</b><span>PIN, giao diện, AI, thao tác nhanh.</span></div></div></div></section>
+
+<section class="cta2" id="tai"><div class="wrap">
+  <div class="stage" style="gap:-10px"><div class="mc" style="--c:#ecc94b;--s:70px"><i></i></div><div class="mc" style="--c:#38a169;--s:90px;margin:0 -8px"><i></i></div><div class="mc" style="--c:#0072d5;--s:70px"><i></i></div></div>
+  <h2>Bắt đầu từ khoản chi đầu tiên</h2>
+  <a class="btn" href="#" style="height:56px;padding:0 34px;font-size:17px">Tải Finora miễn phí</a>
+</div></section>
+
+<footer><div class="wrap"><span>FINORA. · Quản lý tài chính cá nhân có AI</span><span>Made by NHAT HUY</span></div></footer>
+
+<script>
+const T=[
+ ["Ash","Kẻ Sinh Tồn","Dưới 0₫","#a0aec0","Nợ đang nhiều hơn tiền. Mình cùng dọn từng khoản một nhé."],
+ ["Penny","Kế Toán Săn Sale","0 – 1 triệu","#ecc94b","Có tiền là bắt đầu có kế hoạch. Cứ ghi mọi thứ, mình đếm giúp."],
+ ["Sage","Người Làm Vườn Nhẫn Nại","1 – 5 triệu","#81e6d9","Tiết kiệm như trồng cây, mỗi ngày một ít là đủ."],
+ ["Nora","Huấn Luyện Viên Đời Sống","5 – 20 triệu","#0072d5","Quỹ dự phòng đang dày lên. Đặt mục tiêu tiếp theo chứ?"],
+ ["Jade","Chiến Lược Gia","20 – 100 triệu","#38a169","Đến lúc xem tiền nhàn rỗi nên đi đâu."],
+ ["Ruby","Quý Cô Hưởng Thụ","100 – 500 triệu","#9b2c2c","Thưởng cho mình một chút cũng được, miễn là có ngân sách."],
+ ["Bellingham","Chủ Tịch","Từ 500 triệu","#d69e2e","Tài sản ròng đã ở đỉnh. Giờ là chuyện giữ và nhân lên."]
+];
+const st=document.getElementById('stairs'),say=document.getElementById('say');
+T.forEach((t,i)=>{const b=document.createElement('button');b.className='step';b.setAttribute('aria-pressed','false');
+ b.innerHTML=`<div class="mc" style="--c:${t[3]};--s:48px"><i></i></div><b>${t[0]}</b><small>${t[2]}</small>`;
+ b.onclick=()=>pick(i);st.appendChild(b)});
+function pick(i){[...st.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));const t=T[i];
+ say.innerHTML=`<div class="mc" style="--c:${t[3]};--s:64px"><i></i></div><div><small>${t[0]} · ${t[1]} · ${t[2]}</small><p>“${t[4]}”</p></div>`}
+pick(3);
+</script>
+</body>
+</html>

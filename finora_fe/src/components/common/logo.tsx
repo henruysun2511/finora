@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Wallet } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/utils/cn";
 
 export function Logo({
@@ -26,7 +26,7 @@ export function Logo({
               : "bg-primary text-white shadow-primary/30"
           )}
         >
-          <Wallet className="size-5" />
+          <Image src="/landing/icon-512.png" alt="" width={40} height={40} className="size-full rounded-2xl" />
         </div>
       )}
       <div className="flex flex-col">
