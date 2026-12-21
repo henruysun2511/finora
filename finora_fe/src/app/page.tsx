@@ -4,9 +4,15 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import styles from "./landing.module.css";
 import LandingMobileNav from "./landing-mobile-nav";
 import LandingReveal from "./landing-reveal";
-import FinoraV3Sections from "./finora-v3-sections";
-import FinoraV3HeroArt from "./finora-v3-hero-art";
 import FunctionPanels from "./function-panels";
+import HeroArt from "@/components/landing/hero-art";
+import { AiSections } from "@/components/landing/ai-sections";
+import MascotsSection from "@/components/landing/mascots-section";
+import { FinanceSections } from "@/components/landing/finance-sections";
+import { LandingFooter, ReportsSection, SettingsAndLineupSection, SocialSection } from "@/components/landing/reports-social-footer";
+import ScreensShowcaseSection from "@/components/landing/screens-showcase-section";
+import { LandingLightboxProvider } from "@/components/landing/landing-primitives";
+import sectionStyles from "@/components/landing/landing-sections.module.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://finora-snowy-seven.vercel.app"),
@@ -57,7 +63,7 @@ export default function LandingPage() {
             <div className={styles.heroButtons}><a href="#text-ai" className={styles.buttonPrimary}>Khám phá Finora <ArrowRight size={18} /></a><a href="#ai" className={styles.buttonGhost}><Sparkles size={17} /> Gặp trợ lý AI</a></div>
           </LandingReveal>
           <LandingReveal className={styles.heroVisual} delay={0.12} direction="right">
-            <FinoraV3HeroArt />
+            <HeroArt />
           </LandingReveal>
         </div>
       </section>
@@ -72,7 +78,18 @@ export default function LandingPage() {
           <LandingReveal delay={0.08}><FunctionPanels /></LandingReveal>
         </div>
       </section>
-      <FinoraV3Sections />
+      <LandingLightboxProvider>
+        <div className={sectionStyles.sectionsRoot}>
+          <AiSections />
+          <MascotsSection />
+          <FinanceSections />
+          <ReportsSection />
+          <SocialSection />
+          <ScreensShowcaseSection />
+          <SettingsAndLineupSection />
+          <LandingFooter />
+        </div>
+      </LandingLightboxProvider>
     </main>
   </div>;
 }
